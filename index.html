@@ -251,7 +251,7 @@ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const GFX=(()=>{const u=new URLSearchParams(location.search).get('gfx');if(u)return u;try{return localStorage.getItem('bm_gfx')||'auto';}catch(e){return 'auto';}})();
 // QUAL 0 = Low (phones, 4 GB Chromebooks), 1 = Medium, 2 = High. Auto picks Low on touch devices, otherwise High with adaptive resolution
 const QUAL=GFX==='low'?0:GFX==='fast'?1:GFX==='pretty'?2:(mobile?0:2);const LOW=QUAL<=1;
-const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[560,720,720][QUAL];// low: the after-shot settle is cut a little shorter
+const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[560,720,720][QUAL];const FINE_HZ=480;// low: the after-shot settle is cut a little shorter
 let showFps=false;try{showFps=localStorage.getItem('bm_fps')==='1';}catch(e){}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const kc=n=>'£'+Math.round(n).toLocaleString('en-GB');
@@ -709,10 +709,13 @@ const AQ={x:-4.6,z:-4.6,w:2.8,y0:.82,h:.9,d:.6,fish:[],bub:[],plants:[],broken:f
  SB(t,x,y0+h/2,z,w,h,d);t.light=plight(0x55c8ff,.6,3.6,x,y0+h+.15,z+.2);}
 const puddle=mesh(new THREE.CircleGeometry(1,40),new THREE.MeshStandardMaterial({color:0x3a6f8a,roughness:.02,metalness:.2,transparent:true,opacity:.55,envMapIntensity:1.5}),AQ.x,.004,AQ.z+1.1,world,false);puddle.rotation.x=-Math.PI/2;puddle.visible=false;
 function resetFish(){AQ.broken=false;puddle.visible=false;puddle.scale.setScalar(.1);AQ.fish.forEach(f=>{f.flop=0;f.g.rotation.set(0,0,0);});}
-function updAquarium(dt,now){const{x,w}=AQ;AQ.plants.forEach((p,i)=>{p.rotation.z=Math.sin(now*1.3+i)*.12;});
+const aqBreakT=()=>{if(RES.aqT===undefined){const e=RES.ev.find(e=>e.kind==='hit'&&e.brk&&e.ti!==undefined&&targets[e.ti]&&targets[e.ti].aq);RES.aqT=e?e.t:Infinity;}return RES.aqT;};
+// replay viewer: the tank (water, fish) follows the replay clock, so before the break there's no water on the floor
+function aqSync(t){const tb=aqBreakT(),want=t>=tb;if(want!==AQ.broken){if(want)breakAquarium();else resetFish();}if(want)puddle.scale.setScalar(Math.min(2.4,.15+(t-tb)*.9));}
+function updAquarium(dt,now){const{x,w}=AQ;if(phase==='viewer'&&RES)aqSync(VW.t);AQ.plants.forEach((p,i)=>{p.rotation.z=Math.sin(now*1.3+i)*.12;});
  if(!AQ.broken){AQ.fish.forEach(f=>{const s=Math.sin(now*f.sp+f.ph),c=Math.cos(now*f.sp+f.ph);f.g.position.set(x+s*(w/2-.18),f.yy+Math.sin(now*.7+f.ph)*.06,f.zz);f.g.rotation.y=c>0?0:Math.PI;f.tl.rotation.y=Math.sin(now*12+f.ph)*.5;});
   AQ.bub.forEach(b=>{b.position.y+=dt*.25;if(b.position.y>AQ.y0+AQ.h-.06)b.position.y=AQ.y0+.08;});return;}
- if(puddle.scale.x<2.4)puddle.scale.setScalar(Math.min(2.4,puddle.scale.x+dt*.9));
+ if(phase!=='viewer'&&puddle.scale.x<2.4)puddle.scale.setScalar(Math.min(2.4,puddle.scale.x+dt*.9));
  AQ.fish.forEach(f=>{f.flop+=dt;const p=f.g.position;if(p.y>.03||f.v.y>0){f.v.y-=G*dt;p.addScaledVector(f.v,dt);if(p.y<.03){p.y=.03;f.v.set(0,0,0);}}
   else if(Math.random()<dt*1.6){f.v.set((Math.random()-.5)*.6,1.1+Math.random()*.8,(Math.random()-.5)*.6);}
   f.g.rotation.x=Math.PI/2*(p.y<.05?1:.4);f.g.rotation.z+=dt*(p.y>.04?9:0);f.tl.rotation.y=Math.sin(now*25+f.ph)*.8;});}
@@ -935,16 +938,18 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
  {const ms=kw*hx*Math.sin(eR)*1.3;c.wx+=ms*dx;c.wz+=ms*dz;}
  if(shot.raw){Object.assign(c,shot.raw);c.jp=true;c.sl=false;}
  const WH=[];if(!simulate.tagged){tagWalls();simulate.tagged=true;}
- const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
+ const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[],ff=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
  const VS=RAPIER&&VREC?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
- const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);};
+ const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);fineRec();};
+ // the first 0.75 s are also sampled 8× finer (480 Hz) so the break can be watched frame by frame
+ const FN=FINE_HZ*.75|0,fineRec=()=>{while(ff.length<FN&&ff.length/FINE_HZ<=t+1e-9){const f=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;}ff.push(f);}};
  const scare=(an,tt)=>{if(scared.has(an))return;scared.add(an);ev.push({t:tt,kind:'scare',ti:an.t.id});};
  const onCloth=b=>Math.abs(b.x)<=TW&&Math.abs(b.z)<=TD;
  rec();
  for(let f=0;f<SIMF;f++){let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
   if(vm===0||f>=SIMF-60){if(!VS||f>=SIMF-4)break;if(VS.calm()){if(!vibeDone&&VT&&!br[VT.id]&&f<560&&vibeOK(br)){vibeDone=true;if(VS.push(VT,f))vibeT=t;else break;}else break;}t+=1/60;VS.step(f,t);rec();continue;}
   if(VS)VS.cands(B);const n=Math.min(180,Math.max(3,Math.ceil(2*vm/60/R))),h=1/60/n;
-  for(let s=0;s<n;s++){t+=h;
+  for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=h;
    for(let i=0;i<N;i++){const b=B[i];if(b.sl)continue;
     const cloth=onCloth(b)&&!b.pk&&b.y<=TOP+R+.004,air=!cloth&&b.y>R+.004;
     b.vy-=G*h;
@@ -1016,7 +1021,7 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
   if(VS)VS.step(f,t);rec();}
  for(const e of ev)if(e.t>t)e.t=t; ev.sort((a,b)=>a.t-b.t);
- return{N,frames,spins,ev,E,br,tp,maxV,mh,hb,vox:VS?VS.finish(frames.length):null,vibeT,dur:(frames.length-1)/60,jumps,bump,pots,scared:[...scared].map(a=>a===SQ?'squirrel':a.kind),B};}
+ return{N,frames,ff,spins,ev,E,br,tp,maxV,mh,hb,vox:VS?VS.finish(frames.length):null,vibeT,dur:(frames.length-1)/60,jumps,bump,pots,scared:[...scared].map(a=>a===SQ?'squirrel':a.kind),B};}
 // injuries from the real impact energy of a 170 g ball and where it lands
 function injury(p,v,y){const J=.5*MASS*v*v,f=y/(p.sit?1.36:1.8),part=f>.84?'head':f>.6?'chest':f>.4?'arm':'leg';
  // cartoon consequences only (PEGI 12): no real injuries, no body parts, no numbers
@@ -1640,7 +1645,8 @@ function buildSegs(){const per={};for(const e of RES.ev){if(e.kind!=='hit'||e.b<
  const struckBy=b=>RES.ev.find(e=>e.kind==='bb'&&(e.a===b||e.b===b));
  return segs.concat(Object.values(per).filter(o=>o.b>0&&o.dk>=1).sort((a,b)=>b.dk-a.dk).slice(0,3).sort((a,b)=>a.first-b.first).map(o=>{const sb=struckBy(o.b);const st=sb?sb.t:o.first;const t0=Math.max(0,st-.6);
   return{b:o.b,t0,t1:Math.min(RES.dur,o.last+.7,t0+3.6,goneT(o.b)+.9),dk:o.dk,n:o.n,struck:sb?{t:sb.t,by:sb.a===o.b?sb.b:sb.a,x:sb.x,y:sb.y,z:sb.z}:null};}));}
-function ballAt(i,t,out){const F=RES.frames,f=clamp(t*60,0,F.length-1),i0=Math.floor(f),i1=Math.min(F.length-1,i0+1),a=f-i0,A=F[i0],B=F[i1];return out.set(A[i*3]+(B[i*3]-A[i*3])*a,A[i*3+1]+(B[i*3+1]-A[i*3+1])*a,A[i*3+2]+(B[i*3+2]-A[i*3+2])*a);}
+function ballAt(i,t,out){const G8=RES.ff;if(G8&&G8.length>1&&t*FINE_HZ<G8.length-1){const f=Math.max(0,t*FINE_HZ),i0=Math.floor(f),a=f-i0,A=G8[i0],B=G8[i0+1];return out.set(A[i*3]+(B[i*3]-A[i*3])*a,A[i*3+1]+(B[i*3+1]-A[i*3+1])*a,A[i*3+2]+(B[i*3+2]-A[i*3+2])*a);}
+ const F=RES.frames,f=clamp(t*60,0,F.length-1),i0=Math.floor(f),i1=Math.min(F.length-1,i0+1),a=f-i0,A=F[i0],B=F[i1];return out.set(A[i*3]+(B[i*3]-A[i*3])*a,A[i*3+1]+(B[i*3+1]-A[i*3+1])*a,A[i*3+2]+(B[i*3+2]-A[i*3+2])*a);}
 const qT=new THREE.Quaternion(),WAX=new THREE.Vector3();
 function setBallsAt(t){for(let i=0;i<RES.N;i++){const m=balls[i],u=m.userData;ballAt(i,t,V1);const dt=t-(u.lt??t);u.lt=t;const dx=V1.x-m.position.x,dz=V1.z-m.position.z,d=Math.hypot(dx,dz);
  const S=RES.spins;if(S&&dt!==0&&Math.abs(dt)<.5){const s=S[Math.min(S.length-1,Math.max(0,Math.round(t*60)))],wx=s[i*3],wy=s[i*3+1],wz=s[i*3+2],w=Math.hypot(wx,wy,wz);if(w>1e-3){const an=clamp(w*dt,-1.1,1.1);qT.setFromAxisAngle(WAX.set(wx/w,wy/w,wz/w),an);m.quaternion.premultiply(qT);}}
@@ -1824,14 +1830,15 @@ function resetWorld(){debris.length=0;gone.clear();for(const t of targets){t.sha
 /* ---------- bill ---------- */
 /* ---------- replay viewer: free camera, play / pause / reverse / fast ---------- */
 const VW={t:0,dir:1,si:3,playing:true,follow:-1,last:null,st:0};const VSTEP=[1,3,5,10];
-function vStepBy(d){VW.playing=false;VW.t=clamp(VW.t+d*VSTEP[VW.st]/60,0,RES.dur);vUI();}const VSP=[.1,.25,.5,1,2,4];
+const fineEnd=()=>RES.ff?(RES.ff.length-1)/FINE_HZ:0;
+function vStepBy(d){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*VSTEP[VW.st]/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.1,.25,.5,1,2,4];
 function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').setAttribute('aria-label',VW.playing?'Pause':'Play');$('#vRev').classList.toggle('on',VW.playing&&VW.dir<0);$('#vFwd').classList.toggle('on',VW.playing&&VW.dir>0);
- $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
+ $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
  overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{t:0,dir:1,si:3,playing:true,follow:-1,last:null});
  controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(0);vUI();}
-function closeViewer(){$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);phase='bill';$('#bill').hidden=false;}
-function vBall(i,t){const F=RES.frames,f=Math.min(F.length-1,Math.max(0,Math.round(t*60)));return V2.set(F[f][i*3],F[f][i*3+1],F[f][i*3+2]);}
+function closeViewer(){$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);aqSync(RES.dur+9);phase='bill';$('#bill').hidden=false;}
+function vBall(i,t){return ballAt(i,t,V2);}
 function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;}vUI();}
  setBallsAt(VW.t);
  if(VW.follow>=0&&VW.t>goneT(VW.follow)){VW.last=null;}else if(VW.follow>=0){const p=vBall(VW.follow,VW.t);if(VW.last){const d=V3.copy(p).sub(VW.last);camera.position.add(d);controls.target.add(d);}else controls.target.copy(p);VW.last=(VW.last||new THREE.Vector3()).copy(p);}
@@ -1998,7 +2005,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 }
 </script>
 </body></html>
