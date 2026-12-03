@@ -216,7 +216,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
  <button id="sndBtn" class="sndPill">♪ Sound</button><button id="freeBtn" class="sndPill" hidden>👁 Look around</button><div id="freeHint" hidden>Drag to look · wheel/pinch to zoom · right-drag or two fingers to move · W A S D walk · Q / E down / up</div>
 </section>
 <section id="shotUI" hidden>
- <div class="shotTop"><button id="backTable">◂ Table</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><span id="shotInfo"></span></div>
+ <div class="shotTop"><button id="backTable">◂ Table</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><label id="testPow" style="display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:#ffd166;background:rgba(20,12,8,.8);border:1px solid #e0ad4b;border-radius:10px;padding:4px 10px">TEST max <input type="range" min="10" max="1000" step="10" value="600" style="width:120px"><span>600 km/h</span></label><span id="shotInfo"></span></div>
  <div class="hint">Left stick: aim around the ball, up/down raises the cue – more spin, and with side english the ball curves (massé) · Drag on the big white ball: where the tip hits · Right slider: press, pull the cue down like a slingshot and let go – it fires by itself (or hold &amp; release Space)</div>
  <div class="stick" id="stickL"><span>AIM</span><i class="knob"></i></div>
  <div id="spinHud"><span>WHERE TO HIT</span><i id="hudDot"></i></div>
@@ -1479,8 +1479,8 @@ const SLV=[
 ];
 const STORY={cur:null,i:-1};
 // Sandbox opens once story mode has earned the player 3 balls
-const SB_NEED=3,sbOpen=()=>stats().balls>=SB_NEED;
-function sbLock(){const b=$('#go');if(!b)return;const n=Math.min(SB_NEED,stats().balls),open=n>=SB_NEED;b.classList.toggle('locked',!open);b.innerHTML=open?'Sandbox':`🔒 Sandbox <small style="opacity:.8">– win ${SB_NEED} balls in story (${n}/${SB_NEED})</small>`;}
+const SB_NEED=3,sbOpen=()=>(typeof TEST_UNLOCK!=='undefined'&&TEST_UNLOCK)||stats().balls>=SB_NEED;
+function sbLock(){const b=$('#go');if(!b)return;const n=Math.min(SB_NEED,stats().balls),open=sbOpen();b.classList.toggle('locked',!open);b.innerHTML=open?'Sandbox':`🔒 Sandbox <small style="opacity:.8">– win ${SB_NEED} balls in story (${n}/${SB_NEED})</small>`;}
 function storyRw(){let b=0,p=0;for(let i=0;i<Math.min(prog.story||0,SLV.length);i++){b+=SLV[i].rw.ball||0;p+=SLV[i].rw.pow||0;}return{b,p};}
 const rwTxt=rw=>[rw.ball?`+${rw.ball} ball`:'',rw.pow?`+${rw.pow} km/h`:''].filter(Boolean).join(' · ');
 function openStory(){const done=prog.story||0;$('#storyList').innerHTML=SLV.map((L,i)=>`<button class="lvl ${i<done?'done':i===done?'next':'lock'}" data-i="${i}" ${i>done?'disabled':''}><b>${i+1}</b><span>${L.t}</span><small>${i<=done?rwTxt(L.rw):'locked'}</small></button>`).join('');
@@ -1513,7 +1513,9 @@ let phase='intro',pos=[],saved=null,RES=null,BILL=null,CONS=null,P=null,shake=0,
 const aim={ang:0,elev:0,cueE:0,minE:0,vo:0,dx:0,dy:0,hx:0,hy:0,ja:0};
 const V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3();
 const order=[1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
-function applyStats(){const s=stats();NBALL=STORY.cur?STORY.cur.n:s.balls;MAXP=Math.round(s.pow*1.5);STEADY=s.steady;}
+// TESTING BUILD: sandbox open, all 15 balls, max power set by a slider (switch TEST_UNLOCK off to restore progression)
+const TEST_UNLOCK=true;let TEST_POW=600;
+function applyStats(){const s=stats();NBALL=STORY.cur?STORY.cur.n:(TEST_UNLOCK?15:s.balls);MAXP=TEST_UNLOCK&&!STORY.cur?TEST_POW:Math.round(s.pow*1.5);STEADY=s.steady;}
 const free=(p,q)=>p.every(o=>!o||Math.hypot(o.x-q.x,o.z-q.z)>2.2*R);
 function randSpot(p){let q,t=0;do{q={x:(Math.random()*2-1)*(TW-R*3.2),z:(Math.random()*2-1)*(TD-R*3.2)};}while(!free(p,q)&&++t<300);return q;}
 function applyPreset(k){applyStats();const p=[];p[0]={x:-.64,z:0};
@@ -1899,6 +1901,7 @@ let FREE=false,FC=null;
 function freeCam(on){if(on===FREE)return;FREE=on;document.body.classList.toggle('freecam',on);$('#freeHint').hidden=!on;$('#freeBtn').textContent=on?'✕ Back to the game':'👁 Look around';
  if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;}
  else{controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;if(FC){camera.position.copy(FC.p);controls.target.copy(FC.t);controls.enabled=phase==='setup'?true:FC.en;}}}
+{const tp=$('#testPow');if(!TEST_UNLOCK)tp.remove();else{const r=tp.querySelector('input'),sp=tp.querySelector('span');r.oninput=()=>{TEST_POW=+r.value;sp.textContent=r.value+' km/h';applyStats();};}}
 $('#freeBtn').onclick=e=>{e.stopPropagation();freeCam(!FREE);};addEventListener('keydown',e=>{if(e.key==='Escape'&&FREE)freeCam(false);});
 // walk the camera round the pub with W A S D (Q/E down/up, Shift = faster): moves the view and its pivot together
 const _wf=new THREE.Vector3(),_wr=new THREE.Vector3();
