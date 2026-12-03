@@ -1799,7 +1799,7 @@ function updArc(o,nx,nz,ux,uz){const v0=(stroke.pull>.02?powOf(stroke.pull):MAXP
  let x=o.x,y=TOP+R,z=o.z,vx=nx*J,vy=lv,vz=nz*J,top=y,tx=x,tz=z;const ap=arcLine.geometry.attributes.position;let n=0;ap.setXYZ(n++,x,y,z);
  for(let k=0;k<119;k++){for(let q=0;q<3;q++){const v=Math.hypot(vx,vy,vz),kd=1-.0043*v/180;vx*=kd;vy*=kd;vz*=kd;vy-=G/180;x+=vx/180;y+=vy/180;z+=vz/180;}
   if(y>top){top=y;tx=x;tz=z;}if(y>RH-R){y=RH-R;vy=-Math.abs(vy)*.45;}ap.setXYZ(n++,x,y,z);if(y<R||(vy<0&&y<TOP+R&&Math.abs(x)<TW&&Math.abs(z)<TD)||Math.abs(x)>RW||z<-RD||z>RD)break;}
- arcLine.geometry.setDrawRange(0,n);ap.needsUpdate=true;arcLine.computeLineDistances();arcLine.visible=true;arcV.set(o.x,TOP+R+.09,o.z);
+ arcLine.geometry.setDrawRange(0,n);ap.needsUpdate=true;arcLine.computeLineDistances();arcLine.visible=false/* flight-arc preview of the object ball switched off */;arcV.set(o.x,TOP+R+.09,o.z);
  lab.dataset.t=`↑ ${(top-TOP-R).toFixed(1)} m above the table${stroke.pull>.02&&stroke.pull<1?'':' · full power'}`;}
 const prevG=new THREE.Group();scene.add(prevG);const pvL=[],pvP=[];
 for(let i=0;i<16;i++){const col=new THREE.Color(i===0?'#ffffff':i===8?'#bbbbbb':BC[i]);
