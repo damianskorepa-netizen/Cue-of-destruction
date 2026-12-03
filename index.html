@@ -2014,7 +2014,7 @@ $('#boxUI').addEventListener('click',e=>{return;if(sel>=0&&!pos[sel].off){pos[se
 // moving the cue ball: point the cue at the nearest ball on the table (or the middle), so the player walks round the table and stands behind it
 function aimFromCue(){const c=pos[0];if(!c||c.off)return;let best=null,bd=9;pos.forEach((o,j)=>{if(!j||!o||o.off)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<bd){bd=d;best=o;}});const t=best||{x:0,z:0};if(Math.hypot(t.x-c.x,t.z-c.z)<1e-3)return;aim.ang=(Math.atan2(t.z-c.z,t.x-c.x)*180/Math.PI+360)%360;}
 function placeAt(i,x,z){const mg=i===0?3*R:R*1.05,p={x:clamp(x,-TW+mg,TW-mg),z:clamp(z,-TD+mg,TD-mg)};for(let it=0;it<6;it++)pos.forEach((o,j)=>{if(j===i||!o||o.off)return;const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<2*R*1.01){const k=(2*R*1.01)/(d||1e-6);p.x=o.x+dx*k;p.z=o.z+dz*k;}});
- pos[i]={x:clamp(p.x,-TW+mg,TW-mg),z:clamp(p.z,-TD+mg,TD-mg)};aim.set=false;aimFromCue();placeBalls();}
+ pos[i]={x:clamp(p.x,-TW+mg,TW-mg),z:clamp(p.z,-TD+mg,TD-mg)};aim.set=false;if(i===0)aimFromCue();placeBalls();}/* only moving the cue ball turns the player round */
 /* ---------- pointer on the scene ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-(TOP+R)),hitP=new THREE.Vector3();let drag=null;
 const setN=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);};
