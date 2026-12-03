@@ -32,7 +32,10 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 @media (pointer:fine) and (min-width:1100px){.top,#sndBtn,#boxUI,#toShot,#shotUI .shotTop,.hint,#cineUI,#cap,#viewer .vbar,#viewer .vtop,#taskBar,#arcLab{zoom:1.3}#boxUI{--s:44px}}
 @media (pointer:fine) and (min-width:1700px){.top,#sndBtn,#boxUI,#toShot,#shotUI .shotTop,.hint,#cineUI,#cap,#viewer .vbar,#viewer .vtop,#taskBar,#arcLab{zoom:1.6}#bill .receipt,#story>div,#sndOpt>div{zoom:1.3;--rz:1.3}}
 @media (pointer:fine) and (min-width:2400px){.top,#sndBtn,#boxUI,#toShot,#shotUI .shotTop,.hint,#cineUI,#cap,#viewer .vbar,#viewer .vtop,#taskBar,#arcLab{zoom:2}#bill .receipt,#story>div,#sndOpt>div{zoom:1.6;--rz:1.6}}
-#calc{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;padding:12px 22px;border-radius:12px;background:rgba(20,12,8,.82);color:#f3dcb4;font:700 18px Barlow,sans-serif;letter-spacing:.02em;pointer-events:none}#calc[hidden]{display:none}
+#calc{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;padding:12px 22px;border-radius:12px;background:rgba(20,12,8,.82);color:#f3dcb4;font:700 18px Barlow,sans-serif;letter-spacing:.02em;pointer-events:none;text-align:center;min-width:260px}#calc[hidden]{display:none}body.hold #cineUI,body.hold #tally,body.hold #cap{visibility:hidden}
+#calcBar{height:10px;margin:10px 0 2px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}#calcBar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#b48cff,#e0ad4b,#ff4d6d)}
+#calc.run #calcBar i{animation:calcFill var(--cd,1.6s) cubic-bezier(.2,.6,.4,1) forwards}#calc.done #calcBar i{transform:scaleX(1);animation:none}@keyframes calcFill{from{transform:scaleX(0)}to{transform:scaleX(.94)}}
+#mayhemB{pointer-events:auto;margin-top:12px;font-size:28px;min-height:58px;padding:0 34px;letter-spacing:.04em;animation:mayPulse .9s ease-in-out infinite}@keyframes mayPulse{50%{transform:scale(1.07)}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:60;font:22px 'Alfa Slab One',serif;color:var(--brass);text-align:center}
 #load small{display:block;font:15px Barlow,sans-serif;color:#bba;margin-top:8px}
@@ -195,7 +198,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div id="load">Billiard Mayhem<small>Opening the pub, racking the balls…</small></div>
 <canvas id="c" tabindex="0"></canvas>
 <header class="top"><h1>Billiard <b>Mayhem</b></h1><div id="tally"><span>Damage this shot</span><strong id="tallyV">£0</strong><b id="multV">×1.00</b></div></header>
-<div id="arcLab" hidden></div><div id="calc" hidden>Calculating the chaos…</div><div id="labels"></div>
+<div id="arcLab" hidden></div><div id="calc" hidden><span id="calcT">Calculating the chaos…</span><div id="calcBar"><i></i></div><button id="mayhemB" class="gold" hidden>MAYHEM!</button></div><div id="labels"></div>
 <div id="bars"><i></i><i></i></div>
 <div id="cap"></div>
 <div id="combo"></div>
@@ -1499,7 +1502,13 @@ const PRE=.28;const tV=$('#tallyV');
 const VIBE=()=>byName('Glass of')[0];
 // the 'pint falls off by itself' gag only when the shot really shook the pub, and never in story mode
 const vibeOK=br=>!(typeof STORY!=='undefined'&&STORY.cur)&&Object.keys(br).length>=3;
-function startPlay(s,dev){phase='calc';$('#calc').hidden=false;const go=()=>setTimeout(()=>{try{startPlay2(s,dev);}finally{$('#calc').hidden=true;}},40);if(RAPIER)go();else RAPIER_P.then(go);}
+// a progress bar while the shot is simulated, then a big MAYHEM! button that rolls the film
+let CALC_MS=1600;
+function startPlay(s,dev){phase='calc';const c=$('#calc');c.hidden=false;c.classList.remove('done','run');$('#mayhemB').hidden=true;$('#calcT').textContent='Calculating the chaos…';c.style.setProperty('--cd',(CALC_MS/1000).toFixed(2)+'s');void c.offsetWidth;c.classList.add('run');
+ const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const t0=performance.now();let ok=false;try{startPlay2(s,dev);ok=true;}finally{CALC_MS=Math.max(600,performance.now()-t0);
+  if(!ok){c.hidden=true;return;}P.hold=true;document.body.classList.add('hold');c.classList.remove('run');c.classList.add('done');$('#calcT').textContent='The chaos is ready.';$('#mayhemB').hidden=false;$('#mayhemB').focus();}},20)));if(RAPIER)go();else RAPIER_P.then(go);}
+function goMayhem(){if(!P||!P.hold)return;P.hold=false;document.body.classList.remove('hold');$('#calc').hidden=true;$('#mayhemB').hidden=true;}
+$('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
 function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}{const a=s.ang*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a);standMe(s.ang);}RES=simulate(pos,s);RES.shot=s;RES.jit=dev;if(RES.vox)vxUse(RES.vox);
  {const V=VIBE();if(!RES.br[V.id]&&vibeOK(RES.br)){RES.br[V.id]=1;RES.E[V.id]=1;RES.vibe={ti:V.id,dk:V.value};}}
  CONS=consequences(RES);BILL=buildBill(RES,CONS);
@@ -1575,7 +1584,7 @@ function segRate(s,t){return repRate();if(s.cue&&t<.35)return .09;let m=9;for(co
 function startFinal(){trail.visible=trail2.visible=false;P.stage='final';P.ft=0;resetWorld();cue.visible=false;P.pend=[];for(const e of RES.ev){fire(e,true);if(e.kind==='hit'&&!e.cnt)P.pend.push(e);}setBallsAt(RES.dur);P.ei=RES.ev.length;
  animals.forEach(a=>{if(a.flee>=0)a.flee=9;});$('#cap').innerHTML=`The aftermath<small>${P.pend.length?'counting the rest of the damage…':'what the landlord sees'}</small>`;$('#nextSeg').hidden=true;
  const v=VIEWS.pub;camera.position.set(...v[0]);controls.target.set(...v[1]);P.pt=0;P.vibeT=RES.vibe?0:-1;}
-function updPlay(dt,ts){
+function updPlay(dt,ts){if(P.hold)return;
  if(P.stage==='strike'){setCueOpacity(1);P.clock+=dt;const k=Math.min(1,P.clock/P.pre),kk=k*k;cueShaft.position.x=P.gap*(1-kk)+(-(R+.002))*kk;if(P.clock<P.pre)return;
   sfx('clack',1);if(BILL.total<1)startSeg(0);else startOver();cue.visible=true;P.cueHide=.12;const c=balls[0].position;burst('magic',c.x,c.y,c.z,36,1.4,.08);flash.position.copy(c);flash.intensity=9;shake=.35;
   say(RES.shot.pow>=300?'What a strike!':RES.shot.pow>=150?'Good hit!':'Gently does it',RES.shot.pow>=300?3:1);label(`<em>${RES.shot.pow} km/h</em>${Math.abs(RES.jit)>.02?`cue twitched ${RES.jit>0?'+':'−'}${Math.abs(RES.jit).toFixed(2)}°`:'clean strike'}`,c.x,c.y+.12,c.z,'ev');return;}
