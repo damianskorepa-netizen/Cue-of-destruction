@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Billiard Mayhem</title>
+<title>Cue of Destruction – Pub Billiards Mayhem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bangers&family=Barlow:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -195,9 +195,9 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
  }
 @media (max-height:500px){.hud{padding:8px 10px}.boxHint{display:none}.step{font-size:15px}button{min-height:36px}.hint{display:none}}
 </style></head><body>
-<div id="load">Billiard Mayhem<small>Opening the pub, racking the balls…</small></div>
+<div id="load">Cue of Destruction<small>Opening the pub, racking the balls…</small></div>
 <canvas id="c" tabindex="0"></canvas>
-<header class="top"><h1>Billiard <b>Mayhem</b></h1><div id="tally"><span>Damage this shot</span><strong id="tallyV">£0</strong><b id="multV">×1.00</b></div></header>
+<header class="top"><h1>Cue of <b>Destruction</b></h1><div id="tally"><span>Damage this shot</span><strong id="tallyV">£0</strong><b id="multV">×1.00</b></div></header>
 <div id="arcLab" hidden></div><div id="calc" hidden><span id="calcT">Calculating the chaos…</span><div id="calcBar"><i></i></div><button id="mayhemB" class="gold" hidden>MAYHEM!</button></div><div id="labels"></div>
 <div id="bars"><i></i><i></i></div>
 <div id="cap"></div>
@@ -224,7 +224,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
 <input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><button id="vBack" aria-label="Step back">◁|</button><button id="vStep" aria-label="Frames per step">1 f</button><button id="vNext" aria-label="Step forward">|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button></div></section>
 <div id="coll" hidden><div class="cbox"><div class="chead"><h2>Collection</h2><span id="collSum"></span><button id="collClose">Close</button></div><div class="grid" id="collGrid"></div><div class="cfoot"><span>Progress is saved in this browser.</span><button id="resetBtn">Reset player</button><button id="resetProg" hidden>Reset progress</button></div></div></div>
-<div id="intro"><div class="card2"><h2>Billiard Mayhem</h2><div class="tag">The Cue of Destruction</div>
+<div id="intro"><div class="card2"><h2>Cue of Destruction</h2><div class="tag">Pub Billiards Mayhem</div>
 <p>Deep in your noble mansion you find a secret room – and in it, a dusty old box marked <i>“Cue of Destruction”</i>, carved all over with weird runes. You don't believe a word of such nonsense. But the moment you touch it, you feel an instant, overwhelming urge to visit the plebs' pub down the road and give it a try.</p>
 <p class="sm">You start with one ball and a feeble arm. Every new thing you smash – the telly, the fish tank, the football fans' good mood – unlocks another ball or more power. Two steps each round: set up the table, then take the shot.</p>
 <div id="charRow" class="row" style="justify-content:center"><span class="sm" style="display:inline;margin:0 4px 0 0">Play as</span><button data-c="gent">🎩 Sir Reginald<small>the gentleman</small></button><button data-c="lady">👒 Lady Ophelia<small>the aristocrat</small></button></div>
@@ -239,7 +239,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-if(!window.THREE){$('#load').innerHTML='Billiard Mayhem<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
+if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 // graphics tier: Fast for phones (fewer lights, no MSAA, lower & adaptive resolution), Pretty for desktop
