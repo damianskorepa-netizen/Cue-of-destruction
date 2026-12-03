@@ -1651,7 +1651,9 @@ function setMult(m){if(Math.abs(m-liveMult)<.001)return;liveMult=m;mV.textConten
 function calcMult(){return 1+.05*P.dset.size+.2*P.sc+.1*Math.min(5,P.bp)+(P.fights||0)*.3+(P.riot?.5:0)+(P.fire?.4:0);}
 function onCount(e){const t=targets[e.ti];P.dset.add(t.id);if(t.bumper)P.bp++;setMult(calcMult());const now=performance.now();P.combo=now-(P.lastHit||0)<800?P.combo+1:1;P.lastHit=now;
  if(P.combo>=3){if(P.combo===3||P.combo===5||P.combo>=8)say(`Combo ×${P.combo}`,2);comboEl.textContent=`COMBO ×${P.combo}!`;comboEl.classList.remove('go');void comboEl.offsetWidth;comboEl.classList.add('go');}}
-function fire(e,quiet,nocount){if(e.kind==='wallhole'||e.kind==='walldent'){if(!quiet){sfx('clack',e.kind==='wallhole'?1:.5);burst('wood',e.x,e.y,e.z,e.kind==='wallhole'?30:10,2.4);if(e.kind==='wallhole'){shake=Math.max(shake,.2);label('<em>Straight through the wall!</em>'+Math.round(e.v*3.6)+' km/h',e.x,e.y+.25,e.z,'ev');}}return;}
+function fire(e,quiet,nocount){if(e.kind==='gone')return;// a ball that left the map – nothing to draw
+ if(e.ti!==undefined&&!targets[e.ti]&&e.kind!=='pot')return;
+ if(e.kind==='wallhole'||e.kind==='walldent'){if(!quiet){sfx('clack',e.kind==='wallhole'?1:.5);burst('wood',e.x,e.y,e.z,e.kind==='wallhole'?30:10,2.4);if(e.kind==='wallhole'){shake=Math.max(shake,.2);label('<em>Straight through the wall!</em>'+Math.round(e.v*3.6)+' km/h',e.x,e.y+.25,e.z,'ev');}}return;}
  if(e.kind==='bb'||e.kind==='jump'){if(quiet||nocount){if(nocount&&e.kind==='bb'&&e.v>2)sfx('clack',Math.min(.5,e.v/30));return;}const sg=P&&P.segs&&P.segs[P.si],fb=sg?sg.b:-1;
   if(e.kind==='bb'){if(e.v>1.5)sfx('clack',Math.min(.6,e.v/25));if((e.a===fb||e.b===fb)&&!(P.lbb>e.t-.3)){P.lbb=e.t;const o=e.a===fb?e.b:e.a;burst('spark',e.x,e.y,e.z,10,1);label(`<em>${o===0?'Cue ball launches':'Ball '+BALLK(o)+' hits'} ${BALLK(fb)==='cue'?'the cue ball':'ball '+BALLK(fb)}</em>${Math.round(e.v*3.6)} km/h`,e.x,e.y+.1,e.z,'ev');}}
   else if(e.b===fb){say('Over the cushion',1);}if(e.kind==='jump'&&e.b===fb)label(`<em>Over the cushion!</em>ball ${BALLK(e.b)} at ${Math.round(e.v*3.6)} km/h`,e.x,e.y+.15,e.z,'ev');return;}
