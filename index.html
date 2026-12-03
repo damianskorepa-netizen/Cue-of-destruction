@@ -251,7 +251,8 @@ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const GFX=(()=>{const u=new URLSearchParams(location.search).get('gfx');if(u)return u;try{return localStorage.getItem('bm_gfx')||'auto';}catch(e){return 'auto';}})();
 // QUAL 0 = Low (phones, 4 GB Chromebooks), 1 = Medium, 2 = High. Auto picks Low on touch devices, otherwise High with adaptive resolution
 const QUAL=GFX==='low'?0:GFX==='fast'?1:GFX==='pretty'?2:(mobile?0:2);const LOW=QUAL<=1;
-const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[560,720,720][QUAL];const FINE_HZ=480;// low: the after-shot settle is cut a little shorter
+const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[560,720,720][QUAL];const FCAP=[120,700,1e9][QUAL];// past this many flying bits a shot's new debris comes off in 2 bigger lumps (Low/Medium budget)
+const FINE_HZ=480;// low: the after-shot settle is cut a little shorter
 let showFps=false;try{showFps=localStorage.getItem('bm_fps')==='1';}catch(e){}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const kc=n=>'£'+Math.round(n).toLocaleString('en-GB');
@@ -937,7 +938,7 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
  // a raised cue (massé): side english tilts the spin axis along the line of travel, so the ball curves on the cloth
  {const ms=kw*hx*Math.sin(eR)*1.3;c.wx+=ms*dx;c.wz+=ms*dz;}
  if(shot.raw){Object.assign(c,shot.raw);c.jp=true;c.sl=false;}
- const WH=[];if(!simulate.tagged){tagWalls();simulate.tagged=true;}
+ const WH=[],TH=[];let tChip=0;if(!simulate.tagged){tagWalls();simulate.tagged=true;}
  const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[],ff=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
  const VS=RAPIER&&VREC?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
  const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);fineRec();};
@@ -969,9 +970,14 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
     if(b.pk){// inside the pocket: walls keep it in the hole, it drops to the bottom and stays
      const[px,pz]=POCKETS[b.pkK],cx=px?px-Math.sign(px)*.035:0,cz=pz-Math.sign(pz)*.03,dx=b.x-cx,dz=b.z-cz,dd=Math.hypot(dx,dz),lim=.03;if(dd>lim){b.x=cx+dx/dd*lim;b.z=cz+dz/dd*lim;const vn=(b.vx*dx+b.vz*dz)/dd;if(vn>0){b.vx-=1.5*vn*dx/dd;b.vz-=1.5*vn*dz/dd;}}
      b.vx*=1-4*h;b.vz*=1-4*h;if(b.y<TOP-PDEP+R){b.y=TOP-PDEP+R;b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}continue;}
-    const overHole=ph>=0;
+    const inTH=TH.length&&TH.some(q=>(b.x-q.x)**2+(b.z-q.z)**2<(q.r-R*.5)**2),overHole=ph>=0||inTH;
     // cloth over slate: bounce, then slide → roll
-    if(!overHole&&onCloth(b)&&b.y<TOP+R&&b.y>TOP-.06){b.y=TOP+R;kick(b,0,1,0,E_CL,MU_S,.25);b.gr=true;roll(b,0,1,0,MU_S,.012,h);}
+    if(!overHole&&onCloth(b)&&b.y<TOP+R&&b.y>TOP-.06){const vd=-b.vy;
+     if(VS&&vd>2.4&&tChip<70&&t-(b.tc||-1)>.06){b.tc=t;tChip++;
+      if(vd>4.2){const r=R*2+.022*VXQ+Math.min(.08,(vd-4.2)*.02);// wide enough for the ball even with Low's bigger cubes
+VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.chipVis(TABLE,b.x,TOP-.04-r*1.4,b.z,r*.9,f,{x:b.vx*.2,y:-.5,z:b.vz*.2});TH.push({x:b.x,z:b.z,r});ev.push({t,kind:'tablehole',b:i,x:b.x,y:TOP,z:b.z,v:vd});b.vx*=.7;b.vz*=.7;b.vy*=.6;continue;}
+      VS.chipVis(TABLE,b.x,TOP-.004,b.z,R*.75+Math.min(.02,(vd-2.4)*.01),f,{x:b.vx*.2,y:.5+vd*.1,z:b.vz*.2});ev.push({t,kind:'tabledent',b:i,x:b.x,y:TOP,z:b.z,v:vd});}
+     b.y=TOP+R;kick(b,0,1,0,E_CL,MU_S,.25);b.gr=true;roll(b,0,1,0,MU_S,.012,h);}
     // wooden floor: lively bounce
     if(b.y<R){b.y=R;kick(b,0,1,0,E_FL,.3,.3);b.gr=true;roll(b,0,1,0,.3,.03,h);}
     for(const sh of SSH){if(br[sh.t.id]||tp[sh.t.id]||sh.t.kind==='animal'||sh.t===SQ)continue;const q=sh.bb;if(b.x<q[0]||b.x>q[3]||b.y<q[1]||b.y>q[4]||b.z<q[2]||b.z>q[5])continue;
@@ -1016,7 +1022,7 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
       const k=-2.5/R,wx=k*(ny*tz-nz*ty),wy=k*(nz*tx-nx*tz),wz=k*(nx*ty-ny*tx);p.wx+=wx;p.wy+=wy;p.wz+=wz;q.wx+=wx;q.wy+=wy;q.wz+=wz;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
     if(i===0){if(p.vy>.5)p.vy=.5;const lv=liftOf(rel,vo);if(lv>0){q.vy+=lv;q.y+=.002;launched++;}
-     if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;// MAX POWER: the rack explodes – every ball near the impact scatters its own way
+     if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
       for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;o.vy+=rel*(.04+rnd2()*.14);o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
   if(VS)VS.step(f,t);rec();}
@@ -1221,10 +1227,11 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
  function body(e,lv,av,sleep){const bd=(e.anch?RP.RigidBodyDesc.fixed():RP.RigidBodyDesc.dynamic()).setTranslation(e.p0[0],e.p0[1],e.p0[2]).setRotation({x:e.q0[0],y:e.q0[1],z:e.q0[2],w:e.q0[3]}).setCanSleep(true).setLinearDamping(.03).setAngularDamping(.12);
   if(!e.anch){if(lv)bd.setLinvel(lv.x,lv.y,lv.z);if(av)bd.setAngvel(av);if(sleep)bd.setSleeping(true);if(e.v.length<=8&&!e.frag)bd.setCcdEnabled(true);if(e.frag)bd.setLinearDamping(.12).setAngularDamping(.6);}
   const rb=W.createRigidBody(bd);e.rb=rb;const thr=e.frag?0:e.brit?Math.max(4,e.mass*300):e.glued?Math.max(30,e.mass*320):0,s=e.s;
-  for(const b of vxBoxes(e)){let md=0,mf=0,me=0,c=0;for(let k=b[2];k<=b[5];k++)for(let j=b[1];j<=b[4];j++)for(let i=b[0];i<=b[3];i++){const v=e.key.get(VKEY(i,j,k));if(v===undefined)continue;const m=VMAT[VX.mat[v]];md+=m.d;mf+=m.f;me+=m.e;c++;}if(!c)continue;
+  for(const b of (e.frag&&QUAL<2?[vxAABB(e)]:vxBoxes(e))){let md=0,mf=0,me=0,c=0;for(let k=b[2];k<=b[5];k++)for(let j=b[1];j<=b[4];j++)for(let i=b[0];i<=b[3];i++){const v=e.key.get(VKEY(i,j,k));if(v===undefined)continue;const m=VMAT[VX.mat[v]];md+=m.d;mf+=m.f;me+=m.e;c++;}if(!c)continue;
    const cd=RP.ColliderDesc.cuboid((b[3]-b[0]+1)*s/2*.996,(b[4]-b[1]+1)*s/2*.996,(b[5]-b[2]+1)*s/2*.996).setTranslation((b[0]+b[3]+1)/2*s,(b[1]+b[4]+1)/2*s,(b[2]+b[5]+1)/2*s)
     .setDensity(md/c*c/((b[3]-b[0]+1)*(b[4]-b[1]+1)*(b[5]-b[2]+1))).setFriction(mf/c).setRestitution(me/c*.7);
    if(e.frag)cd.setCollisionGroups(0x0002FFFD);CH.set(W.createCollider(cd,rb).handle,e);}if(sleep&&!e.anch)rb.sleep();}
+ function vxAABB(e){let a=1e9,b=1e9,c=1e9,d=-1,g=-1,h=-1;for(const v of e.v){const i=VX.i[v],j=VX.j[v],k=VX.k[v];if(i<a)a=i;if(j<b)b=j;if(k<c)c=k;if(i>d)d=i;if(j>g)g=j;if(k>h)h=k;}return[a,b,c,d,g,h];}// one collider for a whole flying clump (Low/Medium)
  function spawn(t,s,vids,f,p,q,lv,av,frag,anch){const e=vxMakeEnt(t,s,vids,f,p,q);if(anch)e.anch=true;e.id=ents.length;e.frag=!!frag;ents.push(e);body(e,lv,av,false);if(!frag)for(const L of cand)if(L)L.push(e);return e;}
  for(const e0 of REC0.ents){const e=vxMakeEnt(e0.t,e0.s,e0.v,0,{x:e0.p0[0],y:e0.p0[1],z:e0.p0[2]},{x:0,y:0,z:0,w:1});e.att=e0.att.slice();e.anch=e0.anch;e.rig=e0.rig;e.id=ents.length;ents.push(e);if(!e.t.vvis)body(e,null,null,true);}
  const cand=[],ign=[];for(const e of ents)if(!e.anch&&e.rb)e.rb.sleep();W.step(EQ);EQ.drainContactForceEvents(()=>{});for(const e of ents)if(!e.anch&&e.rb)e.rb.sleep();
@@ -1235,9 +1242,11 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
  // break an entity: rm = voxels knocked out (become flying bits), the rest regroups into whatever pieces stay connected
  function wakeNear(e,p,q){const wk=new Set(),c=new THREE.Vector3(...e.lc).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w)).add(new THREE.Vector3(p.x,p.y,p.z));const h=e.lr+.12;W.collidersWithAabbIntersectingAabb({x:c.x,y:c.y,z:c.z},{x:h,y:h+.1,z:h},col=>{const o=CH.get(col.handle);if(o)wk.add(o);return true;});for(const o of wk)if(o.d<0&&o.rb&&!o.anch)o.rb.wakeUp();}
  function rebuild(e,f,rm,fv,byMesh,keepA){const{p,q}=pose(e),[lv,av]=e.anch?[{x:0,y:0,z:0},{x:0,y:0,z:0}]:vel(e);const keep=rm?e.v.filter(v=>!rm.has(v)):e.v;wakeNear(e,p,q);kill(e,f);const kids=[];
-  for(const c of vxComps(keep,byMesh)){if(byMesh&&c.length>3){kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,false));continue;}if(c.length<=3){nFrag++;kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,true));}else kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,false,keepA&&c.length>=12));}
+  const tiny=[];for(const c of vxComps(keep,byMesh)){if(byMesh&&c.length>3){kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,false));continue;}if(c.length<=3){if(QUAL<2){tiny.push(c);continue;}nFrag++;kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,true));}else kids.push(spawn(e.t,e.s,c,f,p,q,lv,av,false,keepA&&c.length>=12));}
+  // Low/Medium: crumbs left hanging fly as a few small clumps (neighbours together) instead of one body per crumb
+  if(tiny.length){const G=[6,3][QUAL];tiny.sort((a,b)=>VX.i[a[0]]-VX.i[b[0]]||VX.k[a[0]]-VX.k[b[0]]||VX.j[a[0]]-VX.j[b[0]]);for(let o=0;o<tiny.length;o+=G){nFrag++;kids.push(spawn(e.t,e.s,tiny.slice(o,o+G).flat(),f,p,q,lv,av,true));}}
   if(rm&&rm.size){const R3=vxComps([...rm],false);let made=0;lost.set(e.t,(lost.get(e.t)||0)+rm.size);
-   const K=Math.max(1,Math.ceil(rm.size/[18,30,40][QUAL]));// many cubes knocked out at once fly as small clumps – none of them vanish
+   const K=Math.max(1,Math.ceil(rm.size/(nFrag>FCAP?2:[5,24,40][QUAL])));// many cubes knocked out at once fly as small clumps – none of them vanish
    for(const c of R3){for(let o=0;o<c.length;o+=K){const ch=c.slice(o,o+K).filter(v=>!VMAT[VX.mat[v]].liq);if(!ch.length)continue;nFrag++;made++;
      kids.push(spawn(e.t,e.s,ch,f,p,q,{x:fv.x*(.6+rnd3()*.8)+(rnd3()-.5)*3.2,y:fv.y*(.6+rnd3()*.8)+rnd3()*2.4,z:fv.z*(.6+rnd3()*.8)+(rnd3()-.5)*3.2},{x:(rnd3()-.5)*30,y:(rnd3()-.5)*30,z:(rnd3()-.5)*30},true));}}}
   giveAtt(e,kids);return kids;}
@@ -1257,7 +1266,8 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   cands(B){for(let i=0;i<B.length;i++){const b=B[i];const L=cand[i]||(cand[i]=[]);L.length=0;if(b.sl||b.pk)continue;
    W.collidersWithAabbIntersectingAabb({x:b.x+b.vx/120,y:b.y+b.vy/120,z:b.z+b.vz/120},{x:Math.abs(b.vx)/120+R+.08,y:Math.abs(b.vy)/120+R+.08,z:Math.abs(b.vz)/120+R+.08},c=>{const e=CH.get(c.handle);if(e&&e.d<0&&e.t.kind!=='animal'&&e.t!==SQ&&!L.includes(e))L.push(e);return true;});}},
   ball(b,i,t,h,f){const L=cand[i];if(!L||!L.length)return;
-   for(let n=0;n<L.length;n++){const e=L[n];if(e.d>=0)continue;const ig=ign[i];if(ig&&ig.get(e)>t)continue;const rb=e.rb,P=rb.translation(),Q=rb.rotation();
+   for(let n=0;n<L.length;n++){const e=L[n];if(e.d>=0||(e.frag&&f-e.b<4))continue;// bits just knocked out don't block the ball that knocked them out
+   const ig=ign[i];if(ig&&ig.get(e)>t)continue;const rb=e.rb,P=rb.translation(),Q=rb.rotation();
     // ball centre in the entity's frame
     let dx=b.x-P.x,dy=b.y-P.y,dz=b.z-P.z;const qx=-Q.x,qy=-Q.y,qz=-Q.z,qw=Q.w;let tx=2*(qy*dz-qz*dy),ty=2*(qz*dx-qx*dz),tz=2*(qx*dy-qy*dx);
     const lx=dx+qw*tx+(qy*tz-qz*ty),ly=dy+qw*ty+(qz*tx-qx*tz),lz=dz+qw*tz+(qx*ty-qy*tx),s=e.s;
@@ -1311,26 +1321,29 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
     const sc=e.rv.map(v=>[v,((VX.i[v]+.5)*e.s-e.lc[0])*lx+((VX.j[v]+.5)*e.s-e.lc[1])*ly+((VX.k[v]+.5)*e.s-e.lc[2])*lz]).sort((a,b)=>b[1]-a[1]);
     const n=Math.min(sc.length>>2,Math.round(d[3]*5),45),rm=new Set(sc.slice(0,n).map(x=>x[0]));if(rm.size){const l=e.rb.linvel(),p=e.rb.translation();rebuild(e,f,rm,{x:l.x*.5,y:Math.abs(l.y)*.3+.8,z:l.z*.5},false);hitEv(e,-1,null,t,d[3],rm.size*VMAT[VX.mat[[...rm][0]]].s*e.s**3,false,p.x,p.y,p.z);}}pendC.clear();
    for(const e of pendG){if(e.d>=0||!e.rb)continue;const p=e.rb.translation();unglue(e,f);if(e.t.divItems)hitEv(e,-1,null,t,6,e.t.tough*.4,true,p.x,p.y,p.z);}pendG.clear();
-   for(const e of ents){if(e.frag&&!e.fz&&e.rb&&e.d<0&&e.tr&&e.tr.length>=14){const age=f-e.b,l=e.rb.linvel();if(age>(QUAL?50:30)||(age>12&&Math.hypot(l.x,l.y,l.z)<.5)){const n=e.tr.length;e.fz=[e.tr[n-7],e.tr[n-6],e.tr[n-5],e.tr[n-4],e.tr[n-3],e.tr[n-2],e.tr[n-1]];for(let i=0;i<e.rb.numColliders();i++)CH.delete(e.rb.collider(i).handle);W.removeRigidBody(e.rb);e.rb=null;}}
+   for(const e of ents){if(e.frag&&!e.fz&&e.rb&&e.d<0&&e.tr&&e.tr.length>=14){const age=f-e.b,l=e.rb.linvel();if(age>[20,40,50][QUAL]||(age>[8,12,12][QUAL]&&Math.hypot(l.x,l.y,l.z)<.5)){const n=e.tr.length;e.fz=[e.tr[n-7],e.tr[n-6],e.tr[n-5],e.tr[n-4],e.tr[n-3],e.tr[n-2],e.tr[n-1]];for(let i=0;i<e.rb.numColliders();i++)CH.delete(e.rb.collider(i).handle);W.removeRigidBody(e.rb);e.rb=null;}}
     if(e.fz)continue;// frozen debris: the replay simply holds its last pose (no per-frame copies)
     if(e.d>=0||e.anch||!e.rb)continue;const rb=e.rb;if(!e.tr){if(rb.isSleeping())continue;e.tr=[];e.ts=f;}if(rb.isSleeping()&&e.tr.length)continue;// asleep: nothing recorded until it wakes
     const a=e.tr;if(a.length){let n=a.length/7;while(e.ts+n<f){a.push(a[a.length-7],a[a.length-6],a[a.length-5],a[a.length-4],a[a.length-3],a[a.length-2],a[a.length-1]);n++;}}// woke up again: fill the gap so frame indices stay aligned
     const p=rb.translation(),q=rb.rotation();a.push(p.x,p.y,p.z,q.x,q.y,q.z,q.w);}},
   // the pool table keeps its billiard physics, but hard knocks still chip cubes off its rails, legs and frame
-  chipVis(T,x,y,z,r,f,fv){const e=ents.find(q=>q.d<0&&q.t===T&&!q.rb&&!q.frag);if(!e||!e.key)return 0;const s=e.s,lx=x-e.p0[0],ly=y-e.p0[1],lz=z-e.p0[2],rm=new Set(),u=r/s+1;
+  chipVis(T,x,y,z,r,f,fv){let n=0;for(const e of ents.filter(q=>q.d<0&&q.t===T&&!q.rb&&!q.frag&&q.key))n+=this.chip1(e,T,x,y,z,r,f,fv);return n;},// every static piece of T (cloth, slate, frame …) gets chipped, not only the first
+  chip1(e,T,x,y,z,r,f,fv){if((x-e.p0[0]-e.lc[0])**2+(y-e.p0[1]-e.lc[1])**2+(z-e.p0[2]-e.lc[2])**2>(e.lr+r)**2)return 0;const s=e.s,lx=x-e.p0[0],ly=y-e.p0[1],lz=z-e.p0[2],rm=new Set(),u=r/s+1;
    for(let k=Math.max(0,Math.floor(lz/s-u));k<=Math.ceil(lz/s+u);k++)for(let j=Math.max(0,Math.floor(ly/s-u));j<=Math.ceil(ly/s+u);j++)for(let i=Math.max(0,Math.floor(lx/s-u));i<=Math.ceil(lx/s+u);i++){const v=e.key.get(VKEY(i,j,k));if(v===undefined)continue;if(((i+.5)*s-lx)**2+((j+.5)*s-ly)**2+((k+.5)*s-lz)**2<(r+s*.5)**2)rm.add(v);}
    if(!rm.size)return 0;e.d=f;const p={x:e.p0[0],y:e.p0[1],z:e.p0[2]},q={x:0,y:0,z:0,w:1};const k2=vxMakeEnt(T,s,e.v.filter(v=>!rm.has(v)),f,p,q);k2.id=ents.length;k2.att=e.att;k2.anch=true;ents.push(k2);
-   const KK=Math.max(1,Math.ceil(rm.size/24)),rv=[...rm];for(let o=0;o<rv.length;o+=KK){nFrag++;spawn(T,s,rv.slice(o,o+KK),f,p,q,{x:fv.x+(rnd3()-.5)*2,y:fv.y+rnd3(),z:fv.z+(rnd3()-.5)*2},{x:(rnd3()-.5)*20,y:(rnd3()-.5)*20,z:(rnd3()-.5)*20},true);}return rm.size;},
+   const KK=Math.max(1,Math.ceil(rm.size/(nFrag>FCAP?2:[6,16,24][QUAL]))),rv=[...rm];// fewer, bigger clumps on Low – nothing vanishes, the physics just has fewer bodies
+   for(let o=0;o<rv.length;o+=KK){nFrag++;spawn(T,s,rv.slice(o,o+KK),f,p,q,{x:fv.x+(rnd3()-.5)*2,y:fv.y+rnd3(),z:fv.z+(rnd3()-.5)*2},{x:(rnd3()-.5)*20,y:(rnd3()-.5)*20,z:(rnd3()-.5)*20},true);}return rm.size;},
   wakeAll(){for(const e of ents)if(!e.anch&&e.rb)e.rb.wakeUp();W.step(EQ);const seen=new Set(),out=[];
    for(const e of ents){if(!e.rb)continue;for(let i=0;i<e.rb.numColliders();i++){const c=e.rb.collider(i);W.contactPairsWith(c,c2=>{const k=Math.min(c.handle,c2.handle)+'_'+Math.max(c.handle,c2.handle);if(seen.has(k))return;seen.add(k);W.contactPair(c,c2,(m,fl)=>{let md=0;for(let q=0;q<m.numContacts();q++)md=Math.min(md,m.contactDist(q));if(md<-.008){const o=CH.get(c2.handle);const tr=c2.translation(),he=c2.halfExtents?c2.halfExtents():null;out.push([md,e.t.name,o?o.t.name:'static '+[tr.x,tr.y,tr.z].map(v=>v.toFixed(2))+' he '+(he?[he.x,he.y,he.z].map(v=>v.toFixed(2)):'')]);}});});}}
    out.sort((a,b)=>a[0]-b[0]);console.log('PEN '+out.slice(0,25).map(x=>x[0].toFixed(3)+' '+x[1]+' / '+x[2]).join(' | '));},
-  calm(){for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping())return false;return true;},
+  calm(){for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping()){const l=e.rb.linvel(),a=e.rb.angvel();if(l.x*l.x+l.y*l.y+l.z*l.z>.04||a.x*a.x+a.y*a.y+a.z*a.z>1)return false;}return true;},// only creeping bits left: the scene is settled,
   push(T,f){const e=ents.filter(x=>x.d<0&&x.t===T&&x.rb&&!x.frag).sort((a,b)=>b.v.length-a.v.length)[0];if(!e)return false;release(e);e.rb.applyImpulse({x:0,y:.4*e.mass,z:1.6*e.mass},true);e.rb.applyTorqueImpulse({x:.004*e.mass,y:0,z:0},true);return true;},
   finish(nF){for(const e of ents){if(e.tr)e.tr=new Float32Array(e.tr);e.rb=null;e.key=null;e.fz=null;}EQ.free();W.free();return{ents,nF};}};}
 vxInit();
 
 /* ---------- consequences & bill ---------- */
-function consequences(res){const C=[];{const nh=res.ev.filter(e=>e.kind==='wallhole').length,nd=res.ev.filter(e=>e.kind==='walldent').length;if(nh)C.push({kind:'walls',kc:220*nh,name:`Builder: ${nh} hole${nh>1?'s':''} through the brickwork`,note:'“Was that a cannonball?”'});if(nd)C.push({kind:'walls',kc:35*nd,name:`Re-pointing ${nd} chipped brick${nd>1?'s':''}`,note:'the plasterer sends his regards'});}const used=new Set();const near=(a,b)=>Math.hypot(a.hx-b.hx,a.hz-b.hz);
+function consequences(res){const C=[];{const nh=res.ev.filter(e=>e.kind==='wallhole').length,nd=res.ev.filter(e=>e.kind==='walldent').length;if(nh)C.push({kind:'walls',kc:220*nh,name:`Builder: ${nh} hole${nh>1?'s':''} through the brickwork`,note:'“Was that a cannonball?”'});{const th=res.ev.filter(e=>e.kind==='tablehole').length,td=res.ev.filter(e=>e.kind==='tabledent').length;if(th)C.push({kind:'table',kc:180*th+(res.ev.some(e=>e.big)?650:0),name:`Table fitter: ${th} hole${th>1?'s':''} in the slate`,note:'“Nobody plays on that till Tuesday.”'});if(td)C.push({kind:'table',kc:25*td,name:`New baize – ${td} dent${td>1?'s':''} in the cloth`,note:'green felt, by the metre'});}
+ if(nd)C.push({kind:'walls',kc:35*nd,name:`Re-pointing ${nd} chipped brick${nd>1?'s':''}`,note:'the plasterer sends his regards'});}const used=new Set();const near=(a,b)=>Math.hypot(a.hx-b.hx,a.hz-b.hz);
  const fans=people.filter(p=>p.fan);
  const riot=fans.some(p=>res.E[p.t.id]>.2)||res.E[FT.t.id]>0||res.br[FT.t.id]||res.ev.some(e=>e.kind==='hit'&&Math.hypot(e.x-FT.x,e.z-FT.z)<1.7);
  if(riot){for(const f of fans){if(used.has(f))continue;let best=null,bd=1e9;for(const q of people){if(q===f||used.has(q)||(q.fan&&q.team===f.team))continue;const d=near(f,q);if(d<bd){bd=d;best=q;}}
@@ -1659,6 +1672,7 @@ function onCount(e){const t=targets[e.ti];P.dset.add(t.id);if(t.bumper)P.bp++;se
  if(P.combo>=3){if(P.combo===3||P.combo===5||P.combo>=8)say(`Combo ×${P.combo}`,2);comboEl.textContent=`COMBO ×${P.combo}!`;comboEl.classList.remove('go');void comboEl.offsetWidth;comboEl.classList.add('go');}}
 function fire(e,quiet,nocount){if(e.kind==='gone')return;// a ball that left the map – nothing to draw
  if(e.ti!==undefined&&!targets[e.ti]&&e.kind!=='pot')return;
+ if(e.kind==='tablehole'||e.kind==='tabledent'){if(!quiet){const h=e.kind==='tablehole';sfx('clack',h?1:.45);burst('wood',e.x,e.y,e.z,e.big?60:h?24:8,e.big?3.2:2);if(h){shake=Math.max(shake,e.big?.45:.15);label(e.big?'<em>The table caved in!</em>':'<em>Through the cloth!</em>',e.x,e.y+.3,e.z,'ev');}}return;}
  if(e.kind==='wallhole'||e.kind==='walldent'){if(!quiet){sfx('clack',e.kind==='wallhole'?1:.5);burst('wood',e.x,e.y,e.z,e.kind==='wallhole'?30:10,2.4);if(e.kind==='wallhole'){shake=Math.max(shake,.2);label('<em>Straight through the wall!</em>'+Math.round(e.v*3.6)+' km/h',e.x,e.y+.25,e.z,'ev');}}return;}
  if(e.kind==='bb'||e.kind==='jump'){if(quiet||nocount){if(nocount&&e.kind==='bb'&&e.v>2)sfx('clack',Math.min(.5,e.v/30));return;}const sg=P&&P.segs&&P.segs[P.si],fb=sg?sg.b:-1;
   if(e.kind==='bb'){if(e.v>1.5)sfx('clack',Math.min(.6,e.v/25));if((e.a===fb||e.b===fb)&&!(P.lbb>e.t-.3)){P.lbb=e.t;const o=e.a===fb?e.b:e.a;burst('spark',e.x,e.y,e.z,10,1);label(`<em>${o===0?'Cue ball launches':'Ball '+BALLK(o)+' hits'} ${BALLK(fb)==='cue'?'the cue ball':'ball '+BALLK(fb)}</em>${Math.round(e.v*3.6)} km/h`,e.x,e.y+.1,e.z,'ev');}}
@@ -2005,7 +2019,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 }
 </script>
 </body></html>
