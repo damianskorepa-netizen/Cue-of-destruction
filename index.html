@@ -1898,8 +1898,8 @@ function vStepBy(d){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.
 function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').setAttribute('aria-label',VW.playing?'Pause':'Play');$('#vRev').classList.toggle('on',VW.playing&&VW.dir<0);$('#vFwd').classList.toggle('on',VW.playing&&VW.dir>0);
  $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
- overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{t:0,dir:1,si:3,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});
- controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(0);vUI();}
+ overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{t:RES.dur,dir:-1,si:2,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});/* opens on the aftermath and rewinds to frame 0 at half speed, then waits for play */
+ controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(RES.dur);vUI();}
 function closeViewer(){vSync(RES.dur);$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);aqSync(RES.dur+9);phase='bill';$('#bill').hidden=false;}
 function vBall(i,t){return ballAt(i,t,V2);}
 // replay viewer: rebuild the non-voxel state (fallen people, smashed lamps, TV, debris, fires, startled animals, brawls) for the current replay time
@@ -1907,7 +1907,7 @@ function vSync(t){const E=RES.ev;if(VW.ei===undefined||(VW.ei>0&&E[VW.ei-1].t>t+
  while(VW.ei<E.length&&E[VW.ei].t<=t+1e-6){const e=E[VW.ei++];fire(e,true,true);const ago=Math.max(0,t-e.t),tg=e.ti!==undefined?targets[e.ti]:null;
   if(tg&&tg.person&&e.kind==='hit'){const p=tg.person;p.hitT=ago;if(p.fall)p.fall.t=Math.min(p.fall.t,ago);}if(tg&&tg.animal&&e.kind==='scare')tg.animal.flee=ago;}
  if(!VW.fz&&t>=RES.dur-1e-3&&CONS){VW.fz=true;for(const c of CONS)if(c.kind==='fight'&&c.a&&c.b){c.a.fight=c.b;c.b.fight=c.a;}}}// brawls start once the balls have stopped
-function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;}vUI();}
+function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=3;}vUI();}
  vSync(VW.t);setBallsAt(VW.t);
  if(VW.follow>=0&&VW.t>goneT(VW.follow)){VW.last=null;}else if(VW.follow>=0){const p=vBall(VW.follow,VW.t);if(VW.last){const d=V3.copy(p).sub(VW.last);camera.position.add(d);controls.target.add(d);}else controls.target.copy(p);VW.last=(VW.last||new THREE.Vector3()).copy(p);}
  const cp=camera.position;cp.x=clamp(cp.x,-7.1,10.7);cp.y=clamp(cp.y,.06,6);cp.z=clamp(cp.z,-16,15);const tg=controls.target;tg.x=clamp(tg.x,-7.1,10.7);tg.y=clamp(tg.y,0,6);tg.z=clamp(tg.z,-16,15);}
