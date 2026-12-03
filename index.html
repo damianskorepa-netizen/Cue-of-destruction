@@ -40,6 +40,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 #calcT{display:block;font:400 26px 'Alfa Slab One',serif;color:#fff;text-shadow:0 0 14px #b48cff,0 2px 0 #000}
 #calcBar{position:relative;height:22px;margin:14px 0 4px;border-radius:11px;background:rgba(0,0,0,.45);border:1px solid rgba(207,168,255,.6);overflow:hidden}#calcBar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#6a2cff,#b48cff,#e0ad4b,#ff4d6d);box-shadow:0 0 16px #b48cff}#calcBar b{position:absolute;inset:0;background:var(--runes) repeat-x center/auto 18px;opacity:.55;mix-blend-mode:overlay}
 #calc.run #calcBar i{animation:calcFill var(--cd,1.6s) cubic-bezier(.2,.6,.4,1) forwards}#calc.done #calcBar i{transform:scaleX(1);animation:none}@keyframes calcFill{from{transform:scaleX(0)}to{transform:scaleX(.94)}}
+#againB{pointer-events:auto;display:block;margin:12px auto 0;font-size:14px;min-height:0;padding:6px 16px;opacity:.85;background:rgba(20,12,8,.7)}#againB[hidden]{display:none}
 #mayhemB{pointer-events:auto;margin-top:16px;font-size:40px;min-height:76px;padding:0 52px;border-radius:16px;box-shadow:0 0 24px #e0ad4b,0 0 60px rgba(180,140,255,.6);letter-spacing:.04em;animation:mayPulse .9s ease-in-out infinite}@keyframes mayPulse{50%{transform:scale(1.07)}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:60;font:22px 'Alfa Slab One',serif;color:var(--brass);text-align:center}
@@ -203,7 +204,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div id="load">Cue of Destruction<small>Opening the pub, racking the balls…</small></div>
 <canvas id="c" tabindex="0"></canvas>
 <header class="top"><h1>Cue of <b>Destruction</b></h1><div id="tally"><span>Damage this shot</span><strong id="tallyV">£0</strong><b id="multV">×1.00</b></div></header>
-<div id="arcLab" hidden></div><div id="calc" hidden><div class="rstrip"></div><div id="calcK">The Cue of Destruction</div><span id="calcT">Calculating the chaos…</span><div id="calcBar"><i></i><b></b></div><button id="mayhemB" class="gold" hidden>MAYHEM!</button><div class="rstrip"></div></div><div id="labels"></div>
+<div id="arcLab" hidden></div><div id="calc" hidden><div class="rstrip"></div><div id="calcK">The Cue of Destruction</div><span id="calcT">Calculating the chaos…</span><div id="calcBar"><i></i><b></b></div><button id="mayhemB" class="gold" hidden>MAYHEM!</button><button id="againB" hidden>↺ shoot again</button><div class="rstrip"></div></div><div id="labels"></div>
 <div id="bars"><i></i><i></i></div>
 <div id="cap"></div>
 <div id="combo"></div>
@@ -223,7 +224,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
  <div id="pullBar"><i></i></div><div id="pullKmh"></div>
  <div class="stick" id="stickR"><span>CUE</span><i class="knob"></i></div>
 </section>
-<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button></section>
+<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button></section>
 <div id="bill" hidden><div class="receipt" id="rc"></div></div>
 <section id="viewer" hidden><div class="vtop"><button id="vBill">◂ Bill</button><span id="vHint">Drag to orbit · pinch or wheel to zoom · two fingers or right-drag to move · W A S D walk · ← → step frames</span></div>
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
@@ -921,7 +922,7 @@ const POCKETS=[[-TW,-TD],[0,-TD],[TW,-TD],[-TW,TD],[0,TD],[TW,TD]],PR=.058,DRAG=
 function pocketOf(x,z){for(let k=0;k<6;k++){const[px,pz]=POCKETS[k];if(px?Math.hypot(x-px,z-pz)<.096:Math.abs(x)<.06&&Math.abs(z-pz)<.064)return k;}return -1;}
 const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px?.15:.12))return true;return false;};
 // real ball physics: linear + angular velocity, sliding/rolling friction, restitution, Magnus & drag in the air
-const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,LIFT=.175;
+const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.175;
 // the enchanted cue's lift on a struck ball (70 % of the old launch); the aiming arc uses the same rule
 const liftOf=(rel,vo)=>rel>4?.224*(rel-4)*(1-.85*vo)+(vo<0?-vo*.154*rel:0):0;
 // measured pool values: cushion restitution drops with impact speed (≈.9 slow → ≈.7 hard); ball–ball friction is higher for slow cuts (Alciatore)
@@ -961,9 +962,7 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
     b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
     // the outdoor walls stand OUT_TOP high: a ball above them sails over, and once past the edge of the map it's gone for good
     if(!b.gone&&(b.x<-7.6||b.x>11.2||b.z>15.5||b.z<-16.5||b.y>9)){b.gone=true;b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;ev.push({t,kind:'gone',b:i,x:b.x,y:b.y,z:b.z});b.y=-60;continue;}
-    // the enchanted cue ball only hops a little over the cloth unless it rode over a cushion or was jumped on purpose
-    if(i===0&&!b.jp&&Math.abs(b.x)<=TW+.2&&Math.abs(b.z)<=TD+.2&&b.y>TOP+R+.03+jmp){b.y=TOP+R+.03+jmp;if(b.vy>0)b.vy=0;}
-    // the enchanted cue ball never drops in a pocket
+    
     let ph=b.pk?b.pkK:b.y<TOP+R+.01&&b.y>TOP-.05?pocketOf(b.x,b.z):-1;
     // a fast ball that crosses the mouth slams into the back of the pocket and drops in instead of flying out over it
     if(!b.pk&&ph<0&&b.y<TOP+R+.035&&b.y>TOP-.05&&(Math.abs(b.x)>TW||Math.abs(b.z)>TD)&&nearPocket(b.x,b.z)){let bk=0,bd=9;POCKETS.forEach(([px,pz],k)=>{const d=Math.hypot(b.x-px,b.z-pz);if(d<bd){bd=d;bk=k;}});ph=bk;b.y=Math.min(b.y,TOP+R-.015);}
@@ -995,8 +994,8 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      if(VS&&tg===TABLE&&imp>4&&ny<.7)VS.chipVis(TABLE,b.x-nx*R,b.y-ny*R,b.z-nz*R,R+.02+Math.min(.06,imp*.003),f,{x:-nx*imp*.15,y:.8+imp*.04,z:-nz*imp*.15});
      // cushion: hit it hard enough and the ball rides up and over (same rule for every ball); otherwise a rubber rebound with spin
      // the cue ball that didn't ride the cushion rolls back off its top onto the cloth
-     if(sh.rail&&ny>=.5&&i===0&&!b.jp){if(Math.abs(b.x)>TW&&b.x*b.vx>0)b.vx*=-.6;if(Math.abs(b.z)>TD&&b.z*b.vz>0)b.vz*=-.6;}
-     if(sh.rail&&ny<.5){if(imp>=(i===0?RIDE_C:RIDE)){if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.max(b.vy,0)+LIFT*imp+.35;b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
+     
+     if(sh.rail&&ny<.5){if(imp>=RIDE){if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.max(b.vy,0)+LIFT*imp+.35;b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
       {const vy0=b.vy;kick(b,nx,ny,nz,eCush(imp),.2,0);if(b.vy>vy0)b.vy=vy0;}continue;} // the cushion nose sits above the ball's centre: it never throws a ball upwards
      if(tg.kind!=='static'&&imp>.5){const before=kcOf(tg,E[tg.id],br[tg.id]);E[tg.id]+=.5*MASS*imp*imp;if(imp>maxV[tg.id]){maxV[tg.id]=imp;mh[tg.id]=b.y;}(hb[tg.id]||(hb[tg.id]=new Set())).add(i);
       let brk=false,top=false,dropF=null;if(tg.fragile&&!br[tg.id]&&(imp>=tg.breakV||E[tg.id]>=tg.tough)){br[tg.id]=1;brk=true;}
@@ -1014,15 +1013,15 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      if(SQ&&!scared.has(SQ)){const q=SQ.objs[0].getWorldPosition(V2);const dx=b.x-q.x,dy=b.y-q.y,dz=b.z-q.z;if(dx*dx+dy*dy+dz*dz<1.4){scared.add(SQ);ev.push({t,kind:'scare',ti:SQ.id,sq:true,x:q.x,y:q.y,z:q.z});}}}}
    for(let i=0;i<N;i++){const p=B[i];if(p.pk)continue;for(let j=i+1;j<N;j++){const q=B[j];if(q.pk||(p.sl&&q.sl))continue;const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>=4*R*R||d2<1e-14)continue;
     const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,nz=dz/d,ov=(2*R-d)/2;p.x-=nx*ov;p.y-=ny*ov;p.z-=nz*ov;q.x+=nx*ov;q.y+=ny*ov;q.z+=nz*ov;
-    const rel=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny+(p.vz-q.vz)*nz;if(rel<=0)continue;const J=(1+.94)/2*rel;if(rel>.3)ev.push({t,kind:'bb',a:i,b:j,x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:(p.z+q.z)/2,v:rel});
-    p.vx-=J*nx;p.vy-=J*ny;p.vz-=J*nz;q.vx+=J*nx;q.vy+=J*ny;q.vz+=J*nz;
+    const rel=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny+(p.vz-q.vz)*nz;if(rel<=0)continue;const ip=i===0?1/CUEM:1,iq=1,J=(1+.94)*rel/(ip+iq);if(rel>.3)ev.push({t,kind:'bb',a:i,b:j,x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:(p.z+q.z)/2,v:rel});
+    p.vx-=J*ip*nx;p.vy-=J*ip*ny;p.vz-=J*ip*nz;q.vx+=J*iq*nx;q.vy+=J*iq*ny;q.vz+=J*iq*nz;
     // ball–ball friction: throw and spin transfer
     {const cpx=p.wy*nz-p.wz*ny,cpy=p.wz*nx-p.wx*nz,cpz=p.wx*ny-p.wy*nx,cqx=q.wy*nz-q.wz*ny,cqy=q.wz*nx-q.wx*nz,cqz=q.wx*ny-q.wy*nx;
      let ux=p.vx-q.vx+R*(cpx+cqx),uy=p.vy-q.vy+R*(cpy+cqy),uz=p.vz-q.vz+R*(cpz+cqz);const un=ux*nx+uy*ny+uz*nz;ux-=un*nx;uy-=un*ny;uz-=un*nz;const us=Math.hypot(ux,uy,uz);
      if(us>1e-9){const jj=Math.min(muBB(us)*J,us/7),tx=ux/us*jj,ty=uy/us*jj,tz=uz/us*jj;p.vx-=tx;p.vy-=ty;p.vz-=tz;q.vx+=tx;q.vy+=ty;q.vz+=tz;
       const k=-2.5/R,wx=k*(ny*tz-nz*ty),wy=k*(nz*tx-nx*tz),wz=k*(nx*ty-ny*tx);p.wx+=wx;p.wy+=wy;p.wz+=wz;q.wx+=wx;q.wy+=wy;q.wz+=wz;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
-    if(i===0){if(p.vy>.5)p.vy=.5;const lv=liftOf(rel,vo);if(lv>0){q.vy+=lv;q.y+=.002;launched++;}
+    if(i===0){const lv=liftOf(rel,vo);if(lv>0){q.vy+=lv;q.y+=.002;launched++;}
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
       for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;o.vy+=rel*(.04+rnd2()*.14);o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
@@ -1391,7 +1390,7 @@ function updParts(dt){for(const p of parts){if(!p.on)continue;p.life-=dt;if(p.li
  for(const k in PI)PI[k].count=0;
  for(const p of parts){if(!p.on)continue;const I=PI[p.k];pQ.setFromEuler(pE.set(p.m.rotation.x,0,p.m.rotation.z));pS.setScalar(p.m.scale.s);pM4.compose(p.m.position,pQ,pS);I.setMatrixAt(I.count++,pM4);}
  for(const k in PI)PI[k].instanceMatrix.needsUpdate=PI[k].count>0||PI[k].instanceMatrix.needsUpdate;}
-const labels=[];const tmpV=new THREE.Vector3();
+const labels=[];const tmpV=new THREE.Vector3(),tmpV2=new THREE.Vector3();
 function label(html,x,y,z,cls=''){const el=document.createElement('div');el.className='lb '+cls;el.innerHTML='<span class="in">'+html+'</span>';$('#labels').appendChild(el);labels.push({el,p:new THREE.Vector3(x,y,z),age:0});if(labels.length>26){const o=labels.shift();o.el.remove();}}
 function updLabels(dt){const w=innerWidth,h=innerHeight;for(let i=labels.length-1;i>=0;i--){const L=labels[i];L.age+=dt;if(L.age>2.6){L.el.remove();labels.splice(i,1);continue;}
  tmpV.copy(L.p);tmpV.y+=L.age*.25;tmpV.project(camera);if(tmpV.z>1){L.el.style.opacity=0;continue;}L.el.style.opacity=L.age>1.9?(2.6-L.age)/.7:1;L.el.style.transform=`translate(${(tmpV.x*.5+.5)*w}px,${(-tmpV.y*.5+.5)*h}px) translate(-50%,-100%)`;}}
@@ -1601,7 +1600,7 @@ const stickR={x:0,y:0,on:false};{const el=$('#stickR'),kn=el.querySelector('.kno
 const laser=mesh(new THREE.SphereGeometry(.0026,10,8),new THREE.MeshBasicMaterial({color:0xff1a1a,toneMapped:false}),0,0,0,scene,false);
 const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,1)]),new THREE.LineBasicMaterial({color:0xff3030,transparent:true,opacity:.4,toneMapped:false}));beam.frustumCulled=false;scene.add(beam);
 const dotJit=t=>{const a=(.022+.06*stroke.pull)*STEADY;return[a*(Math.sin(t*11.3)*.6+Math.sin(t*17.9+2)*.4),a*(Math.sin(t*9.7+1)*.6+Math.sin(t*21.1)*.4)];};
-const angJit=t=>{const a=(.05+.3*stroke.pull)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
+const angJit=t=>{const pl=stroke.pull,a=(.025+.5*pl*pl*pl)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
 const keys={};
 // the player really holds the enchanted cue: back hand near the butt, front hand as the bridge
 const _ikA=new THREE.Vector3(),_ikB=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikD=new THREE.Vector3(0,-1,0);
@@ -1649,9 +1648,13 @@ let CALC_MS=1600;
  g.globalAlpha=.6;g.lineWidth=1.5;g.beginPath();g.moveTo(0,3);g.lineTo(600,3);g.moveTo(0,57);g.lineTo(600,57);g.stroke();document.documentElement.style.setProperty('--runes',`url(${c.toDataURL()})`);}
 function startPlay(s,dev){phase='calc';const c=$('#calc');c.hidden=false;c.classList.remove('done','run');$('#mayhemB').hidden=true;$('#calcT').textContent='Calculating the chaos…';c.style.setProperty('--cd',(CALC_MS/1000).toFixed(2)+'s');void c.offsetWidth;c.classList.add('run');
  const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const t0=performance.now();let ok=false;try{startPlay2(s,dev);ok=true;}catch(err){console.error('startPlay2 failed',err);window.__lastErr=String(err&&err.stack||err);}finally{CALC_MS=Math.max(600,performance.now()-t0);
-  if(!ok){c.hidden=true;return;}P.hold=true;document.body.classList.add('hold');c.classList.remove('run');c.classList.add('done');$('#calcT').textContent='The chaos is ready.';$('#mayhemB').hidden=false;$('#mayhemB').focus();}},20)));if(RAPIER)go();else RAPIER_P.then(go);}
-function goMayhem(){if(!P||!P.hold)return;P.hold=false;document.body.classList.remove('hold');$('#calc').hidden=true;$('#mayhemB').hidden=true;}
-$('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
+  if(!ok){c.hidden=true;return;}P.hold=true;document.body.classList.add('hold');c.classList.remove('run');c.classList.add('done');$('#calcT').textContent='The chaos is ready.';$('#mayhemB').hidden=false;$('#againB').hidden=false;$('#mayhemB').focus();}},20)));if(RAPIER)go();else RAPIER_P.then(go);}
+function goMayhem(){if(!P||!P.hold)return;P.hold=false;document.body.classList.remove('hold');$('#calc').hidden=true;$('#mayhemB').hidden=true;$('#againB').hidden=true;}
+// back to the same layout and aim, from the MAYHEM box or in the middle of the replay
+function shootAgain(){if(!saved)return;if(phase==='viewer'){$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;}
+ P=null;$('#calc').hidden=true;$('#mayhemB').hidden=true;$('#againB').hidden=true;$('#cineUI').hidden=true;$('#bill').hidden=true;$('#cap').innerHTML='';document.body.classList.remove('hold','cine','over');overG.visible=false;trail.visible=trail2.visible=false;setFog(13,32);
+ resetWorld();pos=saved.map(p=>({...p}));addMissing();phase='setup';toShot();}
+$('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};$('#againB').onclick=e=>{e.stopPropagation();shootAgain();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
 function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}{const a=s.ang*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a);standMe(s.ang,false);}RES=simulate(pos,s);RES.shot=s;RES.jit=dev;if(RES.vox)vxUse(RES.vox);
  {const V=VIBE();if(!RES.br[V.id]&&vibeOK(RES.br)){RES.br[V.id]=1;RES.E[V.id]=1;RES.vibe={ti:V.id,dk:V.value};}}
  CONS=consequences(RES);BILL=buildBill(RES,CONS);
@@ -1721,12 +1724,30 @@ function endOver(){overG.visible=false;document.body.classList.remove('over');se
 function startSeg(k){P.si=k;P.lbb=-9;const s=P.segs[k];resetWorld();cue.visible=false;P.ei=0;while(P.ei<RES.ev.length&&RES.ev[P.ei].t<s.t0)fire(RES.ev[P.ei++],true);P.t=s.t0;setBallsAt(s.t0);P.stage='seg';
  ballAt(s.b,s.t0+.1,V1);ballAt(s.b,s.t0,V2);P.cd.set(V1.x-V2.x,0,V1.z-V2.z);if(P.cd.length()<1e-4)P.cd.set(1,0,0);P.cd.normalize();chase(s.b,s.t0,0,true);
  $('#cap').innerHTML=s.cue?`The break · cue ball<small>${s.n?s.n+' hit'+(s.n>1?'s':''):'watch it fly'}</small>`:`Replay · ball ${BALLK(s.b)}<small>${k} of ${P.segs.length-1} · ${s.struck?(s.struck.by===0?'struck by the cue ball':'struck by ball '+BALLK(s.struck.by))+' · ':''}${s.n} hit${s.n>1?'s':''}</small>`;$('#nextSeg').hidden=false;}
+/* replay camera that never films through walls or furniture: a coarse 15 cm occupancy grid of the pub,
+   and a camera that tries a list of positions around the ball until it finds one with a clear view */
+let OCC=null;const OC={x0:-7.7,y0:-.3,z0:-16.8,c:.15,nx:0,ny:0,nz:0};
+function occBuild(){const C=OC.c;OC.nx=Math.ceil(19.2/C);OC.ny=Math.ceil(6/C);OC.nz=Math.ceil(32.4/C);OCC=new Uint8Array(OC.nx*OC.ny*OC.nz);
+ for(const e of REC0.ents){if(e.v.length<80)continue;const s=e.s,px=e.p0[0],py=e.p0[1],pz=e.p0[2];for(const v of e.v){const x=px+(VX.i[v]+.5)*s,y=py+(VX.j[v]+.5)*s,z=pz+(VX.k[v]+.5)*s;
+  const a=Math.floor((x-OC.x0)/C),b=Math.floor((y-OC.y0)/C),c=Math.floor((z-OC.z0)/C);if(a>=0&&b>=0&&c>=0&&a<OC.nx&&b<OC.ny&&c<OC.nz)OCC[(c*OC.ny+b)*OC.nx+a]=1;}}}
+function occAt(x,y,z){if(y<.06)return true;const C=OC.c,a=Math.floor((x-OC.x0)/C),b=Math.floor((y-OC.y0)/C),c=Math.floor((z-OC.z0)/C);if(a<0||b<0||c<0||a>=OC.nx||b>=OC.ny||c>=OC.nz)return true;return OCC[(c*OC.ny+b)*OC.nx+a]===1;}
+function clearView(p,c){if(!OCC)occBuild();if(occAt(c.x,c.y,c.z))return false;const dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z,L=Math.hypot(dx,dy,dz);if(L<.05)return true;
+ for(let s=.16;s<L;s+=.07){const k=s/L;if(occAt(p.x+dx*k,p.y+dy*k,p.z+dz*k))return false;}return true;}
+// candidate placements: [turn from 'behind the ball', distance factor, extra height]
+const CAMC=[[0,1,0],[.45,1,.1],[-.45,1,.1],[0,.75,.45],[.9,.9,.35],[-.9,.9,.35],[0,1,.9],[1.57,.8,.5],[-1.57,.8,.5],[2.4,.9,.6],[-2.4,.9,.6],[3.14,1,.6],[0,.55,1.4],[.8,.5,1.7],[-.8,.5,1.7],[0,.3,2.2]];
+const camBox=(V,p)=>{V.x=clamp(V.x,-6.8,6.8);V.y=clamp(V.y,.25,3.05);V.z=p.z<4.9?clamp(V.z,-4.8,4.85):clamp(V.z,5.3,13);return V;};
+function camSolve(p,d,bk,sd,up,out){const k0=P.camK||0;for(let n=0;n<CAMC.length;n++){const k=n?(n<=k0?n-1:n):k0,[yw,ds,ua]=CAMC[k],c=Math.cos(yw),s2=Math.sin(yw),dx=d.x*c-d.z*s2,dz=d.x*s2+d.z*c;
+  out.set(p.x-dx*bk*ds-dz*sd,p.y+up+ua,p.z-dz*bk*ds+dx*sd);camBox(out,p);if(clearView(p,out)){const sw=k!==k0;P.camK=k;return sw;}}
+ P.camK=CAMC.length-1;return false;}
 function chase(i,t,dt,snap){if(t>goneT(i)-.05){if(!P.goneSaid){P.goneSaid=true;label('<em>Gone!</em>off into the night',camera.position.x,camera.position.y-.3,camera.position.z+.01,'ev');}return;}// the ball left the map: the camera stays put
  const sg=P.segs[P.si];if(sg&&sg.struck&&t<sg.struck.t+.06){const a=ballAt(sg.struck.by,t,V1),b=ballAt(i,t,V2);const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
   tmpV.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);const span=clamp(l*.9,.5,1.6);V3.set(tmpV.x-dz/l*span-dx/l*.25,tmpV.y+.45+span*.25,tmpV.z+dx/l*span-dz/l*.25);V3.x=clamp(V3.x,-6.8,6.8);V3.z=clamp(V3.z,-4.8,4.85);
+  let cut=false;if(!clearView(tmpV,V3))cut=camSolve(tmpV,V2.set(dz/l,0,-dx/l),span,0,.45,V3);if(cut&&camera.position.distanceTo(V3)>.8)snap=true;
   camera.position.lerp(V3,snap?1:1-Math.exp(-dt*3));controls.target.lerp(tmpV,snap?1:1-Math.exp(-dt*5));P.cd.set(dx/l,0,dz/l);return;}
 const p=ballAt(i,t,V1),q=ballAt(i,Math.max(0,t-.08),V2);const dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz);if(l>.003){P.cd.set(dx/l,0,dz/l);}
- const d=P.cd,cs=P.segs[P.si]&&P.segs[P.si].cue&&t<.6,bk=cs?.75:1.45,sd=cs?.18:.55,up=cs?.32:.75;V3.copy(p).addScaledVector(d,-bk).add(tmpV.set(-d.z*sd,0,d.x*sd));V3.y=p.y+up;V3.x=clamp(V3.x,-6.8,6.8);V3.y=clamp(V3.y,.25,3.05);V3.z=p.z<4.9?clamp(V3.z,-4.8,4.85):clamp(V3.z,5.3,13);
+ const d=P.cd,cs=P.segs[P.si]&&P.segs[P.si].cue&&t<.6,bk=cs?.75:1.45,sd=cs?.18:.55,up=cs?.32:.75;const pp=tmpV2.copy(p),cut=camSolve(pp,d,bk,sd,up,V3);
+ // switching to another viewpoint is a clean cut, never a fly-through the furniture
+ if(cut&&camera.position.distanceTo(V3)>.8)snap=true;else if(!clearView(pp,camera.position)&&camera.position.distanceTo(V3)>.4)snap=true;
  camera.position.lerp(V3,snap?1:1-Math.exp(-dt*4));controls.target.lerp(p,snap?1:1-Math.exp(-dt*8));}
 const SLOMO=.3;// one steady slow-motion speed for the whole replay – gentle shots play in real time
 const repRate=()=>RES&&RES.shot&&RES.shot.pow<45?1:SLOMO;
@@ -1994,7 +2015,7 @@ $('#snd').onclick=openSnd;$('#sndClose').onclick=()=>{$('#sndOpt').hidden=true;}
 function holdBtn(el,ms,fn){let tm=null;const stop=()=>{clearTimeout(tm);tm=null;el.classList.remove('on');};
  el.addEventListener('pointerdown',e=>{e.preventDefault();if(phase!=='play'||!P||P.clock<1.2&&P.stage==='strike')return;el.classList.add('on');tm=setTimeout(()=>{stop();fn();},ms);});
  ['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,stop));el.addEventListener('click',e=>e.preventDefault());}
-holdBtn($('#skip'),900,skipAll);holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});holdBtn($('#nextSeg'),450,()=>$('#nextSeg').onclick());
+holdBtn($('#skip'),900,skipAll);holdBtn($('#restartB'),450,shootAgain);holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});holdBtn($('#nextSeg'),450,()=>$('#nextSeg').onclick());
 $('#nextSeg').onclick=()=>{if(phase==='play'&&P.stage==='over'){endOver();return;}if(phase!=='play'||P.stage!=='seg')return;if(P.si+1<P.segs.length)startSeg(P.si+1);else startFinal();};
 const checkRot=()=>{$('#rotate').hidden=!(mobile&&innerHeight>innerWidth&&!checkRot.ok);};
 $('#rotOk').onclick=()=>{checkRot.ok=true;checkRot();};
@@ -2034,7 +2055,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 }
 </script>
 </body></html>
