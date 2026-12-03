@@ -1192,7 +1192,9 @@ function vxWriteRig(e){const R0=e.rig,s=e.s,O=R0.O;for(let q=0;q<R0.ms.length;q+
 // people & animals keep moving with their skeleton until the physics knocks them
 function vxRigTick(){if(!VREC||!VXI.length)return;let any=false;for(const e of VREC.ents){if(!e.rig||!e.sh||e.lix>=0||e.b>0)continue;vxWriteRig(e);any=true;}
  if(!any)return;const I=VXI[0];if(!vxFull){I.instanceMatrix.updateRange.offset=0;I.instanceMatrix.updateRange.count=VRIG*16;}vxFull=false;I.instanceMatrix.needsUpdate=true;}
-function vxWrite(e,ix){if(ix<0&&e.rig&&e.b===0){vxWriteRig(e);return;}let px,py,pz,qx,qy,qz,qw;if(ix<0){[px,py,pz]=e.p0;[qx,qy,qz,qw]=e.q0;}else{const a=e.tr;px=a[ix];py=a[ix+1];pz=a[ix+2];qx=a[ix+3];qy=a[ix+4];qz=a[ix+5];qw=a[ix+6];}
+function vxWrite(e,ix,ix2,al){if(ix<0&&e.rig&&e.b===0){vxWriteRig(e);return;}let px,py,pz,qx,qy,qz,qw;if(ix<0){[px,py,pz]=e.p0;[qx,qy,qz,qw]=e.q0;}else{const a=e.tr;px=a[ix];py=a[ix+1];pz=a[ix+2];qx=a[ix+3];qy=a[ix+4];qz=a[ix+5];qw=a[ix+6];
+  // between two 60 Hz physics samples (480 fps stepping, slow-mo): blend the pose so cubes move together with the balls
+  if(al>0&&ix2>ix){const b=a,k=al,sg=(qx*b[ix2+3]+qy*b[ix2+4]+qz*b[ix2+5]+qw*b[ix2+6])<0?-1:1;px+=(b[ix2]-px)*k;py+=(b[ix2+1]-py)*k;pz+=(b[ix2+2]-pz)*k;qx+=(sg*b[ix2+3]-qx)*k;qy+=(sg*b[ix2+4]-qy)*k;qz+=(sg*b[ix2+5]-qz)*k;qw+=(sg*b[ix2+6]-qw)*k;const n=1/Math.hypot(qx,qy,qz,qw);qx*=n;qy*=n;qz*=n;qw*=n;}}
  const x2=qx+qx,y2=qy+qy,z2=qz+qz,xx=qx*x2,xy=qx*y2,xz=qx*z2,yy=qy*y2,yz=qy*z2,zz=qz*z2,wx=qw*x2,wy=qw*y2,wz=qw*z2;
  const r0=1-(yy+zz),r1=xy-wz,r2=xz+wy,r3=xy+wz,r4=1-(xx+zz),r5=yz-wx,r6=xz-wy,r7=yz+wx,r8=1-(xx+yy),s=e.s;
  for(const v of e.rv){const iv=VX.inst[v],sl=VX.slot[v];if(sl>=VHI[iv])VHI[iv]=sl+1;const A=VXA[iv],o=sl*16,lx=(VX.i[v]+.5)*s,ly=(VX.j[v]+.5)*s,lz=(VX.k[v]+.5)*s,k=s*.985;
@@ -1202,7 +1204,9 @@ function vxWrite(e,ix){if(ix<0&&e.rig&&e.b===0){vxWriteRig(e);return;}let px,py,
 function vxHide(e){for(const v of e.rv){const A=VXA[VX.inst[v]],o=VX.slot[v]*16;for(let q=0;q<16;q++)A[o+q]=0;}for(const ai of e.att)ATT[ai].m.visible=false;}
 function setVoxAt(t){const R0=VREC;if(!R0)return;vxT=t;const f=Math.max(0,Math.round(t*60));let ch=false;if(vxDirty)VHI=[0,0,0,0];const al=e=>e.b<=f&&(e.d<0||f<e.d)&&!e.t.vhide;
  for(const e of R0.ents)if(e.sh&&(!al(e)||vxDirty)){vxHide(e);e.sh=false;ch=true;}
- for(const e of R0.ents){if(!al(e))continue;const ix=e.tr&&f>=e.ts?Math.min(e.tr.length/7-1,f-e.ts)*7:-1;if(e.sh&&ix===e.lix)continue;vxWrite(e,ix);e.sh=true;e.lix=ix;ch=true;}
+ const ft=Math.max(0,t*60),f0=Math.floor(ft),fa=ft-f0;
+ for(const e of R0.ents){if(!al(e))continue;let ix=-1,ix2=-1,a=0;if(e.tr){const n=e.tr.length/7-1;if(f0>=e.ts){ix=Math.min(n,f0-e.ts)*7;ix2=Math.min(n,f0+1-e.ts)*7;a=fa;}else if(f0+1>=e.ts&&fa>0){ix=-1;}}
+  const key=ix2>ix?ix+a/8:ix;if(e.sh&&key===e.lix)continue;vxWrite(e,ix,ix2,a);e.sh=true;e.lix=key;ch=true;}
  if(ch){vxFull=true;VXI.forEach((I,k)=>{I.instanceMatrix.updateRange.count=-1;I.instanceMatrix.needsUpdate=true;I.count=VHI[k];});}vxDirty=false;}
 // ---- the simulation side ----
 function vxComps(vids,byMesh){const key=new Map();for(const v of vids)key.set(VKEY(VX.i[v],VX.j[v],VX.k[v]),v);const seen=new Set(),out=[];
@@ -1322,7 +1326,7 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
     const sc=e.rv.map(v=>[v,((VX.i[v]+.5)*e.s-e.lc[0])*lx+((VX.j[v]+.5)*e.s-e.lc[1])*ly+((VX.k[v]+.5)*e.s-e.lc[2])*lz]).sort((a,b)=>b[1]-a[1]);
     const n=Math.min(sc.length>>2,Math.round(d[3]*5),45),rm=new Set(sc.slice(0,n).map(x=>x[0]));if(rm.size){const l=e.rb.linvel(),p=e.rb.translation();rebuild(e,f,rm,{x:l.x*.5,y:Math.abs(l.y)*.3+.8,z:l.z*.5},false);hitEv(e,-1,null,t,d[3],rm.size*VMAT[VX.mat[[...rm][0]]].s*e.s**3,false,p.x,p.y,p.z);}}pendC.clear();
    for(const e of pendG){if(e.d>=0||!e.rb)continue;const p=e.rb.translation();unglue(e,f);if(e.t.divItems)hitEv(e,-1,null,t,6,e.t.tough*.4,true,p.x,p.y,p.z);}pendG.clear();
-   for(const e of ents){if(e.frag&&!e.fz&&e.rb&&e.d<0&&e.tr&&e.tr.length>=14){const age=f-e.b,l=e.rb.linvel();if(age>[20,40,50][QUAL]||(age>[8,12,12][QUAL]&&Math.hypot(l.x,l.y,l.z)<.5)){const n=e.tr.length;e.fz=[e.tr[n-7],e.tr[n-6],e.tr[n-5],e.tr[n-4],e.tr[n-3],e.tr[n-2],e.tr[n-1]];for(let i=0;i<e.rb.numColliders();i++)CH.delete(e.rb.collider(i).handle);W.removeRigidBody(e.rb);e.rb=null;}}
+   for(const e of ents){if(e.frag&&!e.fz&&e.rb&&e.d<0&&e.tr&&e.tr.length>=14){const age=f-e.b,l=e.rb.linvel();e.slow=Math.abs(l.y)<.12&&Math.hypot(l.x,l.y,l.z)<.45?(e.slow||0)+1:0;if(age>300||(age>[8,12,12][QUAL]&&e.slow>=5)){/* freeze only once a bit has come to rest – never mid-air */const n=e.tr.length;e.fz=[e.tr[n-7],e.tr[n-6],e.tr[n-5],e.tr[n-4],e.tr[n-3],e.tr[n-2],e.tr[n-1]];for(let i=0;i<e.rb.numColliders();i++)CH.delete(e.rb.collider(i).handle);W.removeRigidBody(e.rb);e.rb=null;}}
     if(e.fz)continue;// frozen debris: the replay simply holds its last pose (no per-frame copies)
     if(e.d>=0||e.anch||!e.rb)continue;const rb=e.rb;if(!e.tr){if(rb.isSleeping())continue;e.tr=[];e.ts=f;}if(rb.isSleeping()&&e.tr.length)continue;// asleep: nothing recorded until it wakes
     const a=e.tr;if(a.length){let n=a.length/7;while(e.ts+n<f){a.push(a[a.length-7],a[a.length-6],a[a.length-5],a[a.length-4],a[a.length-3],a[a.length-2],a[a.length-1]);n++;}}// woke up again: fill the gap so frame indices stay aligned
@@ -1337,7 +1341,7 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   wakeAll(){for(const e of ents)if(!e.anch&&e.rb)e.rb.wakeUp();W.step(EQ);const seen=new Set(),out=[];
    for(const e of ents){if(!e.rb)continue;for(let i=0;i<e.rb.numColliders();i++){const c=e.rb.collider(i);W.contactPairsWith(c,c2=>{const k=Math.min(c.handle,c2.handle)+'_'+Math.max(c.handle,c2.handle);if(seen.has(k))return;seen.add(k);W.contactPair(c,c2,(m,fl)=>{let md=0;for(let q=0;q<m.numContacts();q++)md=Math.min(md,m.contactDist(q));if(md<-.008){const o=CH.get(c2.handle);const tr=c2.translation(),he=c2.halfExtents?c2.halfExtents():null;out.push([md,e.t.name,o?o.t.name:'static '+[tr.x,tr.y,tr.z].map(v=>v.toFixed(2))+' he '+(he?[he.x,he.y,he.z].map(v=>v.toFixed(2)):'')]);}});});}}
    out.sort((a,b)=>a[0]-b[0]);console.log('PEN '+out.slice(0,25).map(x=>x[0].toFixed(3)+' '+x[1]+' / '+x[2]).join(' | '));},
-  calm(){for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping()){const l=e.rb.linvel(),a=e.rb.angvel();if(l.x*l.x+l.y*l.y+l.z*l.z>.04||a.x*a.x+a.y*a.y+a.z*a.z>1)return false;}return true;},// only creeping bits left: the scene is settled,
+  calm(){let q=true;for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping()){const l=e.rb.linvel(),a=e.rb.angvel();if(l.x*l.x+l.y*l.y+l.z*l.z>.04||a.x*a.x+a.y*a.y+a.z*a.z>1){q=false;break;}}this.cn=q?(this.cn||0)+1:0;return this.cn>=12;},/* settled for 12 frames in a row, so nothing is caught at the top of a bounce */// only creeping bits left: the scene is settled,
   push(T,f){const e=ents.filter(x=>x.d<0&&x.t===T&&x.rb&&!x.frag).sort((a,b)=>b.v.length-a.v.length)[0];if(!e)return false;release(e);e.rb.applyImpulse({x:0,y:.4*e.mass,z:1.6*e.mass},true);e.rb.applyTorqueImpulse({x:.004*e.mass,y:0,z:0},true);return true;},
   finish(nF){for(const e of ents){if(e.tr)e.tr=new Float32Array(e.tr);
     // sim loop f produces replay frame f+1 (frame 0 = the moment before the strike): shift births, deaths and tracks by one so frame 0 shows the untouched pub
@@ -1372,7 +1376,7 @@ function buildBill(res,C){
  groups.vlastni.push({nm:`${CHARS[CHAR].name} – not a scratch`,note:"I'm not made of cubes, I'm noble.",k:0});
  for(const c of C){groups.nasledky.push({nm:c.name,note:c.note,k:c.kc});total+=c.kc;}
  const fights=C.filter(c=>c.kind==='fight').length,riot=C.some(c=>c.kind==='riot');const far=res.B.reduce((m,b,i)=>{if(Math.abs(b.x)>20)return m;const d=Math.hypot(b.x,b.z);return d>m.d?{d,i}:m},{d:0,i:0});
- const fire=C.some(c=>c.kind==='fire');const mult=1+.05*distinct+.3*fights+(riot?.5:0)+(fire?.4:0)+.2*res.scared.length+.1*Math.min(5,res.bump);const score=Math.round(total*mult);
+ const fire=C.some(c=>c.kind==='fire');const mult=!STORY.cur?1:1+.05*distinct+.3*fights+(riot?.5:0)+(fire?.4:0)+.2*res.scared.length+.1*Math.min(5,res.bump);/* sandbox: plain damage, no combo multiplier */const score=Math.round(total*mult);
  return{groups,total,mult,score,distinct,fights,riot,fire,far};}
 const GN={majetek:'The pub',hoste:'Plebs damage',zvirata:'Animals',ulice:'The street',nasledky:'Knock-on effects',vlastni:'Your own losses'};
 /* ---------- effects: particles, labels, sound ---------- */
@@ -1644,7 +1648,7 @@ let CALC_MS=1600;
  for(let x=18;x<c.width-10;x+=34){g.lineWidth=3;g.beginPath();g.moveTo(x,10+r()*8);for(let k=0;k<3;k++)g.lineTo(x+(r()-.5)*20,12+r()*36);g.stroke();if(r()<.6){g.beginPath();g.arc(x+(r()-.5)*10,30+(r()-.5)*14,4,0,7);g.stroke();}if(r()<.4){g.beginPath();g.moveTo(x-8,30);g.lineTo(x+8,30);g.stroke();}}
  g.globalAlpha=.6;g.lineWidth=1.5;g.beginPath();g.moveTo(0,3);g.lineTo(600,3);g.moveTo(0,57);g.lineTo(600,57);g.stroke();document.documentElement.style.setProperty('--runes',`url(${c.toDataURL()})`);}
 function startPlay(s,dev){phase='calc';const c=$('#calc');c.hidden=false;c.classList.remove('done','run');$('#mayhemB').hidden=true;$('#calcT').textContent='Calculating the chaos…';c.style.setProperty('--cd',(CALC_MS/1000).toFixed(2)+'s');void c.offsetWidth;c.classList.add('run');
- const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const t0=performance.now();let ok=false;try{startPlay2(s,dev);ok=true;}finally{CALC_MS=Math.max(600,performance.now()-t0);
+ const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const t0=performance.now();let ok=false;try{startPlay2(s,dev);ok=true;}catch(err){console.error('startPlay2 failed',err);window.__lastErr=String(err&&err.stack||err);}finally{CALC_MS=Math.max(600,performance.now()-t0);
   if(!ok){c.hidden=true;return;}P.hold=true;document.body.classList.add('hold');c.classList.remove('run');c.classList.add('done');$('#calcT').textContent='The chaos is ready.';$('#mayhemB').hidden=false;$('#mayhemB').focus();}},20)));if(RAPIER)go();else RAPIER_P.then(go);}
 function goMayhem(){if(!P||!P.hold)return;P.hold=false;document.body.classList.remove('hold');$('#calc').hidden=true;$('#mayhemB').hidden=true;}
 $('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
@@ -1652,7 +1656,7 @@ function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=w
  {const V=VIBE();if(!RES.br[V.id]&&vibeOK(RES.br)){RES.br[V.id]=1;RES.E[V.id]=1;RES.vibe={ti:V.id,dk:V.value};}}
  CONS=consequences(RES);BILL=buildBill(RES,CONS);
  liveMult=0;phase='play';P={dc:0,dset:new Set(),sc:0,bp:0,combo:0,stage:'strike',clock:0,t:0,ei:0,segs:buildSegs(),si:-1,cd:new THREE.Vector3(1,0,0),gap:cueShaft.position.x,pre:.09+.26*(1-s.pow/Math.max(1,MAXP))};tally=0;disp=0;tV.textContent=kc(0);
- setMult(1);$('#shotUI').hidden=true;$('#cineUI').hidden=false;document.body.classList.add('cine');$('#cap').innerHTML='';stroke.pull=0;$('#pullKmh').textContent='';}
+ setMult(1);mV.style.display=STORY.cur?'':'none';$('#shotUI').hidden=true;$('#cineUI').hidden=false;document.body.classList.add('cine');$('#cap').innerHTML='';stroke.pull=0;$('#pullKmh').textContent='';}
 function goneT(i){if(!RES)return 1e9;if(!RES.goneT){RES.goneT={};for(const e of RES.ev)if(e.kind==='gone')RES.goneT[e.b]=e.t;}return RES.goneT[i]??1e9;}
 function buildSegs(){const per={};for(const e of RES.ev){if(e.kind!=='hit'||e.b<0)continue;const o=per[e.b]||(per[e.b]={b:e.b,dk:0,first:e.t,last:e.t,n:0});o.dk+=e.dk;o.last=e.t;o.n++;}
  const cs=per[0];let lc=0;for(const e of RES.ev)if((e.kind==='bb'&&(e.a===0||e.b===0))||e.kind==='pot'||((e.kind==='hit'||e.kind==='jump')&&e.b===0))lc=Math.max(lc,e.t);
@@ -1670,9 +1674,9 @@ function setBallsAt(t){for(let i=0;i<RES.N;i++){const m=balls[i],u=m.userData;ba
 const mV=$('#multV'),comboEl=$('#combo');let liveMult=1;
 function bumpEl(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 function setMult(m){if(Math.abs(m-liveMult)<.001)return;liveMult=m;mV.textContent='×'+m.toFixed(2);bumpEl(mV);}
-function calcMult(){return 1+.05*P.dset.size+.2*P.sc+.1*Math.min(5,P.bp)+(P.fights||0)*.3+(P.riot?.5:0)+(P.fire?.4:0);}
+function calcMult(){if(!STORY.cur)return 1;return 1+.05*P.dset.size+.2*P.sc+.1*Math.min(5,P.bp)+(P.fights||0)*.3+(P.riot?.5:0)+(P.fire?.4:0);}
 function onCount(e){const t=targets[e.ti];P.dset.add(t.id);if(t.bumper)P.bp++;setMult(calcMult());const now=performance.now();P.combo=now-(P.lastHit||0)<800?P.combo+1:1;P.lastHit=now;
- if(P.combo>=3){if(P.combo===3||P.combo===5||P.combo>=8)say(`Combo ×${P.combo}`,2);comboEl.textContent=`COMBO ×${P.combo}!`;comboEl.classList.remove('go');void comboEl.offsetWidth;comboEl.classList.add('go');}}
+ if(P.combo>=3&&STORY.cur){if(P.combo===3||P.combo===5||P.combo>=8)say(`Combo ×${P.combo}`,2);comboEl.textContent=`COMBO ×${P.combo}!`;comboEl.classList.remove('go');void comboEl.offsetWidth;comboEl.classList.add('go');}}
 function fire(e,quiet,nocount){if(e.kind==='gone')return;// a ball that left the map – nothing to draw
  if(e.ti!==undefined&&!targets[e.ti]&&e.kind!=='pot')return;
  if(e.kind==='tablehole'||e.kind==='tabledent'){if(!quiet){const h=e.kind==='tablehole';sfx('clack',h?1:.45);burst('wood',e.x,e.y,e.z,e.big?60:h?24:8,e.big?3.2:2);if(h){shake=Math.max(shake,e.big?.45:.15);label(e.big?'<em>The table caved in!</em>':'<em>Through the cloth!</em>',e.x,e.y+.3,e.z,'ev');}}return;}
@@ -1874,7 +1878,8 @@ $('#vSeek').oninput=e=>{VW.t=e.target.value/1000*RES.dur;VW.playing=false;vUI();
 $('#vFollow').onclick=()=>{VW.follow=VW.follow+1>=RES.N?-1:VW.follow+1;VW.last=null;if(VW.follow>=0){const p=vBall(VW.follow,VW.t);controls.target.copy(p);camera.position.copy(p).add(V3.set(.9,.6,.9));}vUI();};
 addEventListener('keydown',e=>{if(phase!=='viewer')return;if(e.code==='Space'){e.preventDefault();$('#vPlay').onclick();}else if(e.code==='ArrowRight'||e.key===','||e.key==='.'){if(e.key===','){vStepBy(-1);return;}if(e.shiftKey){VW.playing=false;VW.t=Math.min(RES.dur,VW.t+.5);vUI();}else vStepBy(1);}else if(e.code==='ArrowLeft'){if(e.shiftKey){VW.playing=false;VW.t=Math.max(0,VW.t-.5);vUI();}else vStepBy(-1);}else if(e.key==='l'||e.key==='L')vDir(1);else if(e.key==='j'||e.key==='J')vDir(-1);else if(e.key==='k'||e.key==='K'){VW.playing=false;vUI();}else if(e.code==='Escape')closeViewer();});
 function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI').hidden=true;$('#cap').innerHTML='';const b=BILL;
- const newA=ACH.filter(a=>!prog.got[a.id]&&a.test(RES,CONS));const before=stats();newA.forEach(a=>prog.got[a.id]=true);const best=prog.best||0;if(b.score>best)prog.best=b.score;saveProg();const after=stats();
+ const newA=STORY.cur?ACH.filter(a=>!prog.got[a.id]&&a.test(RES,CONS)):[];// unlocks are earned in story mode only – sandbox is free play
+ const before=stats();newA.forEach(a=>prog.got[a.id]=true);const best=prog.best||0;if(STORY.cur&&b.score>best)prog.best=b.score;saveProg();const after=stats();
  const rank=b.total<120?'Quiet night':b.total<600?'Pub scuffle':b.total<1800?'Wrecked pub':b.total<4500?'Total mayhem':'Legend of the pub';
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let h=`<h2>O'Malley's Irish Bar</h2><div class="sub">Manchester · DAMAGE BILL<br>${new Date().toLocaleString('en-GB')}<br>Enchanted cue · ${RES.shot.pow} km/h${Math.abs(RES.jit)>.02?` · twitched ${(RES.jit>0?'+':'−')+Math.abs(RES.jit).toFixed(2)}°`:''}</div>`;
@@ -1882,7 +1887,7 @@ function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI'
   h+=`<div class="note" style="text-align:left">Next round: ${after.balls} ball${after.balls>1?'s':''} (was ${before.balls}) · max ${after.pow} km/h (was ${before.pow})</div>`;}
  for(const k in GN){const g=b.groups[k];if(!g.length)continue;g.sort((x,y)=>y.k-x.k);h+=`<h3>${GN[k]}</h3>`+g.map(i=>`<div class="it"><span>${esc(i.nm)}</span><span class="k">${kc(i.k)}</span><small>${esc(i.note)}</small></div>`).join('');}
  if(!b.distinct&&!b.groups.nasledky.length)h+=`<h3>Nothing</h3><div class="it"><span>The balls stayed on the table. The landlord thanks you.</span><span class="k">£0</span></div>`;
- h+=`<div class="tot"><span>Total damage</span><span>${kc(b.total)}</span></div><h3>Chaos bonuses</h3><div class="it"><span>Things damaged: ${b.distinct}</span><span class="k">+${b.distinct*5}%</span></div>`;
+ h+=`<div class="tot"><span>Total damage</span><span>${kc(b.total)}</span></div>`;if(STORY.cur){h+=`<h3>Chaos bonuses</h3><div class="it"><span>Things damaged: ${b.distinct}</span><span class="k">+${b.distinct*5}%</span></div>`;
  if(b.riot)h+=`<div class="it"><span>Football fans riot</span><span class="k">+50%</span></div>`;
  if(b.fire)h+=`<div class="it"><span>Set the pub on fire</span><span class="k">+40%</span></div>`;
  if(b.fights)h+=`<div class="it"><span>Brawls started: ${b.fights}</span><span class="k">+${b.fights*30}%</span></div>`;
@@ -1890,7 +1895,7 @@ function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI'
  if(RES.bump)h+=`<div class="it"><span>Pinball bounces: ${RES.bump}</span><span class="k">+${Math.min(5,RES.bump)*10}%</span></div>`;
  
  h+=`<div class="it"><span>Rail jumps: ${RES.jumps} · furthest: ball ${BALLK(b.far.i)} (${b.far.d.toFixed(1)} m)</span><span class="k">×${b.mult.toFixed(2)}</span></div>`;
- h+=`<div class="score">Score<b>${b.score.toLocaleString('en-GB')}</b></div><div class="rank">${rank}</div><div class="note">Best in this browser: ${Math.max(best,b.score).toLocaleString('en-GB')}${b.score>best&&best?' – new record!':''} · Collection ${after.got}/${ACH.length}</div>`;
+ h+=`<div class="score">Score<b>${b.score.toLocaleString('en-GB')}</b></div><div class="rank">${rank}</div><div class="note">Best in this browser: ${Math.max(best,b.score).toLocaleString('en-GB')}${b.score>best&&best?' – new record!':''} · Collection ${after.got}/${ACH.length}</div>`;}else h+=`<div class="rank">${rank}</div>`;// sandbox: just the damage
  const gen=`<button id="replayB">▶ Watch replay – free camera</button><button id="again">Shoot again – same layout</button><button class="alt" id="rearr">Rearrange table</button><button class="alt" id="collB">Collection</button>`;
  if(STORY.cur){// story mode: the task result is the headline, the damage bill folds away underneath
   const sres=storyResult();
@@ -2029,7 +2034,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 }
 </script>
 </body></html>
