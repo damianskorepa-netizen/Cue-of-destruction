@@ -2609,13 +2609,14 @@ function dotFrom(e,sc){let x=(e.clientX-sc.x)/sc.r,y=-(e.clientY-sc.y)/sc.r;cons
 canvas.addEventListener('pointerdown',e=>{if(FREE)return;setN(e);
  if(phase==='setup'){let bi=-1,bd=mobile?40:28;balls.forEach((b,i)=>{if(!b.visible)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
   if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;}}
- else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){drag={k:'cue'};controls.enabled=false;}
- else if(phase==='shot'){const sc=ballScreen();if(Math.hypot(e.clientX-sc.x,e.clientY-sc.y)<Math.max(sc.r*1.6,22)){drag={k:'cue'};controls.enabled=false;}else drag={k:'orbit',x:e.clientX};}// grab the cue ball to move it on the table; where to hit it is set on the ball widget below
+ else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){if(ray.ray.intersectPlane(plane,hitP)){drag={k:'cue',i:0,h0:hitP.clone(),p0:{...pos[0]}};controls.enabled=false;}}
+ else if(phase==='shot'){let bi=-1,bd=26;balls.forEach((b,i)=>{if(!b.visible||!pos[i]||pos[i].off)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
+  if(bi>=0&&ray.ray.intersectPlane(plane,hitP)){drag={k:'cue',i:bi,h0:hitP.clone(),p0:{...pos[bi]}};controls.enabled=false;}else drag={k:'orbit',x:e.clientX};}// grab any ball to nudge it – slow & fine (Shift = finer still); where to hit the cue ball is set on the widget below// grab the cue ball to move it on the table; where to hit it is set on the ball widget below
  if(drag)try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;
  if(drag.k==='orbit'){aim.ang=(aim.ang+(e.clientX-drag.x)*(e.shiftKey?.01:.06)+360)%360;drag.x=e.clientX;return;}
  if(drag.k==='dot'){dotFrom(e,drag.sc);return;}
- if(drag.k==='cue'){setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;placeAt(0,hitP.x,hitP.z);placeBalls();standMe(aim.ang);return;}
+ if(drag.k==='cue'){setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;const k=e.shiftKey?.07:.22;placeAt(drag.i,drag.p0.x+(hitP.x-drag.h0.x)*k,drag.p0.z+(hitP.z-drag.h0.z)*k);placeBalls();if(drag.i===0)standMe(aim.ang);return;}
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;placeAt(drag.i,hitP.x,hitP.z);if(sel===drag.i)selRing.position.set(pos[sel].x,TOP+.002,pos[sel].z);});
 const endDrag=e=>{if(drag&&drag.k==='cue'){controls.enabled=true;sfx('clack',.15);}if(drag&&drag.k==='ball'){controls.enabled=true;const r=$('#boxUI').getBoundingClientRect();if(drag.moved&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){pos[drag.i]=OFF(drag.i);placeBalls();boxOpen(true);sfx('clack',.2);}renderBox();}drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 // free camera: look round the whole pub while setting up or aiming, then drop straight back into the game view
