@@ -255,7 +255,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-16,16,-16,16,18],army:[-16,16,-16,16,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-30,30,-9.5,36,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-30,30,-9.5,36,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
@@ -1058,81 +1058,92 @@ function newsCrew(x,z){const v=car('Live news van',x,z,0xf0f0f0,120000,null);v.b
  const cam=T({name:'TV camera',value:45000,fragile:true,breakV:3,mat:'glass',cat:'ulice'});cam.vs=.03;const cx=x+2.45,cz=z-.25;own(cam,bx(.2,.25,.45,MT.black,cx,1.55,cz),cy(.06,.08,.15,mat({color:0x1a1a2a,metalness:.8}),cx,1.55,cz-.28));SB(cam,cx,1.55,cz,.22,.28,.5);}
 function civCar(name,x,z,ang,col){yawBuild(()=>{car(name,x,z,col,95000,null);},x,z,ang);}
 
-/* ---- chapter 2 & 3: the square outside the pub, you and your table in the middle ---- */
+/* ---- chapter 2 & 3: the courtyard of O'Malley's – a U-shaped block round you, the way out (and the enemy) in front ---- */
 let ST_=null;
+// cover you can shoot to bits
+function concreteBarrier(x,z,ang){yawBuild(()=>{const t=T({name:'Concrete barrier',value:1400,tough:5200,cat:'ulice'});t.vs=.06;const m=mat({color:0x9a968c,roughness:.95});const a=bx(2,.25,.6,m,x,.125,z),b=bx(2,.6,.3,m,x,.55,z),c=bx(2,.08,.2,mat({color:0xd8b01a,roughness:.7}),x,.6,z-.151);[a,b].forEach(o=>o.userData.vm='stone');own(t,a,b,c);SB(t,x,.42,z,2,.85,.6);},x,z,ang);}
+function tyres(x,z){const t=T({name:'Stack of tyres',value:200,tough:120,cat:'ulice'});t.vs=.05;for(let k=0;k<4;k++){const r=mesh(new THREE.TorusGeometry(.3,.12,8,16),MT.rubber,x,.12+k*.24,z);r.rotation.x=Math.PI/2;r.userData.vm='plastic';own(t,r);}SC(t,x,z,.42,0,.98);}
+function skip(x,z,ang){yawBuild(()=>{const t=T({name:'Builder\'s skip',value:2600,tough:3200,mat:'metal',cat:'ulice'});t.vs=.08;const m=mat({color:0xd8a01a,roughness:.6,metalness:.3});own(t,bx(3.2,.1,1.6,m,x,.05,z));for(const s of[-1,1]){own(t,bx(3.2,1.1,.08,m,x,.6,z+s*.8),bx(.08,1.1,1.6,m,x+s*1.6,.6,z));}
+ const rub=T({name:'Rubble in the skip',value:60,tough:40,cat:'ulice'});rub.vs=.06;for(let k=0;k<8;k++){const b=bx(.4+Math.random()*.3,.25,.35,mat({color:[0x8a6a4a,0x6a6a6a,0x9a3a2a][k%3],roughness:1}),x-1.2+(k%4)*.8,.35+Math.floor(k/4)*.25,z+(k%2-.5)*.6);b.userData.vm='stone';own(rub,b);}SB(rub,x,.5,z,3,.5,1.4);
+ SB(t,x,.6,z+.8,3.2,1.2,.12);SB(t,x,.6,z-.8,3.2,1.2,.12);SB(t,x+1.6,.6,z,.12,1.2,1.6);SB(t,x-1.6,.6,z,.12,1.2,1.6);},x,z,ang);}
+function crateStack(x,z){for(let k=0;k<3;k++){const t=T({name:'Wooden crate',value:150,tough:220,cat:'ulice'});t.vs=.05;const y=k<2?.3:.9,xx=x+(k===1?.62:k===2?.31:0);const b=bx(.6,.6,.6,mat({color:0x8a6a3a,roughness:.9}),xx,y,z);own(t,b);SB(t,xx,y,z,.6,.6,.6);}}
+function uBlock(r2,ST,ARMY){const roofM=mat({color:0x2a2420,roughness:.9});
+ const winT=(c1,lit,cols)=>ctex(512,512,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);for(let y=20;y<h-40;y+=110)for(let x=24;x<w-60;x+=w/cols){const on=r2()<lit;g.fillStyle=on?'#ffd08a':'#141820';g.fillRect(x,y,58,78);g.strokeStyle='#e8e2d4';g.lineWidth=5;g.strokeRect(x,y,58,78);}},[1,1]);
+ const B=(x,z,w,d,h,c,cols)=>{const t=winT(ARMY?'#4a3a30':c,ARMY?.12:.35,cols||4);const m=bx(w,h,d,mat({map:t,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12}),x,h/2,z);m.userData.noVox=1;SB(ST,x,h/2,z,w,h,d);bx(w+.2,.3,d+.2,roofM,x,h+.15,z).userData.noVox=1;return m;};
+ const H=9,BZ=-3.6;
+ B(0,BZ-1.7,20,3.4,H,'#5a3326',8);// the back block: O'Malley's itself
+ {const ft=ctex(512,256,(g,w,h)=>{g.fillStyle='#173426';g.fillRect(0,0,w,h);g.fillStyle='#1a1208';g.fillRect(0,0,w,40);g.fillStyle='#e8c25a';g.font='bold 28px Georgia';g.textAlign='center';g.fillText("O'MALLEY'S",w/2,30);for(const x0 of[40,330]){g.fillStyle='#ffcf7a';g.fillRect(x0,80,140,110);g.fillStyle='rgba(140,0,0,.6)';for(let i=0;i<4;i++){g.beginPath();g.ellipse(x0+20+r2()*100,90+r2()*90,6+r2()*14,4+r2()*10,r2()*3,0,7);g.fill();}}g.fillStyle='#ffd99a';g.fillRect(210,70,92,186);});
+  const f=mesh(new THREE.PlaneGeometry(7,3.6),mat({map:ft,emissive:0xffffff,emissiveMap:ft,emissiveIntensity:.22,roughness:.85}),0,1.8,BZ+.02,world,false);f.userData.noVox=1;plight(0xffc47a,1.2,7,0,1.6,BZ+1);}
+ // the two wings: solid at the back, an arcade of piers on the courtyard side – deep doorways the enemy hides in
+ const pierM=mat({color:ARMY?0x5a4a3e:0x6a4232,roughness:.95});
+ for(const s of[-1,1]){B(s*8.7,4.5,2.2,16.2,H,s<0?'#4a3a30':'#3d4450',6);
+  for(let z=-2.9;z<=12.2;z+=3){const p=bx(1.1,3,1.4,pierM,s*7.05,1.5,z);p.userData.noVox=1;SB(ST,s*7.05,1.5,z,1.1,3,1.4);}
+  const lint=bx(1.1,H-3,16.2,mat({map:winT(ARMY?'#4a3a30':'#5c4436',ARMY?.1:.3,3),roughness:.9}),s*7.05,3+(H-3)/2,4.5);lint.userData.noVox=1;SB(ST,s*7.05,3+(H-3)/2,4.5,1.1,H-3,16.2);}
+ return{pockets:[-1.4,1.6,4.6,7.6,10.6]};}
 function streetEnv(r2,ST,ARMY){ST_=ST;
  const bg=new THREE.Color(ARMY?0x0b0f16:0x070a15);scene.background=bg;scene.fog=new THREE.Fog(bg,24,56);
  const moon=new THREE.DirectionalLight(0xb9c8ff,ARMY?.55:.45);moon.position.set(-9,16,-4);scene.add(moon);
  spot.intensity=spot.userData.base=1.25;spot.color.setHex(0xd8b8ff);
  const asph=ctex(512,512,(g,w,h)=>{g.fillStyle='#1b1c20';g.fillRect(0,0,w,h);for(let i=0;i<16000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'0,0,0':'190,190,190'},${.04+r2()*.06})`;g.fillRect(r2()*w,r2()*h,2,2);}
   for(let i=0;i<6;i++){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.beginPath();g.moveTo(r2()*w,r2()*h);for(let k=0;k<5;k++)g.lineTo(r2()*w,r2()*h);g.stroke();}},[16,16]);
- const gnd=mesh(new THREE.PlaneGeometry(90,90),mat({map:asph,roughness:.95}),0,.001,0,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
- const paveT=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a4742';g.fillRect(0,0,w,h);g.strokeStyle='#2e2c29';g.lineWidth=4;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,k*64);g.lineTo(w,k*64);g.stroke();g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,h);g.stroke();}for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${r2()*.12})`;g.fillRect(r2()*w,r2()*h,3,3);}},[6,6]);
- // a paved island in the middle of the junction – the table stands on it
- const isl=mesh(new THREE.PlaneGeometry(7.4,5.6),mat({map:paveT,roughness:.9}),0,.006,0,world,false);isl.rotation.x=-Math.PI/2;isl.receiveShadow=true;
- const kM=mat({color:0x8a857c,roughness:.8});for(const s of[-1,1]){bx(7.6,.12,.2,kM,0,.06,s*2.85).userData.noVox=1;bx(.2,.12,5.6,kM,s*3.75,.06,0).userData.noVox=1;}
- // pavements along the house fronts
- for(const s of[-1,1]){const a=mesh(new THREE.PlaneGeometry(30,3.4),mat({map:paveT,roughness:.9}),0,.005,s*12.6,world,false);a.rotation.x=-Math.PI/2;const b=mesh(new THREE.PlaneGeometry(3.4,30),mat({map:paveT,roughness:.9}),s*12.6,.005,0,world,false);b.rotation.x=-Math.PI/2;}
- const lineM=new THREE.MeshBasicMaterial({color:ARMY?0x8a7a3a:0xd8d4c8});
- for(let v=-10;v<=10;v+=3){if(Math.abs(v)<4.5)continue;for(const s of[-1,1]){const l=mesh(new THREE.PlaneGeometry(1.6,.14),lineM,v,.008,s*0,world,false);l.rotation.x=-Math.PI/2;const m=mesh(new THREE.PlaneGeometry(.14,1.6),lineM,0,.008,v,world,false);m.rotation.x=-Math.PI/2;}}
- for(const s of[-1,1])for(let k=0;k<6;k++){const z=mesh(new THREE.PlaneGeometry(.55,2.4),lineM,-2.5+k,.008,s*9.6,world,false);z.rotation.x=-Math.PI/2;const z2=mesh(new THREE.PlaneGeometry(2.4,.55),lineM,s*9.6,.008,-2.5+k,world,false);z2.rotation.x=-Math.PI/2;}// zebra crossings on all four arms
- const roofM=mat({color:0x2a2420,roughness:.9});
- const winT=(c1,lit)=>ctex(256,512,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);for(let y=30;y<h-160;y+=120)for(const x of[30,150]){const on=r2()<lit;g.fillStyle=on?'#ffd08a':'#141820';g.fillRect(x,y,76,86);g.strokeStyle='#e8e2d4';g.lineWidth=6;g.strokeRect(x,y,76,86);}},[3,1]);
- const house=(x,z,w,d,h,c)=>{const t=winT(c,.35);const m=bx(w,h,d,mat({map:t,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12}),x,h/2,z);m.userData.noVox=1;SB(ST,x,h/2,z,w,h,d);bx(w+.2,.3,d+.2,roofM,x,h+.15,z).userData.noVox=1;};
- // terraces on all four sides of the square, gaps where the four streets run off
- for(const s of[-1,1]){house(-10.5,s*17,9,6,8+r2()*2,'#5a3326');house(10.5,s*17,9,6,7.5+r2()*2,'#3d4450');house(s*17,-10.5,6,9,8+r2()*2,'#4a3a30');house(s*17,10.5,6,9,7.5+r2()*2,'#5c4436');}
- // O'Malley's on the corner – the pub you just ran out of, door wide open
- {const ft=ctex(512,256,(g,w,h)=>{g.fillStyle='#173426';g.fillRect(0,0,w,h);g.fillStyle='#1a1208';g.fillRect(0,0,w,40);g.fillStyle='#e8c25a';g.font='bold 28px Georgia';g.textAlign='center';g.fillText("O'MALLEY'S",w/2,30);for(const x0 of[40,330]){g.fillStyle='#ffcf7a';g.fillRect(x0,80,140,110);g.fillStyle='rgba(140,0,0,.6)';for(let i=0;i<4;i++){g.beginPath();g.ellipse(x0+20+r2()*100,90+r2()*90,6+r2()*14,4+r2()*10,r2()*3,0,7);g.fill();}}g.fillStyle='#ffd99a';g.fillRect(210,70,92,186);});
-  const f=mesh(new THREE.PlaneGeometry(8.6,4.3),mat({map:ft,emissive:0xffffff,emissiveMap:ft,emissiveIntensity:.2,roughness:.85}),-10.5,2.15,-13.98,world,false);f.userData.noVox=1;plight(0xffc47a,1.2,7,-10.5,1.6,-12.8);}
- // shop fronts along the terraces facing the square
- const SH=[['FISH & CHIPS','#1a3a6a'],['BOOKIES · 3/1','#2a5a2a'],['PAWNBROKER','#6a1a1a'],['LAUNDERETTE','#3a3a5a'],['OFF-LICENCE','#5a3a1a'],['BARBER','#1a1a1a'],['PHARMACY','#1a5a4a']];
- [[10.5,-13.9,0],[-7.5,13.9,Math.PI],[10.5,13.9,Math.PI],[13.9,-10.5,Math.PI/2],[13.9,10.5,Math.PI/2],[-13.9,-10.5,-Math.PI/2],[-13.9,10.5,-Math.PI/2]].forEach(([x,z,a],i)=>shopFront(x,z,a,SH[i][0],SH[i][1]));
- // street lamps: glass heads that break and go dark – one on every corner of the island and every corner of the square
+ const gnd=mesh(new THREE.PlaneGeometry(90,90),mat({map:asph,roughness:.95}),0,.001,10,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
+ const paveT=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a4742';g.fillRect(0,0,w,h);g.strokeStyle='#2e2c29';g.lineWidth=4;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,k*64);g.lineTo(w,k*64);g.stroke();g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,h);g.stroke();}for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${r2()*.12})`;g.fillRect(r2()*w,r2()*h,3,3);}},[8,9]);
+ const yard=mesh(new THREE.PlaneGeometry(13,16.4),mat({map:paveT,roughness:.9}),0,.005,4.6,world,false);yard.rotation.x=-Math.PI/2;yard.receiveShadow=true;
+ const kM=mat({color:0x8a857c,roughness:.8});bx(13,.12,.22,kM,0,.06,12.8).userData.noVox=1;
+ const lineM=new THREE.MeshBasicMaterial({color:ARMY?0x8a7a3a:0xd8d4c8});for(let x=-12;x<=12;x+=3){const l=mesh(new THREE.PlaneGeometry(1.6,.14),lineM,x,.008,16.5,world,false);l.rotation.x=-Math.PI/2;}
+ if(!ARMY)for(let k=0;k<7;k++){const z=mesh(new THREE.PlaneGeometry(.55,2.6),lineM,-3+k,.008,14.2,world,false);z.rotation.x=-Math.PI/2;}
+ const U=uBlock(r2,ST,ARMY);OUT.pockets=U.pockets;
+ // across the road: the terrace opposite
+ const roofM=mat({color:0x2a2420,roughness:.9}),winT=c=>ctex(256,512,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);for(let y=30;y<h-160;y+=120)for(const x of[30,150]){g.fillStyle=r2()<.35?'#ffd08a':'#141820';g.fillRect(x,y,76,86);g.strokeStyle='#e8e2d4';g.lineWidth=6;g.strokeRect(x,y,76,86);}},[3,1]);
+ for(const[x,c]of[[-11,'#5a3326'],[0,'#3d4450'],[11,'#4a3a30']]){const t=winT(c),h=8+r2()*2,m=bx(10.5,h,5,mat({map:t,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12}),x,h/2,24);m.userData.noVox=1;SB(ST,x,h/2,24,10.5,h,5);bx(10.7,.3,5.2,roofM,x,h+.15,24).userData.noVox=1;}
+ shopFront(-6,21.45,Math.PI,'FISH & CHIPS','#1a3a6a');shopFront(6,21.45,Math.PI,'BOOKIES · 3/1','#2a5a2a');
+ // street lamps in the courtyard and on the street
  const lamp=(x,z)=>{const dx=-Math.sign(x)*.7,post=cy(.06,.09,4.6,MT.black,x,2.3,z);post.userData.noVox=1;SC(ST,x,z,.1,0,4.6);const arm=bx(.7,.06,.06,MT.black,x+dx/2,4.55,z);arm.userData.noVox=1;
   const t=T({name:'Street lamp',value:2400,fragile:true,breakV:1.2,mat:'glass',deb:'tumble',glassy:true,cat:'ulice'});const hx=x+dx;
   const sh=cy(.08,.24,.2,mat({color:0x22262a,metalness:.6,roughness:.4}),hx,4.48,z);const bulb=mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false}),hx,4.32,z,world,false);own(t,sh,bulb);SC(t,hx,z,.25,4.2,4.6);t.glow=bulb;t.light=plight(0xffa850,LOW?1.2:1.6,15,hx,4.2,z);};
- [[-3.6,-2.7],[3.6,-2.7],[-3.6,2.7],[3.6,2.7],[-11,-11],[11,-11],[-11,11],[11,11]].forEach(a=>lamp(...a));
- // furniture all round the square
- busShelter(-6.5,-12.2,0);busShelter(12.2,4.8,Math.PI/2);phoneBox(-2.6,-12.4);postBox(2.4,-12.2);kiosk(6.2,-12,0);
- hydrant(4.6,-3.8);hydrant(-4.6,3.8);trafficLight(-4.4,-3.4,0);trafficLight(4.4,3.4,Math.PI);
- for(const[x,z]of[[-12.2,-6],[-12.2,-5.3],[12.2,-6.4],[-8,12.3],[-7.3,12.3],[6.6,12.3]])wheelieBin(x,z,[0x24402a,0x1e2a4a,0x5a1a1a][Math.abs(Math.round(x+z))%3]);
- parkBench(-12.3,2,Math.PI/2);parkBench(2,12.4,Math.PI);planter(0,-3.5);planter(0,3.5);
- kebabVan(-12,-.5+(ARMY?-2:4),0);
- if(!ARMY)newsCrew(9.6,9.6);else{civCar('Burnt-out hatchback',9.4,9.4,.3,0x3a3a3a);}
- civCar('Parked hatchback',-9.5,9,-.25,0x2a5a8a);}
+ [[-6,-2.6],[6,-2.6],[-6,6],[6,6],[-9,18],[9,18]].forEach(a=>lamp(...a));
+ // street furniture in the yard and on the pavement
+ phoneBox(-5.6,-2.7);postBox(5.7,-2.9);hydrant(4.6,12.2);hydrant(-4.8,12.3);trafficLight(-6,13.6,0);trafficLight(6,13.6,Math.PI);
+ busShelter(-10.5,13.6,0);kiosk(10.6,13.6,0);
+ for(const[x,z]of[[-5.9,-1.4],[5.9,1.6],[-5.9,4.6]])wheelieBin(x,z,[0x24402a,0x1e2a4a,0x5a1a1a][Math.abs(Math.round(x+z))%3]);
+ parkBench(-3.4,-3.1,0);
+ // terrain: cover all over the yard – concrete barriers, a skip, tyres, crates
+ skip(-4.2,7.4,Math.PI/2);tyres(3.8,6.6);tyres(4.5,6.9);crateStack(2.6,4.9);concreteBarrier(-3.6,3.4,Math.PI/2+.2);concreteBarrier(3.9,3.2,Math.PI/2-.2);
+ if(!ARMY)kebabVan(-10,19.4,Math.PI/2);else civCar('Burnt-out hatchback',10,19.4,Math.PI/2,0x3a3a3a);
+ if(!ARMY)newsCrew(2.4,14.6);}
 
 function buildPolice(r2){
- // the cordon closes round you: cars nose to tail on every side, the riot van and the generator behind them
- policeCar('Police car 1',-6.8,4.2,.6);policeCar('Police car 2',0,7.4,Math.PI/2);policeCar('Police car 3',6.8,4.2,-.6);policeCar('Police car 4',7.4,-3.6,.45);policeCar('Police car 5',0,-7.4,Math.PI/2);policeCar('Police car 6',-7.4,-3.6,-.45);
- riotVan(-10.6,1.4);floodTower(10.4,-1);
- for(const d of[30,90,150,210,270,330]){const[x,z]=RG(d,5);barrier(x,z,tang(d));}
- for(const d of[0,60,120,180,240,300]){const[x,z]=RG(d,4.4);cone(x,z);}
- const N=['Davies','Okafor','Lynch','Shah','Murray','Byrne','Walsh','Hughes','Kowalski','Doyle','Patel','Brennan','Quinn','Adeyemi','Reilly','Novak'];
- N.forEach((n,k)=>{const d=k*22.5+11,r=k%2?6.4:5.7;const[x,z]=RG(d,r);trooper('PC '+n,x,z);});
- for(const[x,z,n]of[[-10.4,-6.4,'PC Gallagher'],[10.6,6,'PC Ward'],[-3,10.2,'PC Kerr'],[3.4,-10.2,'PC Flynn']])trooper(n,x,z);
- const sg=trooper('Sergeant Hale',0,5.2,{shirt:0x10141c,base:-.9});const mg=mesh(new THREE.CylinderGeometry(.035,.11,.26,14,1,true),mat({color:0xf0f0f0,roughness:.4,side:THREE.DoubleSide}),0,-.6,.08,sg.arms[0]);mg.rotation.x=Math.PI;sg.arms[0].rotation.x=-1.7;
+ // the cordon across the mouth of the yard: cars nose to tail, officers crouched behind them
+ policeCar('Police car 1',-4.3,9.6,Math.PI/2);policeCar('Police car 2',0,10.2,Math.PI/2);policeCar('Police car 3',4.3,9.6,Math.PI/2);policeCar('Police car 4',-10.5,15.5,-.5);policeCar('Police car 5',10.5,15.5,.5);policeCar('Police car 6',0,17.5,Math.PI/2);
+ riotVan(-7.4,17,0);floodTower(7.6,16.6);
+ for(const x of[-2.4,2.4])barrier(x,12.4,0);for(const[x,z]of[[-6.4,12.6],[6.4,12.6],[-1,7.2],[1.2,7.4]])cone(x,z);
+ // behind the cars
+ [['Davies',-5.6,11.2],['Okafor',-3.2,11.3],['Lynch',-1,11.8],['Shah',1.4,11.8],['Murray',3.6,11.3],['Byrne',6,11.2],['Walsh',-9.2,13.6],['Hughes',9.4,13.6],['Kowalski',-3,18.8],['Doyle',3.2,18.8]].forEach(([n,x,z])=>trooper('PC '+n,x,z));
+ // in the doorways of the two wings
+ const P=OUT.pockets;[['Patel',-1,P[0]],['Brennan',1,P[1]],['Quinn',-1,P[2]],['Adeyemi',1,P[3]],['Reilly',-1,P[4]],['Novak',1,P[0]],['Gallagher',-1,P[1]],['Ward',1,P[4]]].forEach(([n,s,z])=>trooper('PC '+n,s*7.25,z));
+ // behind the barriers and the skip on the sides of the yard
+ trooper('PC Kerr',-5,3.6);trooper('PC Flynn',5.1,3.3);trooper('PC Moran',-5.4,7.6);trooper('PC Hayes',5.4,6.9);
+ const sg=trooper('Sergeant Hale',-.4,13.6,{shirt:0x10141c,base:-.9});const mg=mesh(new THREE.CylinderGeometry(.035,.11,.26,14,1,true),mat({color:0xf0f0f0,roughness:.4,side:THREE.DoubleSide}),0,-.6,.08,sg.arms[0]);mg.rotation.x=Math.PI;sg.arms[0].rotation.x=-1.7;
  frozenShots(22);}
 
 function buildArmy(r2){
- tank(0,11.2);
- yawBuild(()=>{const b=car('Army jeep 1',-7.2,5.2,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},-7.2,5.2,.6);
- yawBuild(()=>{const b=car('Army jeep 2',7.2,-5.2,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},7.2,-5.2,.6);
- armyTruck(-10.6,-3.4,0);armyTruck(10.6,4.6,0);
- for(const d of[0,45,90,135,180,225,270,315]){const[x,z]=RG(d,4.9);sandbags(x,z,6,tang(d));}
- drum(-4,7.4);drum(-3.4,7.8,0x4b5233);drum(-3.8,8.3);drum(4.6,-7.6);drum(5.2,-7.9,0x4b5233);drum(-8.6,-7.8);drum(8.4,8.2,0x4b5233);
- crate(3.2,7.6,0);crate(3.2,8.15,0);crate(-5.2,-7.4,0);crate(-5.2,-6.85,0);crate(8.6,-1.6,Math.PI/2);
- searchlight(-8.6,8.6);searchlight(8.6,-8.6);searchlight(-9.2,-9.2);searchlight(9.4,9.4);
- // a field command post: tent, radio, the officers' map table
- {const t=T({name:'Command tent',value:6000,tough:300,cat:'ulice'});t.vs=.08;const c=mat({color:0x5d6240,roughness:1});const a=bx(3.6,.08,3,c,0,2.2,-10.4),w1=bx(3.6,2.2,.05,c,0,1.1,-11.9);[a,w1].forEach(m=>m.userData.vm='cloth');own(t,a,w1);for(const sx of[-1,1]){const s=bx(.05,2.2,3,c,sx*1.8,1.1,-10.4);s.userData.vm='cloth';own(t,s);}SB(t,0,1.1,-11.9,3.6,2.2,.1);
-  const r=T({name:'Field radio',value:12000,fragile:true,breakV:2.5,mat:'glass',cat:'ulice'});r.vs=.03;own(r,bx(.5,.35,.3,mat({color:0x3a4028,roughness:.7}),-.8,.95,-10.6),cy(.01,.01,.9,MT.black,-.95,1.5,-10.6));SB(r,-.8,.95,-10.6,.5,.35,.3);
-  const mt=T({name:'Map table',value:1400,tough:200,cat:'ulice'});mt.vs=.04;own(mt,bx(1.6,.05,1,mat({color:0x6a4a2a,roughness:.8}),.6,.78,-10.3),bx(1.4,.01,.8,mat({map:signTex(['SECTOR 7'],'#d8cca0','#3a3020',256,160,'bold 30px Arial')}),.6,.81,-10.3));for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])own(mt,bx(.05,.76,.05,MT.black,.6+sx*.7,.38,-10.3+sz*.42));SB(mt,.6,.6,-10.3,1.6,.4,1);}
- // a machine-gun nest on the far corner
- {sandbags(-9.6,9.4,5,tang(135));const t=T({name:'Machine gun',value:24000,tough:900,mat:'metal',cat:'ulice'});t.vs=.03;own(t,cy(.04,.04,1.1,MT.black,-9.1,.75,8.9),bx(.18,.2,.4,MT.black,-9.3,.72,9.1),cy(.02,.02,.5,MT.black,-9.3,.35,9.1));SB(t,-9.2,.7,9,.4,.4,.8);}
- {const pts=[];for(let k=0;k<720;k++){const a=k/720*Math.PI*2,R0=8.2,x=Math.cos(a)*R0,z=Math.sin(a)*R0,q=k*.55;pts.push(new THREE.Vector3(x+Math.cos(a)*Math.sin(q)*.22,.3+Math.cos(q)*.24,z+Math.sin(a)*Math.sin(q)*.22));}const wl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9a9a9a}));world.add(wl);}// coiled razor wire right round the square
- const N=['Reid','Mensah','Clarke','Novak','Ahmed','Brennan','Taylor','Evans','Gallagher','Morris','Okoro','Hayes','Lindqvist','Rossi','Kaur','Doherty'];
- N.forEach((n,k)=>{const d=k*22.5,r=k%2?6.6:6;const[x,z]=RG(d,r);trooper('Pte '+n,x,z);});
- for(const[x,z,n]of[[-1.6,9.4,'Cpl Foster'],[1.8,9.4,'Cpl Iqbal'],[-9.4,-.6,'Cpl Byrne'],[9.6,.8,'Cpl Moreau'],[2.2,-9.6,'Sgt Price']])trooper(n,x,z);
- trooper('Lt. Ashworth',-.8,-9.2,{shirt:0x3e4828,base:-.6});
+ tank(0,16.4);
+ yawBuild(()=>{const b=car('Army jeep 1',-4.4,9.8,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},-4.4,9.8,Math.PI/2);
+ yawBuild(()=>{const b=car('Army jeep 2',4.4,9.8,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},4.4,9.8,Math.PI/2);
+ armyTruck(-9.6,14,0);armyTruck(9.6,14,0);
+ sandbags(-4.6,3.8,5,Math.PI/2);sandbags(4.6,3.8,5,Math.PI/2);sandbags(0,7.4,6,0);sandbags(-2.6,12.6,5,0);sandbags(2.8,12.6,5,0);
+ drum(-2.2,9.4);drum(-1.7,9.7,0x4b5233);drum(2.3,9.5);drum(-5.6,6.2);drum(5.7,6.4,0x4b5233);crate(-1.2,12.1,0);crate(1.4,12.1,0);crate(5.6,8.6,Math.PI/2);
+ searchlight(-6,12.4);searchlight(6,12.4);searchlight(5.4,19.8);
+ // a field command post in the back corner of the yard
+ {const t=T({name:'Command tent',value:6000,tough:300,cat:'ulice'});t.vs=.08;const c=mat({color:0x5d6240,roughness:1});const cx=3.4,cz=-2.5;const a=bx(2.6,.08,2,c,cx,2.2,cz),w1=bx(2.6,2.2,.05,c,cx,1.1,cz-1);[a,w1].forEach(m=>m.userData.vm='cloth');own(t,a,w1);SB(t,cx,1.1,cz-1,2.6,2.2,.1);
+  const r=T({name:'Field radio',value:12000,fragile:true,breakV:2.5,mat:'glass',cat:'ulice'});r.vs=.03;own(r,bx(.5,.35,.3,mat({color:0x3a4028,roughness:.7}),cx-.6,.95,cz-.5),cy(.01,.01,.9,MT.black,cx-.75,1.5,cz-.5));SB(r,cx-.6,.95,cz-.5,.5,.35,.3);
+  const mt=T({name:'Map table',value:1400,tough:200,cat:'ulice'});mt.vs=.04;own(mt,bx(1.2,.05,.8,mat({color:0x6a4a2a,roughness:.8}),cx+.5,.78,cz-.3));for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])own(mt,bx(.05,.76,.05,MT.black,cx+.5+sx*.52,.38,cz-.3+sz*.34));SB(mt,cx+.5,.6,cz-.3,1.2,.4,.8);}
+ {sandbags(-6.6,18.6,5,0);const t=T({name:'Machine gun',value:24000,tough:900,mat:'metal',cat:'ulice'});t.vs=.03;own(t,cy(.04,.04,1.1,MT.black,-6.3,.75,18.1),bx(.18,.2,.4,MT.black,-6.5,.72,18.3),cy(.02,.02,.5,MT.black,-6.5,.35,18.3));SB(t,-6.4,.7,18.2,.4,.4,.8);}
+ {const pts=[];for(let x=-12;x<=12;x+=.05){if(Math.abs(x)<1.4)continue;const a=x*21;pts.push(new THREE.Vector3(x+Math.sin(a)*.06,.3+Math.cos(a)*.28,13.2+Math.sin(a)*.28));}world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9a9a9a})));}
+ [['Reid',-5.4,11.3],['Mensah',-3.2,11.4],['Clarke',3.2,11.4],['Novak',5.4,11.3],['Ahmed',-1.8,13.6],['Brennan',2,13.6],['Taylor',-9.6,16.6],['Evans',9.6,16.6],['Gallagher',-2.6,17.6],['Morris',2.8,17.6],['Okoro',-3.4,19.6]].forEach(([n,x,z])=>trooper('Pte '+n,x,z));
+ const P=OUT.pockets;[['Hayes',-1,P[0]],['Lindqvist',1,P[1]],['Rossi',-1,P[2]],['Kaur',1,P[3]],['Doherty',-1,P[4]],['Price',1,P[0]],['Byrne',-1,P[1]],['Moreau',1,P[4]]].forEach(([n,s,z])=>trooper('Pte '+n,s*7.25,z));
+ for(const[x,z,n]of[[-5.6,4.4,'Cpl Foster'],[5.6,4.4,'Cpl Iqbal'],[-.4,8.2,'Sgt Price']])trooper(n,x,z);
+ trooper('Lt. Ashworth',3.6,19.9,{shirt:0x3e4828,base:-.6});
  frozenShots(30,0xffe08a);}
 
 /* ================= CHAPTERS 4–6: the leprechaun lair, the giant, the flying saucer ================= */
@@ -2932,7 +2943,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF:(t,b)=>annFiles(t,b),numP:n=>numPieces(n),sayTxt:(t,b)=>sayTxt(t,b),HYPE,get ROOFDBG(){return [ROOFG&&ROOFG.visible,TRUSS&&TRUSS.vhide,camera.position.toArray().map(v=>+v.toFixed(2)),phase,aim.top]},shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={camera,controls,say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF:(t,b)=>annFiles(t,b),numP:n=>numPieces(n),sayTxt:(t,b)=>sayTxt(t,b),HYPE,get ROOFDBG(){return [ROOFG&&ROOFG.visible,TRUSS&&TRUSS.vhide,camera.position.toArray().map(v=>+v.toFixed(2)),phase,aim.top]},shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 
 {if(!PUB){const it=document.querySelector('#intro .card2');const TX={
   police:['Chapter 2 · The police cordon',"Blue lights everywhere. You stumble out of O'Malley's into the square – and they have you surrounded: cars nose to tail on every side, a riot van, a sergeant with a megaphone. Then they open fire. And the cue <b>stops time</b>. The bullets hang in the air like fireflies – and a pool table <b>materialises</b> right in front of you, out of thin air, with a ring of runes burnt into the tarmac round it.",'The cue is hungry. It only has the strength for a ball or two – <b>complete its tasks</b> and it charges up: more power, more balls, until it can conjure the whole rack. And after every shot it <b>turns time back</b>, so you can try again. Police cars, the riot van, the kebab van and the generator <b>explode</b> when hit hard.','Put the balls on the conjured table, then take the shot. They are all round you – shoot in any direction.'],
