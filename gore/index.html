@@ -255,7 +255,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-30,30,-9.5,36,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-3,3,-5.5,34,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
@@ -919,7 +919,7 @@ function buildOutdoor(){const ARMY=SCENE==='army';
  const ST=T({name:'street',kind:'static',e:.5});
  const W2=TW+.12,D2=TD+.1;
  if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
- else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){shiftBuild(()=>glenEnv(r2,ST,W2,D2),0,-4);glenMore();}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}
+ else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){glenEnv2(r2,ST);}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}
  for(const t of targets)if(t.boom&&!t.off){const B=new THREE.Box3();t.objs.forEach(o=>B.expandByObject(o));const c=B.getCenter(new THREE.Vector3());t.bc=[c.x,c.y,c.z];}}
 // a uniformed officer or soldier, facing the wall, weapon up
 function trooper(name,x,z,o){const ARMY=SCENE==='army';const p=mk(name,x,z,face(x,z,0,0),'stand',Object.assign(ARMY?{shirt:0x4a5530,pants:0x3d4428,hair:0x2a1a10}:{shirt:0x14171f,pants:0x0f1218,hair:0x2a1a10},o||{}));
@@ -1293,6 +1293,48 @@ function ufoMore(){// the saucer's deck all round your table
  creature('Probe Master Zorg',-2.6,0,4.2,{alien:true,sc:.75,bigHead:1.7,hat:0x8a1ad8});
  frozenShots(18,0x6aff4a);}
 
+/* ---- chapter 5: a narrow rocky gully out of the lair – the cleared cave behind you, the wee folk's forest village in front, the giant beyond it ---- */
+function lepCottage(x,z,ang,k){yawBuild(()=>{const RM=rockMats();const t=T({name:'Leprechaun cottage',value:18000,tough:2600,cat:'ulice'});t.vs=.06;
+ const w=cy(1,1.1,1.3,mat({color:[0xd8d0c0,0xc8bca8,0xe0d8c4][k%3],roughness:1}),x,.65,z);w.userData.vm='stone';own(t,w);
+ const door=bx(.42,.75,.06,mat({color:[0x1f7a3a,0xc41a1a,0x2a4ad8][k%3],roughness:.7}),x,.38,z-1.06);own(t,door);own(t,mesh(new THREE.SphereGeometry(.04,8,6),MT.gold,x+.14,.4,z-1.1));SB(t,x,.65,z,1.9,1.3,1.9);
+ const rf=T({name:'Thatched roof',value:4200,tough:300,cat:'ulice'});rf.vs=.07;const r=mesh(new THREE.ConeGeometry(1.35,1.2,14),mat({color:0xb89a4a,roughness:1}),x,1.9,z);r.userData.vm='cloth';own(rf,r);own(rf,cy(.12,.12,.5,RM[1],x+.4,2.3,z+.3));SC(rf,x,z,1.3,1.3,2.5);
+ const wn=T({name:'Cottage window',value:900,fragile:true,breakV:2.5,mat:'glass',cat:'ulice'});wn.vs=.03;for(const a of[-.9,.9]){const gx=x+Math.sin(a)*1.05,gz=z-Math.cos(a)*1.05;const g=bx(.36,.36,.03,mat({color:0xffe6a0,transparent:true,opacity:.55,emissive:0xffb040,emissiveIntensity:.5}),gx,.8,gz);g.rotation.y=-a;own(wn,g);}SB(wn,x,.8,z-.9,1.8,.4,.4);},x,z,ang);}
+function glenEnv2(r2,ST){
+ const sky=new THREE.Color(0x9cc4e4);scene.background=sky;scene.fog=new THREE.Fog(0xb6d2e6,30,80);
+ scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.72;o.color.setHex(0xd8ecff);o.groundColor.setHex(0x3a5a2a);}});spot.intensity=spot.userData.base=.6;
+ const sun=new THREE.DirectionalLight(0xffe8c0,1.15);sun.position.set(8,20,18);scene.add(sun);
+ const grass=ctex(512,512,(g,w,h)=>{g.fillStyle='#3e7a2e';g.fillRect(0,0,w,h);for(let i=0;i<14000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'20,50,10':'140,190,90'},${.08+r2()*.12})`;g.fillRect(r2()*w,r2()*h,2,4);}},[16,16]);
+ const gnd=mesh(new THREE.PlaneGeometry(120,120),mat({map:grass,roughness:1}),0,.001,20,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
+ const earth=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a3a26';g.fillRect(0,0,w,h);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${r2()<.5?'20,14,8':'120,100,70'},${.1+r2()*.15})`;g.fillRect(r2()*w,r2()*h,3,3);}},[2,6]);
+ const path=mesh(new THREE.PlaneGeometry(6.6,16),mat({map:earth,roughness:1}),0,.004,1.6,world,false);path.rotation.x=-Math.PI/2;path.receiveShadow=true;
+ const RM=rockMats();
+ // the gully: rock walls close on both sides, flaring out where it opens on the village
+ for(const s of[-1,1]){for(let z=-6;z<=7;z+=1.6){const w=1.8+r2(),h=6+r2()*3.5;const m=bx(w,h,1.9,RM[(z*3|0)&1?1:2],s*(3.5+w/2-.2),h/2-.2,z);m.rotation.y=(r2()-.5)*.3;m.userData.noVox=1;SB(ST,s*(3.5+w/2-.2),h/2,z,w,h,1.9);}
+  for(let k=0;k<9;k++){const z=8+k*1.7,x=s*(3.6+k*1.25),w=2.4+r2(),h=7-k*.45+r2()*2;const m=bx(w,h,2.2,RM[k%3],x+s*w/2,h/2-.2,z);m.rotation.y=s*.6+(r2()-.5)*.3;m.userData.noVox=1;SB(ST,x+s*w/2,h/2,z,w,h,2.2);}}
+ // behind you: the mouth of the lair you have just cleared
+ for(let k=0;k<5;k++){const x=-6+k*3,h=8+r2()*3;if(Math.abs(x)<1)continue;const m=bx(3.2,h,3,RM[k%3],x,h/2,-7.6);m.userData.noVox=1;SB(ST,x,h/2,-7.6,3.2,h,3);}
+ bx(4.4,2.6,3,RM[1],0,6.9,-7.6).userData.noVox=1;const dark=mesh(new THREE.PlaneGeometry(3.6,5.6),new THREE.MeshBasicMaterial({color:0x030303}),0,2.8,-6.08,world,false);SB(ST,0,3,-8,3.6,6,1);
+ {const sg=mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({map:signTex(['KEEP OUT'],'#5a3a1a','#f0e0a0',256,80,'bold 40px Georgia')}),2.6,1.6,-6.05,world,false);sg.userData.noVox=1;}
+ for(const[x,z,s,c]of[[-2.9,-4.4,.8,0x3affb0],[2.8,-3.6,.7,0xff5ad8],[-2.8,3.4,.6,0x5ab0ff],[2.9,5.2,.7,0x3affb0]])mushroom(x,z,s,c);
+ // the forest round the village
+ const trunk=mat({color:0x4a3220,roughness:1}),leaf=mat({color:0x2f6a26,roughness:.9}),leaf2=mat({color:0x3f7a2e,roughness:.9});
+ for(let k=0;k<26;k++){const a=k/26*Math.PI*1.1-.05*Math.PI,R0=16+r2()*8,x=Math.cos(a)*R0*(k%2?1:-1)*.9,z=12+Math.abs(Math.sin(a))*R0*.6+r2()*4;if(Math.abs(x)<4&&z<28)continue;
+  const tr=cy(.3,.45,3.6,trunk,x,1.8,z);tr.userData.noVox=1;SC(ST,x,z,.45,0,3.6);for(let q=0;q<3;q++){const c=mesh(new THREE.SphereGeometry(1.8-q*.35,12,9),q%2?leaf2:leaf,x+(r2()-.5),3.9+q*1.1,z+(r2()-.5),world,false);c.userData.noVox=1;}}
+ const hm=mat({color:0x4f8a3a,roughness:1});for(const[x,z,s]of[[-30,60,24],[12,70,30],[44,50,20]]){const h=mesh(new THREE.SphereGeometry(s,24,14),hm,x,-s*.62,z,world,false);h.userData.noVox=1;}
+ const rb=new THREE.Group();world.add(rb);['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#5e35b1'].forEach((c,i)=>{const m=mesh(new THREE.TorusGeometry(24-i*.7,.34,8,60,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,toneMapped:false,depthWrite:false}),0,0,0,rb,false);m.userData.noVox=1;});rb.position.set(-6,0,44);
+ // the village: little round cottages with thatched roofs, toadstool houses, a well, a cart of barrels, washing, gold
+ [[-5.4,10.4,.4],[5.2,10.8,-.4],[-8.8,14.4,.7],[8.6,14.8,-.7],[-3.6,15.6,.2],[3.4,16.2,-.2],[-7.2,19.6,.5],[7.4,19.8,-.5]].forEach(([x,z,a],k)=>lepCottage(x,z,a,k));
+ mushroom(-1.4,12.6,2.4,0xff5ad8);mushroom(11,12.2,2.2,0x5ab0ff);mushroom(-11.4,18,2.6,0x3affb0);
+ well(1.6,13.4);haystack(-10.6,9.6);haystack(11.2,9.4);treasureChest(-2.4,18.2,.3);treasureChest(.4,9.6,0);cloverPot(-1,8.6);cloverPot(1.8,8.8);cloverPot(4.2,13.2);
+ {const pts=[[-3.6,15.6],[3.4,16.2]],ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.1,1.6,15.4),new THREE.Vector3(2.9,1.6,15.9)]),new THREE.LineBasicMaterial({color:0xdddddd}));world.add(ln);
+  const t=T({name:'Washing line of wee clothes',value:300,tough:40,cat:'ulice'});t.vs=.04;for(let k=0;k<6;k++){const x=-2.4+k*.95,c=bx(.32,.38,.03,mat({color:[0x1f7a3a,0xf0f0f0,0xd8a628][k%3],roughness:.9}),x,1.38,15.45+k*.08);c.userData.vm='cloth';own(t,c);}SB(t,0,1.38,15.7,6,.4,.6);}
+ poitin(-6.4,12.4);poitin(6.6,12.8);poitin(-2.4,22.4);poitin(2.6,22.8);poitin(-.8,26.8);poitin(3.4,25.8);
+ potOfGold("The giant's pot of gold",-8,0,25,3,900000);goldHeap(9.4,23.4,1.4);
+ // the wee folk in the village, between and in front of the cottages
+ [['Tadhg the Younger',-4,11.8],['Bríd',-1.6,10.6],['Colm',2.2,10.8],['Áine',4.4,12.4],['Lorcan',-6.8,16.2],['Sorcha',6.8,16.6],['Cillian',-1,15.2],['Gráinne',1.4,17.6],['Fiadh',-5,18.6],['Oisín',5,18.8],['Rónán',-9.4,12.2],['Saoirse',9.6,12.6],['Darragh',-3,20.8],['Méabh',3.2,20.6]].forEach(([n,x,z])=>creature('Leprechaun '+n,x,0,z));
+ // and beyond them, the GIANT: six metres of leprechaun – shoot him apart piece by piece
+ const gp=creature('Giant leprechaun Balor',0,0,25,{sc:3.4,base:-.5,notEnemy:true,beard:0xb8481a});gp.t.giant=true;gp.t.vcap=120000;gp.t.value=900000;OUT.giant=gp;}
+
 if(!PUB)buildOutdoor();
 for(const t of targets)for(const o of t.objs){o.userData.p0=o.position.clone();}
 // what stands on what: a pint on a table, a plate on the bar... if the support goes, so do they
@@ -1360,7 +1402,7 @@ const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px
 // real ball physics: linear + angular velocity, sliding/rolling friction, restitution, Magnus & drag in the air
 const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.07;
 // the enchanted cue's lift on a struck ball (70 % of the old launch); the aiming arc uses the same rule
-const liftOf=(rel,vo)=>rel>4?Math.min(3.2,.07*(rel-4))*(1-.85*vo)+(vo<0?Math.min(2,-vo*.05*rel):0):0;// lower flights: a third of the old lift, capped
+const liftOf=(rel,vo)=>rel>4?(SCENE==='giant'?.2*(rel-4):Math.min(3.2,.07*(rel-4)))*(1-.85*vo)+(vo<0?Math.min(2,-vo*.05*rel):0):0;// chapter 5: the cue lofts hard – the giant's head is six metres up// lower flights: a third of the old lift, capped
 // measured pool values: cushion restitution drops with impact speed (≈.9 slow → ≈.7 hard); ball–ball friction is higher for slow cuts (Alciatore)
 const eCush=v=>clamp(.92-.045*v,.68,.92),muBB=v=>.00995+.108*Math.exp(-1.088*v);
 function fricT(b,nx,ny,nz,jmax){if(jmax<=0)return;const cx=b.wy*nz-b.wz*ny,cy=b.wz*nx-b.wx*nz,cz=b.wx*ny-b.wy*nx;
@@ -2252,7 +2294,7 @@ const SLV_LAIR=[
  {n:11,t:'Cobbled',d:"Scatter the pile of tiny shoes off the cobbler's bench.",ck:r=>byName('Pile of tiny shoes').some(t=>r.br[t.id]||r.E[t.id]>0),rw:{pow:20}},
  {n:12,t:'Out of the lair',d:'Take down every leprechaun in the cave. Counts across shots.',ck:()=>false,acc:r=>killed(r,troops()).map(t=>t.id),need:()=>troops().length,fin:'giant',rw:{pow:30}}];
 const SLV_GIANT=[
- {n:8,t:'Fee-fi-fo-fum',d:'Outside the lair something huge gets up off the grass. Hit the giant leprechaun anywhere.',ck:r=>{const G=G_();return!!G&&r.E[G.t.id]>0;},rw:{pow:20}},
+ {n:8,t:'Fee-fi-fo-fum',d:'Beyond the village something huge gets up off the grass. Hit the giant leprechaun anywhere.',ck:r=>{const G=G_();return!!G&&r.E[G.t.id]>0;},rw:{pow:20}},
  {n:9,t:'Headshot',d:'Hit the giant in the head.',ck:r=>bossDmg(r).head>0,rw:{ball:1}},
  {n:10,t:'Wee ones first',d:'Take down three of the small leprechauns in one shot.',ck:r=>killed(r,troops()).length>=3,rw:{pow:20}},
  {n:11,t:'Hammer an arm',d:'Do 30 % damage to one of his arms in a single shot.',ck:r=>{const D=bossDmg(r);return D.armL>=30||D.armR>=30;},rw:{ball:1}},
@@ -2949,7 +2991,8 @@ window.__bm={camera,controls,say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>vo
   police:['Chapter 2 · The police cordon',"Blue lights everywhere. You stumble out of O'Malley's into the square – and they have you surrounded: cars nose to tail on every side, a riot van, a sergeant with a megaphone. Then they open fire. And the cue <b>stops time</b>. The bullets hang in the air like fireflies – and a pool table <b>materialises</b> right in front of you, out of thin air, with a ring of runes burnt into the tarmac round it.",'The cue is hungry. It only has the strength for a ball or two – <b>complete its tasks</b> and it charges up: more power, more balls, until it can conjure the whole rack. And after every shot it <b>turns time back</b>, so you can try again. Police cars, the riot van, the kebab van and the generator <b>explode</b> when hit hard.','Put the balls on the conjured table, then take the shot. They are all round you – shoot in any direction.'],
   army:['Chapter 3 · The army',"The square went quiet. Then the ground started shaking. A tank, jeeps, trucks, sandbags in a ring round you and razor wire round the lot – they've sent in the army for a man with a snooker cue. They open fire. The cue stops time again, and the table is already waiting.",'The cue keeps what it learnt: every task you complete charges it further. After each shot it turns time back to the frozen moment. Fuel drums, ammo crates, jeeps, trucks and the tank <b>explode</b> – and take everything near them along.','Put the balls on the conjured table, then take the shot. Soldiers on every side.'],
   lair:['Chapter 4 · The leprechaun lair',"The last soldier falls – and everything goes green. You wake up in a cave stuffed with gold, chained, enchanted… and surrounded by leprechauns. Idiots: they left you the cue. It hums, time stops, and the pool table rises out of the cave floor in a ring of runes.",'Barrels of poitín and the still <b>explode</b>. Stalactites come down if you hit them. The King sits on his throne by the cave mouth. Every task charges the cue; every shot it rewinds.','Put the balls on the conjured table, then take the shot. Leprechauns all round you.'],
-  giant:['Chapter 5 · The giant',"Daylight, at last. Then the hill stands up. A leprechaun six metres tall, with a shillelagh the size of a tree – and his little cousins pouring out of the lair behind you. The cue freezes the moment and conjures your table on the grass. Shoot him apart <b>piece by piece</b> – head, torso, arms, legs. Every part has its own health, and it carries over between shots.",'Barrels of poitín <b>explode</b>. He is much tougher than anyone you have met – slow balls just bounce off. The cue charges with every task you finish.','Put the balls on the conjured table, then take the shot.'],
+  giant:['Chapter 5 · The giant',"You fight your way out of the lair into a narrow rocky gully – the cleared cave at your back, cliffs on both sides. In front of you it opens onto the wee folk's forest village: little round cottages, toadstool houses, washing lines… and the village is full of leprechauns. Beyond the last cottage, something six metres tall gets up off the grass. The cue stops time and conjures your table in the gully.",'Shoot through the village – cottages, roofs, barrels of poitín all go – and take the giant apart <b>piece by piece</b>: head, torso, arms, legs, each with its own health that carries over between shots. Here the cue lofts the balls high, so you can reach his head.','Put the balls on the conjured table, then take the shot. Everything is in front of you.'],
+
   ufo:['Chapter 6 · The flying saucer',"The giant hits the grass – and a green beam pulls you into the sky. Space leprechauns. An alien lab, specimen tubes, cryo pods, eggs… and they open fire with ray guns. The cue doesn't care what planet it is on: time stops, the green bolts freeze in mid-air, and your pool table appears in the middle of the deck.",'The reactor core <b>explodes</b> – very big. Break the glass round it first. The teleporter pad goes up too.','Put the balls on the conjured table, then take the shot. Aliens on every side.']}[SCENE];
   if(it&&TX){it.querySelector('h2').textContent=TX[0];const ps=it.querySelectorAll('p');if(ps[0])ps[0].innerHTML=TX[1];if(ps[1])ps[1].innerHTML=TX[2];if(ps[2])ps[2].textContent=TX[3];}}
  try{if(sessionStorage.getItem('bm_open')==='story'){sessionStorage.removeItem('bm_open');setTimeout(()=>{$('#intro').hidden=true;openStory();},60);}}catch(e){}}
