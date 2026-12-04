@@ -2658,7 +2658,7 @@ let CALC_MS=1600;
 /* ---------- REAL-TIME: no more 'calculating the chaos' – the physics runs frame by frame while you watch ---------- */
 let LIVE=null;
 function startLive(s,dev){if(!RAPIER){RAPIER_P.then(()=>startLive(s,dev));return;}saved=pos.map(p=>({...p}));VSHOT={ang:s.ang,elev:s.elev||0,hx:s.hx||0,hy:s.hy||0,x:pos[0].x,z:pos[0].z};if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}standMe(s.ang,false);
- const gen=simGen(pos,s),st=gen.next().value;LIVE={gen,st,s,dev,done:false,res:null,rate:.5,cost:4,force:0,rt:0,td:0,skip:false};if(st.VS)vxUse({ents:st.VS.ents,nF:1});
+ const gen=simGen(pos,s),st=gen.next().value;LIVE={gen,st,s,dev,done:false,res:null,rate:.25,cost:4,force:0,rt:0,td:0,skip:false};if(st.VS)vxUse({ents:st.VS.ents,nF:1});
  RES=st;CONS=[];BILL=null;liveMult=0;phase='play';P={live:true,dc:0,dset:new Set(),sc:0,bp:0,combo:0,stage:'strike',clock:0,t:0,ei:0,segs:[],si:-1,cd:new THREE.Vector3(1,0,0),gap:cueShaft.position.x,pre:1,camT:new THREE.Vector3(),camP:camera.position.clone()};
  tally=0;disp=0;tV.textContent=kc(0);setMult(1);mV.style.display=STORY.cur?'':'none';$('#shotUI').hidden=true;$('#cineUI').hidden=true;document.body.classList.add('cine');$('#cap').innerHTML='';stroke.pull=0;$('#pullKmh').textContent='';
  for(let i=0;i<16;i++)balls[i].userData.lt=undefined;}
@@ -2669,7 +2669,7 @@ function startLive(s,dev){if(!RAPIER){RAPIER_P.then(()=>startLive(s,dev));return
 function liveSim(budget){const L=LIVE;const t0=performance.now();while(!L.done&&performance.now()-t0<budget&&(L.skip||L.st.t<L.td+3)){const a=performance.now(),r=L.gen.next();L.cost+=(performance.now()-a-L.cost)*.2;if(r.done){L.done=true;L.res=r.value;}}}
 function liveTick(dt){const L=LIVE;if(!L)return;
  liveSim(L.skip?40:14);const st=L.st,ahead=st.t-L.td;
- const sched=L.rt<1?.5:Math.min(1,.5+(L.rt-1)*1.6),buf=clamp(ahead/.35,.15,1),want=L.skip?8:L.force?.3:Math.min(sched,L.done?1:buf);
+ const sched=.25,buf=clamp(ahead/.35,.15,1),want=L.skip?8:L.force?1:Math.min(sched,L.done?1:buf);// the live shot always runs at quarter speed – real time is for the replay (S = full speed)
  L.rate+=(want-L.rate)*Math.min(1,dt*(want<L.rate?10:3));P.rate=Math.min(1,L.rate);L.rt+=dt;
  L.td=Math.min(L.td+dt*L.rate,L.done?L.res.dur:st.t);const td=L.td;
  setBallsAt(td);for(let i=0;i<st.N;i++)if(st.B[i].gone&&goneAt(i)<=td)balls[i].visible=false;
@@ -2690,7 +2690,7 @@ function finishLive(){if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}const 
  CONS=consequences(RES);BILL=buildBill(RES,CONS);LIVE=null;
  P.stage='final';P.ft=0;P.pt=0;P.pend=RES.ev.filter(e=>e.kind==='hit'&&!e.cnt);P.ei=RES.ev.length;P.vibeT=RES.vibe?0:-1;cue.visible=false;
  animals.forEach(a=>{if(a.flee>=0)a.flee=9;});$('#cap').innerHTML=`The aftermath<small>${P.pend.length?'counting the rest of the damage…':'what the landlord sees'}</small>`;$('#nextSeg').hidden=true;}
-addEventListener('keydown',e=>{if(LIVE&&!LIVE.skip&&(e.key==='s'||e.key==='S')){LIVE.force=!LIVE.force;say(LIVE.force?'Slow motion':'Real time',1);}});
+addEventListener('keydown',e=>{if(LIVE&&!LIVE.skip&&(e.key==='s'||e.key==='S')){LIVE.force=!LIVE.force;say(LIVE.force?'Real time':'Slow motion',1);}});
 function startPlay(s,dev){startLive(s,dev);}
 function startPlayOld(s,dev){phase='calc';const c=$('#calc');c.hidden=false;c.classList.remove('done','run');$('#mayhemB').hidden=true;$('#calcT').textContent='Calculating the chaos…';c.style.setProperty('--cd',(CALC_MS/1000).toFixed(2)+'s');void c.offsetWidth;c.classList.add('run');
  const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const t0=performance.now();let ok=false;try{startPlay2(s,dev);ok=true;}catch(err){console.error('startPlay2 failed',err);window.__lastErr=String(err&&err.stack||err);}finally{CALC_MS=Math.max(600,performance.now()-t0);
@@ -2810,7 +2810,7 @@ function updPlay(dt,ts){{const sg=P.segs&&P.segs[P.si];const hideMe=P.hold||(P.s
   else{const k=Math.min(1,P.clock/P.pre),kk=k*k;cueShaft.position.x=P.gap*(1-kk)+(-(R+.002))*kk;}if(P.clock<P.pre)return;
   sfx('clack',1);if(P.live){P.stage='livesim';P.t=0;P.ftT=0;}else if(BILL.total<1)startSeg(0);else startOver();cue.visible=true;P.cueHide=P.live?0:.12;const c=balls[0].position;burst('magic',c.x,c.y,c.z,36,1.4,.08);flash.position.copy(c);flash.intensity=9;shake=.35;
   {const S=P.live?LIVE.s:RES.shot,J=P.live?LIVE.dev:RES.jit;say(S.pow>=300?'What a strike!':S.pow>=150?'Good hit!':'Gently does it',S.pow>=300?3:1);label(`<em>${S.pow} km/h</em>${Math.abs(J)>.02?`cue twitched ${J>0?'+':'−'}${Math.abs(J).toFixed(2)}°`:'clean strike'}`,c.x,c.y+.12,c.z,'ev');}return;}
- if(P.stage==='livesim'){P.ftT=(P.ftT||0)+dt*.5;if(P.ftT<.75){poseCueAt(P.ftT);MEHOLD=true;meHold();}else if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}liveTick(dt);return;}
+ if(P.stage==='livesim'){P.ftT=(P.ftT||0)+dt*.25;if(P.ftT<.75){poseCueAt(P.ftT);MEHOLD=true;meHold();}else if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}liveTick(dt);return;}
  if(P.stage==='live'){P.t+=dt*.6;setBallsAt(P.t);while(P.ei<RES.ev.length&&RES.ev[P.ei].t<=P.t)fire(RES.ev[P.ei++]);
   const c=saved[0],a=RES.shot.ang*Math.PI/180;V3.set(c.x-Math.cos(a)*1.5,TOP+.75,c.z-Math.sin(a)*1.5);camera.position.lerp(V3,1-Math.exp(-dt*2));controls.target.lerp(tmpV.set(c.x+Math.cos(a),TOP,c.z+Math.sin(a)),1-Math.exp(-dt*2));
   if(P.t>.45){if(P.segs.length)startSeg(0);else startFinal();}return;}
