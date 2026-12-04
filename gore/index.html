@@ -213,12 +213,12 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div id="confirm" hidden><div><b>Reset player?</b><p>You will lose every unlocked ball, all extra power and your whole collection. You start again with one ball. This can't be undone.</p><div class="row"><button id="cfNo">Cancel</button><button id="cfYes" class="danger">Yes, reset everything</button></div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:6px;top:6px;z-index:60;font:700 12px/1.25 Barlow,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre"></div>
 <section id="setupUI" hidden>
- <div id="boxUI"><button class="boxHead" id="boxHead" aria-expanded="true"><b>Your ball box</b><span id="boxInfo"></span><em id="boxChev">▾</em></button><div id="box"></div><div id="boxGhost"></div><div class="boxHint" id="boxHint">Drag a ball onto the table. Drag it back here to return it.</div><button id="boxRand" class="boxRand">Random on table</button><div class="boxNote">Unlock more balls with destruction</div></div>
+ <div id="boxUI"><button class="boxHead" id="boxHead" aria-expanded="true"><b>Your ball box</b><span id="boxInfo"></span><em id="boxChev">▾</em></button><div id="box"></div><div id="boxGhost"></div><div class="boxHint" id="boxHint">Drag a ball onto the table. Drag it back here to return it.</div><button id="boxRand" class="boxRand">Random on table</button><button id="boxRack" class="boxRand">🎱 Classic break</button><div class="boxNote">Unlock more balls with destruction</div></div>
  <button id="toShot" class="gold">To the cue ▸</button>
  <button id="sndBtn" class="sndPill">⚙ Options</button><button id="freeBtn" class="sndPill" hidden>👁 Look around</button><div id="freeHint" hidden>Drag to look · wheel/pinch to zoom · right-drag or two fingers to move · W A S D walk · Q / E down / up</div>
 </section>
 <section id="shotUI" hidden>
- <div class="shotTop"><button id="backTable">◂ Table</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><label id="testPow" style="display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:#ffd166;background:rgba(20,12,8,.8);border:1px solid #e0ad4b;border-radius:10px;padding:4px 10px">TEST max <input type="range" min="10" max="1000" step="10" value="600" style="width:120px"><span>600 km/h</span></label><span id="shotInfo"></span></div>
+ <div class="shotTop"><button id="backTable">◂ Table</button><button id="moveCue" title="Drag the cue ball on the table (or hold Ctrl / Alt and drag)">✥ Move ball</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><label id="testPow" style="display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:#ffd166;background:rgba(20,12,8,.8);border:1px solid #e0ad4b;border-radius:10px;padding:4px 10px">TEST max <input type="range" min="10" max="1000" step="10" value="600" style="width:120px"><span>600 km/h</span></label><span id="shotInfo"></span></div>
  <div class="hint">Left stick: aim around the ball, up/down raises the cue – more spin, and with side english the ball curves (massé) · Drag on the big white ball: where the tip hits · Right slider: press, pull the cue down like a slingshot and let go – it fires by itself (or hold &amp; release Space)</div>
  <div class="stick" id="stickL"><span>AIM</span><i class="knob"></i></div>
  <div id="spinHud"><span>WHERE TO HIT</span><i id="hudDot"></i></div>
@@ -1117,7 +1117,7 @@ function glenEnv(r2,ST,W2,D2){
  poitin(-2.4,11.2);poitin(2.6,11);poitin(-1.2,15.8);poitin(4.6,14.6);
  [['Tadhg the Younger',-7,0,7],['Bríd',-4.2,0,8.5],['Colm',4.4,0,8.2],['Áine',7.2,0,7.4],['Lorcan',-6.4,0,14],['Sorcha',6.8,0,14.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
  // the GIANT: a leprechaun 6 m tall, tougher than anyone – shoot him apart piece by piece
- const gp=creature('Giant leprechaun Balor',0,0,13.5,{sc:3.4,base:-.5,notEnemy:true,beard:0xb8481a});gp.t.giant=true;gp.t.vcap=34000;gp.t.value=900000;OUT.giant=gp;}
+ const gp=creature('Giant leprechaun Balor',0,0,13.5,{sc:3.4,base:-.5,notEnemy:true,beard:0xb8481a});gp.t.giant=true;gp.t.vcap=120000;gp.t.value=900000;OUT.giant=gp;}
 function ufoEnv(r2,ST,W2,D2){
  scene.background=new THREE.Color(0x020309);scene.fog=new THREE.Fog(0x020309,20,48);
  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.42;o.color.setHex(0x9adfff);o.groundColor.setHex(0x10181a);}});spot.intensity=spot.userData.base=1.1;spot.color.setHex(0xc8ffe0);
@@ -1335,7 +1335,7 @@ function injury(p,v,y){const J=.5*MASS*v*v,f=y/(p.sit?1.36:1.8),part=f>.84?'head
 let RAPIER=null;const RAPIER_P=import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs').then(async m=>{await m.init();RAPIER=m;return m;}).catch(e=>{console.warn('physics engine failed to load',e);});
 // material: density kg/m³, energy to pulverise J/m³, restitution, friction
 const VMAT=[{n:'wood',d:650,s:1.1e5,e:.42,f:.6},{n:'glass',d:2500,s:4e3,e:.3,f:.4,br:1},{n:'ceramic',d:2200,s:9e3,e:.25,f:.5,br:1},{n:'metal',d:1300,s:1.6e6,e:.55,f:.4},
- {n:'flesh',d:1000,s:5e3,e:.2,f:.8,soft:1},{n:'cloth',d:300,s:3e4,e:.1,f:.9},{n:'plant',d:400,s:1.2e4,e:.15,f:.8},{n:'liquid',d:1000,s:0,e:0,f:.2,liq:1},{n:'plastic',d:900,s:6e4,e:.5,f:.5},{n:'brittle',d:2300,s:5e3,e:.3,f:.45,br:1},{n:'stone',d:1600,s:2.4e5,e:.25,f:.8},{n:'meat',d:1050,s:3.5e3,e:.15,f:.9,soft:1},{n:'bone',d:1900,s:2.5e4,e:.3,f:.6,soft:1},{n:'brain',d:1040,s:1.5e3,e:.1,f:.9,soft:1},{n:'blood',d:1060,s:0,e:0,f:.2,liq:1,soft:1},{n:'gflesh',d:1000,s:3.4e4,e:.2,f:.8,soft:1},{n:'gmeat',d:1050,s:2.4e4,e:.15,f:.9,soft:1},{n:'gbone',d:1900,s:1.6e5,e:.3,f:.6,soft:1},{n:'gbrain',d:1040,s:2e4,e:.1,f:.9,soft:1}];
+ {n:'flesh',d:1000,s:5e3,e:.2,f:.8,soft:1},{n:'cloth',d:300,s:3e4,e:.1,f:.9},{n:'plant',d:400,s:1.2e4,e:.15,f:.8},{n:'liquid',d:1000,s:0,e:0,f:.2,liq:1},{n:'plastic',d:900,s:6e4,e:.5,f:.5},{n:'brittle',d:2300,s:5e3,e:.3,f:.45,br:1},{n:'stone',d:1600,s:2.4e5,e:.25,f:.8},{n:'meat',d:1050,s:3.5e3,e:.15,f:.9,soft:1},{n:'bone',d:1900,s:2.5e4,e:.3,f:.6,soft:1},{n:'brain',d:1040,s:1.5e3,e:.1,f:.9,soft:1},{n:'blood',d:1060,s:0,e:0,f:.2,liq:1,soft:1},{n:'gflesh',d:1000,s:3.4e4,e:.2,f:.8,soft:1},{n:'gmeat',d:1050,s:2.4e4,e:.15,f:.9,soft:1},{n:'gbone',d:1900,s:1.6e5,e:.3,f:.6,soft:1},{n:'gbrain',d:1040,s:2e4,e:.1,f:.9,soft:1},{n:'guts',d:1040,s:2.5e3,e:.1,f:.9,soft:1},{n:'heart',d:1060,s:3e3,e:.12,f:.9,soft:1},{n:'lung',d:400,s:1.5e3,e:.1,f:.9,soft:1},{n:'liver',d:1080,s:2.5e3,e:.1,f:.9,soft:1}];
 // FRAG: everything is 1000 % more fragile → breaking takes 11× less energy (speed thresholds scale with √11, since energy ∝ v²)
 const FRAG=11,FRAGV=Math.sqrt(FRAG);
 const VM={};VMAT.forEach((m,i)=>{VM[m.n]=i;if(m.s<1e11)m.s*=.5/FRAG;});
@@ -1399,8 +1399,8 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
   if(!vm.length)continue;
   const bxs=vm.map(m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);});
   const U=new THREE.Box3();bxs.forEach(b=>U.union(b));const D=U.getSize(new THREE.Vector3());
-  let s=t.vs||(t.person?.035:Math.max(D.x,D.y,D.z)<.32?.03:Math.max(D.x,D.y,D.z)<1.1?.05:.07);
-  let est=bxs.reduce((a,b)=>{const z=b.getSize(V3a);return a+z.x*z.y*z.z;},0)*.6/(s*s*s);const cap=t.vcap||(t.person?7000:Math.max(D.x,D.y,D.z)>2.5?6000:2600);s*=VXQ;est/=VXQ**3;while(est>cap){s*=1.15;est/=1.52;}
+  let s=t.vs||(t.person?.0175:Math.max(D.x,D.y,D.z)<.32?.03:Math.max(D.x,D.y,D.z)<1.1?.05:.07);
+  let est=bxs.reduce((a,b)=>{const z=b.getSize(V3a);return a+z.x*z.y*z.z;},0)*.6/(s*s*s);const cap=t.vcap||(t.person?60000:Math.max(D.x,D.y,D.z)>2.5?6000:2600);s*=VXQ;est/=VXQ**3;while(est>cap){s*=1.15;est/=1.52;}
   // surfaces land exactly on cube boundaries: the pool table's cloth & cushions on TOP / ±TW / ±TD, everything else top & bottom
   if(t===TABLE){s=PUB?TD/10:TD/4;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
   else if(!t.shell){const n=Math.max(1,Math.round(D.y/s));s=D.y/n;}
@@ -1446,11 +1446,22 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
    const nb=(v,f)=>{for(const[a,b,c]of N6){const ii=VX.i[v]+a,jj=VX.j[v]+b,kk=VX.k[v]+c;f(ii<0||jj<0||kk<0?undefined:key.get(VKEY(ii,jj,kk)));}};
    let Q=[],j0=1e9,j1=-1e9;for(const v of ids){if(VX.j[v]<j0)j0=VX.j[v];if(VX.j[v]>j1)j1=VX.j[v];let out=false;nb(v,w=>{if(w===undefined)out=true;});if(out){dep.set(v,1);Q.push(v);}}
    for(let h=0;h<Q.length;h++){const v=Q[h],d=dep.get(v);nb(v,w=>{if(w!==undefined&&!dep.has(w)){dep.set(w,d+1);Q.push(w);}});}
-   const C={meat:[0x8a1010,0xa8201a,0x6e0a0a],bone:[0xeee4cc,0xdcd0b0,0xf6efdc],brain:[0xd88a8a,0xc47070,0xe6a0a0],blood:[0x5a0000,0x6a0404,0x4a0000]};
-   for(const v of ids){const d=dep.get(v)||1;if(d<2){if(r.t.giant)VX.mat[v]=VM.gflesh;continue;}const fy=(VX.j[v]-j0)/Math.max(1,j1-j0);let mx=true;nb(v,w=>{if(w!==undefined&&(dep.get(w)||1)>d)mx=false;});
-    const h=((VX.i[v]*73856093)^(VX.j[v]*19349663)^(VX.k[v]*83492791))>>>0;
-    const m=fy>.82?(d===2?'bone':'brain'):mx?'bone':fy>.48&&fy<=.82&&d===2&&VX.j[v]%2===0?'bone':d>=3&&h%3===0?'blood':'meat';
-    VX.mat[v]=VM[(r.t.giant&&m!=='blood'?'g':'')+m];VX.col[v]=new THREE.Color(C[m][h%3]);}}
+   const C={meat:[0x8a1010,0xa8201a,0x6e0a0a],bone:[0xeee4cc,0xdcd0b0,0xf6efdc],brain:[0xd88a8a,0xc47070,0xe6a0a0],blood:[0x5a0000,0x6a0404,0x4a0000],guts:[0xd9888a,0xc8706a,0xe8a0a0],heart:[0x7a0010,0x8a0818,0x660008],lung:[0xe89aa8,0xd88898,0xf0b0bc],liver:[0x5a1810,0x6a2016,0x4a120c]};
+   const inv=r.vm.map(m=>m.matrixWorld.clone().invert()),LP=new THREE.Vector3(),s0=r.s;
+   // everything under the first layer of skin & clothes is the inside of a body: limb bones in meat, a skull round the brain, spine, ribs, pelvis,
+   // heart, lungs, liver and a belly full of guts – with pockets of blood that spill out when they're opened
+   for(const v of ids){const d=dep.get(v)||1;if(d<2){if(r.t.giant)VX.mat[v]=VM.gflesh;continue;}
+    const h=((VX.i[v]*73856093)^(VX.j[v]*19349663)^(VX.k[v]*83492791))>>>0,mi=VX.mesh[v],me=r.vm[mi],G=me.geometry,pr=G.parameters||{};
+    LP.set(r.O.x+(VX.i[v]+.5)*s0,r.O.y+(VX.j[v]+.5)*s0,r.O.z+(VX.k[v]+.5)*s0).applyMatrix4(inv[mi]);let m='meat';
+    if(G.type==='CapsuleGeometry'&&pr.radius>.15){const x=LP.x/pr.radius,y=LP.y/((pr.height||pr.length||0)/2+pr.radius),z=LP.z/pr.radius;// torso
+     if(Math.abs(x)<.13&&z<-.4)m='bone';else if(y>.0&&y<.7&&d<=3&&VX.j[v]%3===0)m='bone';else if(y<-.62&&d<=3)m='bone';
+     else if(Math.hypot(x+.14,(y-.3)*1.2,z-.12)<.27)m='heart';else if(Math.hypot(Math.abs(x)-.4,(y-.33)*.75,z)<.36)m='lung';else if(Math.hypot(x-.34,(y+.02)*1.3,z)<.3)m='liver';
+     else if(y<.02)m=h%5===0?'blood':'guts';else m=h%4===0?'blood':'meat';}
+    else if(G.type==='CapsuleGeometry'){const rad=Math.hypot(LP.x,LP.z)/pr.radius;m=rad<.36?'bone':h%5===0?'blood':'meat';}// arms & legs: a bone down the middle
+    else if(G.type==='SphereGeometry'&&pr.radius>.09&&pr.radius<.11&&(pr.thetaLength||Math.PI)>3){const rad=LP.length()/pr.radius;m=rad>.7?'bone':'brain';}// head: skull & brain
+    else if(G.type==='CylinderGeometry'&&pr.radiusTop<.06&&pr.height<.1){m=Math.hypot(LP.x,LP.z)<.018?'bone':'meat';}// neck & spine
+    else m=d===2?'meat':h%3===0?'blood':'meat';
+    const gm=r.t.giant&&m!=='blood'?'g'+(m==='bone'||m==='brain'?m:'meat'):m;VX.mat[v]=VM[gm];VX.col[v]=new THREE.Color(C[m][h%3]);}}
   // hide the smooth meshes – the cubes take over; decals ride along with the cubes
   r.vm.forEach(m=>m.traverse(o=>o.layers.set(VXL)));if(r.t.person)r.t.person.g.traverse(o=>{if(!r.at.includes(o))o.layers.set(VXL);});
   const att=[];for(const m of r.at){const par=m.parent,parRel=par&&par!==scene?par.matrixWorld.clone().invert().multiply(m.matrixWorld):null;if(m.parent!==scene)scene.attach(m);m.matrixAutoUpdate=false;m.updateMatrix();m.layers.set(0);m.traverse(o=>{if(o!==m&&o.userData.ink)o.layers.set(0);});
@@ -1561,9 +1572,9 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   // Low/Medium: crumbs left hanging fly as a few small clumps (neighbours together) instead of one body per crumb
   if(tiny.length){const G=[6,3][QUAL];tiny.sort((a,b)=>VX.i[a[0]]-VX.i[b[0]]||VX.k[a[0]]-VX.k[b[0]]||VX.j[a[0]]-VX.j[b[0]]);for(let o=0;o<tiny.length;o+=G){nFrag++;kids.push(spawn(e.t,e.s,tiny.slice(o,o+G).flat(),f,p,q,lv,av,true));}}
   if(rm&&rm.size){const R3=vxComps([...rm],false);let made=0;lost.set(e.t,(lost.get(e.t)||0)+rm.size);
-   const K=Math.max(1,Math.ceil(rm.size/(nFrag>FCAP?2:[5,24,40][QUAL])));// many cubes knocked out at once fly as small clumps – none of them vanish
+   const K=Math.max(1,Math.ceil(rm.size/(nFrag>FCAP?2:e.soft?[12,60,120][QUAL]:[5,24,40][QUAL])));const spr=e.soft?2.2:1;// flesh scatters in small pieces, flung wide// many cubes knocked out at once fly as small clumps – none of them vanish
    for(const c of R3){for(let o=0;o<c.length;o+=K){const ch=c.slice(o,o+K).filter(v=>!VMAT[VX.mat[v]].liq);if(!ch.length)continue;nFrag++;made++;
-     kids.push(spawn(e.t,e.s,ch,f,p,q,{x:fv.x*(.6+rnd3()*.8)+(rnd3()-.5)*3.2,y:fv.y*(.6+rnd3()*.8)+rnd3()*2.4,z:fv.z*(.6+rnd3()*.8)+(rnd3()-.5)*3.2},{x:(rnd3()-.5)*30,y:(rnd3()-.5)*30,z:(rnd3()-.5)*30},true));}}}
+     kids.push(spawn(e.t,e.s,ch,f,p,q,{x:fv.x*(.6+rnd3()*.8)+(rnd3()-.5)*3.2*spr,y:fv.y*(.6+rnd3()*.8)+rnd3()*2.4*spr,z:fv.z*(.6+rnd3()*.8)+(rnd3()-.5)*3.2*spr},{x:(rnd3()-.5)*30,y:(rnd3()-.5)*30,z:(rnd3()-.5)*30},true));}}}
   giveAtt(e,kids);return kids;}
  let sd=777;const rnd3=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  // brittle stuff (glass, ceramic) and liquid go to pieces; whatever solid was inside (gravel, weed, a lid, wax …) stays and falls
@@ -1664,12 +1675,13 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
     // GORE: people are breakable – the ball is a projectile: it bores a tunnel through clothes, meat & bone (each costs energy) and flies on
     if(e.soft){release(e);
      const ax=2*(qy*vrz-qz*vry),ay=2*(qz*vrx-qx*vrz),az=2*(qx*vry-qy*vrx),dlx=(vrx+qw*ax+(qy*az-qz*ay))/sp,dly=(vry+qw*ay+(qz*ax-qx*az))/sp,dlz=(vrz+qw*az+(qx*ay-qy*ax))/sp;
-     const bore=new Set(touch),L2=Math.min(.26,sp*.012),rad=R+s*1.3;if(sp>1.5)for(let st=0;st<=4;st++)for(const v of ball2(e,{x:lx+dlx*L2*st/4,y:ly+dly*L2*st/4,z:lz+dlz*L2*st/4},rad))bore.add(v);
+     const bore=new Set(touch),L2=Math.min(.3,sp*.014),rad=R+.012+s*1.6;if(sp>1.5)for(let st=0;st<=4;st++)for(const v of ball2(e,{x:lx+dlx*L2*st/4,y:ly+dly*L2*st/4,z:lz+dlz*L2*st/4},rad))bore.add(v);
      let cost=0;for(const v of bore)cost+=VMAT[VX.mat[v]].s*s*s*s;
      if(sp>1.5&&KE>cost*1.05&&bore.size<e.v.length){const k=Math.sqrt(1-cost/KE),dv=Math.min(1.6,sp*.05)*(e.t.giant?.08:1);
       rb.applyImpulseAtPoint({x:vrx/sp*dv*e.mass+MASS*(1-k)*vrx,y:(vry/sp*dv+.2*dv)*e.mass+MASS*(1-k)*vry,z:vrz/sp*dv*e.mass+MASS*(1-k)*vrz},{x:cxp,y:cyp,z:czp},true);
       b.vx=vbx+vrx*k;b.vy=vby+vry*k;b.vz=vbz+vrz*k;
-      const kids=rebuild(e,f,bore,{x:b.vx*.45,y:b.vy*.45+1,z:b.vz*.45},false);const gk=i*100000+e.t.id;
+      const loose=new Set(bore);for(const v of ball2(e,{x:lx+dlx*L2*.5,y:ly+dly*L2*.5,z:lz+dlz*L2*.5},rad*2.1))if(((VX.i[v]*7+VX.j[v]*13+VX.k[v]*5)&1)===0)loose.add(v);// cubes round the wound tear loose too
+      const kids=loose.size<e.v.length?rebuild(e,f,loose,{x:b.vx*.55,y:b.vy*.55+1.4,z:b.vz*.55},false):rebuild(e,f,bore,{x:b.vx*.45,y:b.vy*.45+1,z:b.vz*.45},false);const gk=i*100000+e.t.id;
       if(!(goreCd.get(gk)>t)){goreCd.set(gk,t+.15);goreEv(e,kids,lx,ly,lz,b.x,b.y,b.z,vrx/sp,vry/sp,vrz/sp,t,null,'ball');}else for(const k2 of kids)k2.gore=1;
       hitEv(e,i,b,t,sp,cost+MASS*sp*sp*.05,false,b.x,b.y,b.z);continue;}
      // too slow to go in: it knocks the person, bruises the skin
@@ -1795,11 +1807,16 @@ function goreFx(e,quiet){const t=targets[e.ti],p=t&&t.person;paintVox(e.paint||[
  shake=Math.max(shake,e.off?.3:.15);sfx('squelch',1.3);if(p){p.hitT=0;setExpr(p,'pain');}
  const nm=p?p.name:t.name,txt=e.off?({head:'HEAD BLOWN OFF',chest:'CHEST BLOWN OPEN',arm:'ARM TORN OFF',leg:'LEG TORN OFF'})[e.part]:({head:'shot in the face',chest:'shot in the chest',arm:'shot in the arm',leg:'shot in the leg'})[e.part];
  if((e.why!=='ball'&&e.why!=='impact')||e.off){label(`<em>${e.off?'GIBBED!':'SPLAT!'}</em>${nm} – ${e.why==='ball'&&!e.off?'torn open':txt}`,e.x,e.y+.35,e.z,e.off?'big':'pers');if(e.off)say(nm+'. '+txt.toLowerCase(),3);}}
-function gunFx(e,quiet){if(quiet)return;GFL.position.set(e.x,e.y,e.z);GFL.intensity=40;const D=[e.dx,e.dy,e.dz];burst('spark',e.x,e.y,e.z,40,6,.3,D);burst('smoke',e.x,e.y,e.z,22,1.2,.05,D);sfx('bang',2.4);setTimeout(()=>sfx('bang',.6),90);shake=Math.max(shake,.6);
+const mzGeo=new THREE.ConeGeometry(1,1,14,1,true);mzGeo.translate(0,-.5,0);mzGeo.rotateX(-Math.PI/2);const mzBall=new THREE.SphereGeometry(1,14,10);
+function muzzle(e){const d=new THREE.Vector3(e.dx,e.dy,e.dz).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),d.clone().negate());
+ [[0xfff0b0,.08,.55,.09],[0xff9a2a,.16,1.1,.14],[0xff5a10,.26,1.5,.2]].forEach(([c,w,l,mx])=>{const m=new THREE.Mesh(mzGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));m.position.set(e.x,e.y,e.z);m.quaternion.copy(q);m.userData={life:0,max:mx,w,l};m.scale.set(w,l*.4,w);scene.add(m);MZ.push(m);});
+ const b=new THREE.Mesh(mzBall,new THREE.MeshBasicMaterial({color:0xffd070,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));b.position.set(e.x+d.x*.12,e.y+d.y*.12,e.z+d.z*.12);b.userData={life:0,max:.12,w:.14,l:.14};scene.add(b);MZ.push(b);
+ burst('fire',e.x+d.x*.2,e.y+d.y*.2,e.z+d.z*.2,40,7,.1,[d.x,d.y,d.z]);}
+function gunFx(e,quiet){if(quiet)return;muzzle(e);GFL.position.set(e.x,e.y,e.z);GFL.intensity=70;const D=[e.dx,e.dy,e.dz];burst('spark',e.x,e.y,e.z,40,6,.3,D);burst('smoke',e.x,e.y,e.z,22,1.2,.05,D);sfx('bang',2.4);setTimeout(()=>sfx('bang',.6),90);shake=Math.max(shake,.6);
  const pts=[];for(let k=0;k+2<e.pel.length;k+=3)pts.push(e.x,e.y,e.z,e.pel[k],e.pel[k+1],e.pel[k+2]);const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
  const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffe0a0,transparent:true,opacity:.9,toneMapped:false}));l.userData.life=.35;l.frustumCulled=false;scene.add(l);TRC.push(l);
  const nw=performance.now()/1000;for(const q of people)q.surT=nw;label(`<em>BLAM!</em>${e.n?'the second barrel goes off':'the sawn-off under the bar goes off'}`,e.x,e.y+.35,e.z,'big');say(e.n?'And the second barrel!':'The shotgun goes off!',4);}
-function updGore(dt){GFL.intensity*=Math.exp(-dt*18);for(let i=TRC.length-1;i>=0;i--){const l=TRC[i];l.userData.life-=dt;l.material.opacity=Math.max(0,l.userData.life/.35)*.9;if(l.userData.life<=0){scene.remove(l);l.geometry.dispose();TRC.splice(i,1);}}}
+const MZ=[];function updGore(dt){GFL.intensity*=Math.exp(-dt*18);for(let i=MZ.length-1;i>=0;i--){const m=MZ[i],u=m.userData;u.life+=dt;const k=u.life/u.max;m.scale.set(u.w*(1+k*1.5),u.l*(.4+k*1.8),u.w*(1+k*1.5));m.material.opacity=Math.max(0,1-k);if(k>=1){scene.remove(m);m.material.dispose();MZ.splice(i,1);}}for(let i=TRC.length-1;i>=0;i--){const l=TRC[i];l.userData.life-=dt;l.material.opacity=Math.max(0,l.userData.life/.35)*.9;if(l.userData.life<=0){scene.remove(l);l.geometry.dispose();TRC.splice(i,1);}}}
 // severed limbs & torn bodies keep pumping blood while they fly and tumble
 let gushF=-1;const _gq=new THREE.Quaternion(),_gv=new THREE.Vector3();
 
@@ -2558,6 +2575,15 @@ function renderBox(){const h=[];for(let n=0;n<16;n++){if(n>NBALL){h.push('<div c
  addEventListener('pointerup',e=>{if(!bd)return;const d=bd;bd=null;if(!d.on)return;ghost.style.display='none';$('#box').dataset.skip='1';setTimeout(()=>{delete $('#box').dataset.skip;},50);
   setN(e);if(phase==='setup'&&ray.ray.intersectPlane(plane,hitP)&&Math.abs(hitP.x)<TW+.15&&Math.abs(hitP.z)<TD+.15){placeAt(d.n,hitP.x,hitP.z);sfx('clack',.3);sel=-1;}renderBox();if(!pos.some(p=>p.off))setTimeout(()=>boxOpen(false),400);});
  addEventListener('pointercancel',()=>{if(bd){bd=null;ghost.style.display='none';}});}
+// classic pool break: cue ball on the head spot, the rest racked in a triangle on the foot spot – 1 at the apex, 8 in the middle
+$('#boxRack').addEventListener('click',e=>{e.stopPropagation();if(phase!=='setup')return;const d=2*R*1.004,hx=Math.sqrt(3)/2*d,ax=TW/2;const spots=[];
+ for(let r=0;r<5;r++)for(let k=0;k<=r;k++)spots.push({x:ax+r*hx,z:(k-r/2)*d,r,k});
+ const order=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];const mid=4;// spot 4 = centre of row 3: the 8-ball
+ const n=Math.min(15,pos.length-1);const nums=[];for(let b=1;b<=n;b++)nums.push(b);
+ const slots=spots.slice(0,Math.max(n,nums.includes(8)?5:0));const used=new Array(spots.length).fill(0);
+ pos[0]={x:-TW/2,z:0};let si=0;const put=(b,k)=>{pos[b]={x:spots[k].x,z:spots[k].z};used[k]=1;};
+ if(nums.includes(8)&&n>=5)put(8,mid);if(n>=1)put(1,0);for(const b of nums){if(b===1||(b===8&&n>=5))continue;while(used[si])si++;put(b,si);}
+ aim.set=false;aim.ang=0;sel=-1;placeBalls();renderBox();sfx('clack',.6);setTimeout(()=>boxOpen(false),350);});
 $('#boxRand').addEventListener('click',e=>{e.stopPropagation();if(phase!=='setup')return;const q=[];pos.forEach(p=>{if(p&&!p.off)q.push(p);});for(let i=0;i<pos.length;i++){if(!pos[i].off)continue;const r=randSpot(q);pos[i]=r;q.push(r);}aim.set=false;placeBalls();renderBox();sfx('clack',.4);setTimeout(()=>boxOpen(false),350);});
 $('#box').addEventListener('click',e=>{e.stopPropagation();return;const b=e.target.closest('[data-b]');const back=()=>{pos[sel]=OFF(sel);sel=-1;placeBalls();renderBox();};
  if(!b){if(sel>=0&&!pos[sel].off)back();return;}const n=+b.dataset.b;if(sel>=0&&!pos[sel].off&&(sel===n||!pos[n].off)){back();return;}sel=sel===n?-1:n;renderBox();});
@@ -2574,15 +2600,18 @@ function dotFrom(e,sc){let x=(e.clientX-sc.x)/sc.r,y=-(e.clientY-sc.y)/sc.r;cons
 canvas.addEventListener('pointerdown',e=>{if(FREE)return;setN(e);
  if(phase==='setup'){let bi=-1,bd=mobile?40:28;balls.forEach((b,i)=>{if(!b.visible)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
   if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;}}
+ else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){drag={k:'cue'};controls.enabled=false;}
  else if(phase==='shot'){const sc=ballScreen();if(Math.hypot(e.clientX-sc.x,e.clientY-sc.y)<sc.r*1.5){drag={k:'dot',sc};dotFrom(e,sc);}else drag={k:'orbit',x:e.clientX};}
  if(drag)try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;
  if(drag.k==='orbit'){aim.ang=(aim.ang+(e.clientX-drag.x)*(e.shiftKey?.01:.06)+360)%360;drag.x=e.clientX;return;}
  if(drag.k==='dot'){dotFrom(e,drag.sc);return;}
+ if(drag.k==='cue'){setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;placeAt(0,hitP.x,hitP.z);placeBalls();standMe(aim.ang);return;}
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;placeAt(drag.i,hitP.x,hitP.z);if(sel===drag.i)selRing.position.set(pos[sel].x,TOP+.002,pos[sel].z);});
-const endDrag=e=>{if(drag&&drag.k==='ball'){controls.enabled=true;const r=$('#boxUI').getBoundingClientRect();if(drag.moved&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){pos[drag.i]=OFF(drag.i);placeBalls();boxOpen(true);sfx('clack',.2);}renderBox();}drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{if(drag&&drag.k==='cue'){controls.enabled=true;sfx('clack',.15);}if(drag&&drag.k==='ball'){controls.enabled=true;const r=$('#boxUI').getBoundingClientRect();if(drag.moved&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){pos[drag.i]=OFF(drag.i);placeBalls();boxOpen(true);sfx('clack',.2);}renderBox();}drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 // free camera: look round the whole pub while setting up or aiming, then drop straight back into the game view
-let FREE=false,FC=null;
+let FREE=false,FC=null,MOVEC=false;
+$('#moveCue').onclick=e=>{e.stopPropagation();MOVEC=!MOVEC;$('#moveCue').classList.toggle('on',MOVEC);$('#moveCue').textContent=MOVEC?'✥ Moving ball – drag it':'✥ Move ball';};
 function freeCam(on){if(on===FREE)return;FREE=on;document.body.classList.toggle('freecam',on);$('#freeHint').hidden=!on;$('#freeBtn').textContent=on?'✕ Back to the game':'👁 Look around';
  if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;}
  else{controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;if(FC){camera.position.copy(FC.p);controls.target.copy(FC.t);controls.enabled=phase==='setup'?true:FC.en;}}}
