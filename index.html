@@ -46,6 +46,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:60;font:22px 'Alfa Slab One',serif;color:var(--brass);text-align:center}
 #load small{display:block;font:15px Barlow,sans-serif;color:#bba;margin-top:8px}
 [hidden]{display:none!important}
+#selUI{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;background:rgba(20,12,8,.88);border:1px solid #ffd166;border-radius:10px;padding:5px 8px;font:700 13px Barlow,sans-serif;color:#ffd166}#selUI[hidden]{display:none}#selUI button{font:700 13px Barlow,sans-serif;color:#f4e6c8;background:#2a1a10;border:1px solid #6a4a2a;border-radius:7px;padding:4px 9px;cursor:pointer}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:8}
 h1{margin:0;font:400 clamp(18px,2.6vw,28px)/1.05 'Alfa Slab One',serif;color:#f6e7c8;text-shadow:0 2px 0 #000,0 0 18px rgba(60,200,120,.35)}
 h1 b{color:var(--brass);font-weight:400}
@@ -212,12 +213,12 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div id="confirm" hidden><div><b>Reset player?</b><p>You will lose every unlocked ball, all extra power and your whole collection. You start again with one ball. This can't be undone.</p><div class="row"><button id="cfNo">Cancel</button><button id="cfYes" class="danger">Yes, reset everything</button></div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:6px;top:6px;z-index:60;font:700 12px/1.25 Barlow,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre"></div>
 <section id="setupUI" hidden>
- <div id="boxUI"><button class="boxHead" id="boxHead" aria-expanded="true"><b>Your ball box</b><span id="boxInfo"></span><em id="boxChev">▾</em></button><div id="box"></div><div id="boxGhost"></div><div class="boxHint" id="boxHint">Drag a ball onto the table. Drag it back here to return it.</div><button id="boxRand" class="boxRand">Random on table</button><div class="boxNote">Unlock more balls with destruction</div></div>
+ <div id="boxUI"><button class="boxHead" id="boxHead" aria-expanded="true"><b>Your ball box</b><span id="boxInfo"></span><em id="boxChev">▾</em></button><div id="box"></div><div id="boxGhost"></div><div class="boxHint" id="boxHint">Drag a ball onto the table. Drag it back here to return it.</div><button id="boxRand" class="boxRand">Random on table</button><button id="boxRack" class="boxRand">🎱 Classic break</button><div class="boxNote">Unlock more balls with destruction</div></div>
  <button id="toShot" class="gold">To the cue ▸</button>
  <button id="sndBtn" class="sndPill">⚙ Options</button><button id="freeBtn" class="sndPill" hidden>👁 Look around</button><div id="freeHint" hidden>Drag to look · wheel/pinch to zoom · right-drag or two fingers to move · W A S D walk · Q / E down / up</div>
 </section>
 <section id="shotUI" hidden>
- <div class="shotTop"><button id="backTable">◂ Table</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><label id="testPow" style="display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:#ffd166;background:rgba(20,12,8,.8);border:1px solid #e0ad4b;border-radius:10px;padding:4px 10px">TEST max <input type="range" min="10" max="1000" step="10" value="600" style="width:120px"><span>600 km/h</span></label><span id="shotInfo"></span></div>
+ <div class="shotTop"><button id="backTable">◂ Table</button><button id="moveCue" title="Drag the cue ball on the table (or hold Ctrl / Alt and drag)">✥ Move ball</button><button id="snd" class="on">Sound</button><button id="topBtn">Top view</button><button id="collBtn">Collection</button><label id="testPow" style="display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:#ffd166;background:rgba(20,12,8,.8);border:1px solid #e0ad4b;border-radius:10px;padding:4px 10px">TEST max <input type="range" min="10" max="1000" step="10" value="600" style="width:120px"><span>600 km/h</span></label><span id="shotInfo"></span></div>
  <div class="hint">Left stick: aim around the ball, up/down raises the cue – more spin, and with side english the ball curves (massé) · Drag on the big white ball: where the tip hits · Right slider: press, pull the cue down like a slingshot and let go – it fires by itself (or hold &amp; release Space)</div>
  <div class="stick" id="stickL"><span>AIM</span><i class="knob"></i></div>
  <div id="spinHud"><span>WHERE TO HIT</span><i id="hudDot"></i></div>
@@ -945,6 +946,7 @@ const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px
 // real ball physics: linear + angular velocity, sliding/rolling friction, restitution, Magnus & drag in the air
 const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.175;
 // the enchanted cue's lift on a struck ball (70 % of the old launch); the aiming arc uses the same rule
+const launchDeg=hy=>clamp(25*(1-hy/.88),0,50),launchTan=hy=>Math.tan(launchDeg(hy)*Math.PI/180);
 const liftOf=(rel,vo)=>rel>4?.224*(rel-4)*(1-.85*vo)+(vo<0?-vo*.154*rel:0):0;
 // measured pool values: cushion restitution drops with impact speed (≈.9 slow → ≈.7 hard); ball–ball friction is higher for slow cuts (Alciatore)
 const eCush=v=>clamp(.92-.045*v,.68,.92),muBB=v=>.00995+.108*Math.exp(-1.088*v);
@@ -963,14 +965,14 @@ function simulate(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%214748364
  if(shot.raw){Object.assign(c,shot.raw);c.jp=true;c.sl=false;}
  const WH=[],TH=[];let tChip=0;if(!simulate.tagged){tagWalls();simulate.tagged=true;}
  const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[],ff=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
- const VS=RAPIER&&VREC?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
+ const VS=RAPIER&&VREC&&!shot.preview?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
  const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);fineRec();};
  // the first 0.75 s are also sampled 8× finer (480 Hz) so the break can be watched frame by frame
  const FN=FINE_HZ*.75|0,fineRec=()=>{while(ff.length<FN&&ff.length/FINE_HZ<=t+1e-9){const f=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;}ff.push(f);}};
  const scare=(an,tt)=>{if(scared.has(an))return;scared.add(an);ev.push({t:tt,kind:'scare',ti:an.t.id});};
  const onCloth=b=>Math.abs(b.x)<=TW&&Math.abs(b.z)<=TD;
  rec();
- for(let f=0;f<SIMF;f++){let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
+ for(let f=0;f<SIMF;f++){if(shot.preview&&t>shot.preview)break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
   if(vm===0||f>=SIMF-60){if(!VS||f>=SIMF-4)break;if(VS.calm()){if(!vibeDone&&VT&&!br[VT.id]&&f<560&&vibeOK(br)){vibeDone=true;if(VS.push(VT,f))vibeT=t;else break;}else break;}t+=1/60;VS.step(f,t);rec();continue;}
   if(VS)VS.cands(B);const n=Math.min(180,Math.max(3,Math.ceil(2*vm/60/R))),h=1/60/n;
   for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=h;
@@ -1042,7 +1044,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      if(us>1e-9){const jj=Math.min(muBB(us)*J,us/7),tx=ux/us*jj,ty=uy/us*jj,tz=uz/us*jj;p.vx-=tx;p.vy-=ty;p.vz-=tz;q.vx+=tx;q.vy+=ty;q.vz+=tz;
       const k=-2.5/R,wx=k*(ny*tz-nz*ty),wy=k*(nz*tx-nx*tz),wz=k*(nx*ty-ny*tx);p.wx+=wx;p.wy+=wy;p.wz+=wz;q.wx+=wx;q.wy+=wy;q.wz+=wz;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
-    if(i===0){const lv=liftOf(rel,vo);if(lv>0){q.vy+=lv;q.y+=.002;launched++;}
+    if(i===0){if(rel>4){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
       for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;o.vy+=rel*(.04+rnd2()*.14);o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
@@ -1115,7 +1117,7 @@ const ROOTS=[],ATT=[];let SSH=shapes;
 const VXCUT={uCam:{value:new THREE.Vector3()},uTgt:{value:new THREE.Vector3()},uCut:{value:0}};
 function vxCutMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,VXCUT);
  sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvWPos=(modelMatrix*wp).xyz;}');
- sh.fragmentShader='uniform vec3 uCam;uniform vec3 uTgt;uniform float uCut;varying vec3 vWPos;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCut>0.5&&vWPos.y>0.03){vec3 d=uTgt-uCam;float L=length(d);vec3 n=d/max(L,1e-4);float s=dot(vWPos-uCam,n);float E=L-0.35;if(s>-0.25&&s<E){float r=0.12+0.42*(1.0-s/max(E,0.01));if(length(vWPos-uCam-n*s)<r)discard;}}');};
+ sh.fragmentShader='uniform vec3 uCam;uniform vec3 uTgt;uniform float uCut;varying vec3 vWPos;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCut>0.5&&vWPos.y>0.03&&!(abs(vWPos.x)<1.65&&abs(vWPos.z)<1.0&&vWPos.y<0.83)){vec3 d=uTgt-uCam;float L=length(d);vec3 n=d/max(L,1e-4);float s=dot(vWPos-uCam,n);float E=L-0.35;if(s>-0.25&&s<E){float r=0.12+0.42*(1.0-s/max(E,0.01));if(length(vWPos-uCam-n*s)<r)discard;}}');};
  m.customProgramCacheKey=()=>'vxcut';return m;}
 function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.fish.forEach(f=>f.g.traverse(o=>o.userData.noVox=1));AQ.bub.forEach(b=>(b.g||b.m||b).traverse&&(b.g||b.m||b).traverse(o=>o.userData.noVox=1));const V3a=new THREE.Vector3();
  const offs=[[0,0,0],[.31,0,0],[-.31,0,0],[0,.31,0],[0,-.31,0],[0,0,.31],[0,0,-.31]];
@@ -1645,14 +1647,15 @@ const stickR={x:0,y:0,on:false};{const el=$('#stickR'),kn=el.querySelector('.kno
  el.addEventListener('pointerdown',e=>{if(phase!=='shot')return;id=e.pointerId;try{el.setPointerCapture(id);}catch(_){}const r=el.getBoundingClientRect(),kh=kn.offsetHeight;y0=e.clientY;rng=Math.max(20,r.height-kh-12);cx=r.left+r.width/2;t0=performance.now();stickR.on=true;stroke.last=0;e.preventDefault();});
  el.addEventListener('pointermove',e=>{if(e.pointerId===id)pos(e);});
  const up=e=>{if(e.pointerId!==id)return;id=null;stickR.on=false;stickR.x=stickR.y=0;kn.style.transform='translate(-50%,0)';const pl=stroke.last||0,held=performance.now()-t0;stroke.last=0;
-  if(phase==='shot'&&pl>.03&&held>250)strike(pl,(stroke.lx||0)*.9+(Math.random()-.5)*.35*pl);};
+  if(phase==='shot'&&pl>.03&&held>250)strike(pl,0);};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
 
 /* ---------- aiming: laser dot, cue, tremble ---------- */
 const laser=mesh(new THREE.SphereGeometry(.0026,10,8),new THREE.MeshBasicMaterial({color:0xff1a1a,toneMapped:false}),0,0,0,scene,false);
 const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,1)]),new THREE.LineBasicMaterial({color:0xff3030,transparent:true,opacity:.4,toneMapped:false}));beam.frustumCulled=false;scene.add(beam);
-const dotJit=t=>{const a=(.022+.06*stroke.pull)*STEADY;return[a*(Math.sin(t*11.3)*.6+Math.sin(t*17.9+2)*.4),a*(Math.sin(t*9.7+1)*.6+Math.sin(t*21.1)*.4)];};
-const angJit=t=>{const pl=stroke.pull,a=(.025+.5*pl*pl*pl)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
+const NO_SWAY=true;// the cue no longer trembles while you draw back
+const dotJit=t=>{if(NO_SWAY)return[0,0];const a=(.022+.06*stroke.pull)*STEADY;return[a*(Math.sin(t*11.3)*.6+Math.sin(t*17.9+2)*.4),a*(Math.sin(t*9.7+1)*.6+Math.sin(t*21.1)*.4)];};
+const angJit=t=>{if(NO_SWAY)return 0;const pl=stroke.pull,a=(.025+.5*pl*pl*pl)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
 const keys={};
 // the player really holds the enchanted cue: back hand near the butt, front hand as the bridge
 const _ikA=new THREE.Vector3(),_ikB=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikD=new THREE.Vector3(0,-1,0);
@@ -1666,27 +1669,34 @@ function cueClear(){const c=balls[0].position,a=aim.ang*Math.PI/180,bx=-Math.cos
  const tx=bx>1e-6?(TW-c.x)/bx:bx<-1e-6?(-TW-c.x)/bx:9,tz=bz>1e-6?(TD-c.z)/bz:bz<-1e-6?(-TD-c.z)/bz:9,d=Math.max(.01,Math.min(tx,tz));
  const rise=(TD/10)+.017-R+Math.max(0,-(aim.hy||0))*R;// voxel cushion top + cue butt thickness above the ball centre
  aim.minE=Math.max(0,Math.atan2(rise,d)*180/Math.PI-3);aim.cueE=Math.max(aim.elev,aim.minE);}
-function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.ang+L.x*Math.abs(L.x)*40*dt+360)%360;aim.vo=clamp(aim.vo+L.y*Math.abs(L.y)*1.1*dt,0,1);
- const fs=keys.Shift?.15:1;if(keys.ArrowLeft||keys.a)aim.ang-=dt*18*fs;if(keys.ArrowRight||keys.d)aim.ang+=dt*18*fs;if(keys.ArrowUp||keys.w)aim.vo=Math.min(1,aim.vo+dt*.7*fs);if(keys.ArrowDown||keys.s)aim.vo=Math.max(0,aim.vo-dt*.7*fs);aim.elev=aim.vo*35;cueClear();
+const _meC=new THREE.Vector3();
+function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.ang+L.x*Math.abs(L.x)*(stroke.pull>.02?12:40)*dt+360)%360;aim.vo=clamp(aim.vo+L.y*Math.abs(L.y)*1.1*dt,0,1);
+ const fs=keys.Shift?.15:1;{const pf=stroke.pull>.02?.3:1;if(keys.ArrowLeft||keys.a)aim.ang-=dt*18*fs*pf;if(keys.ArrowRight||keys.d)aim.ang+=dt*18*fs*pf;}/* drawn back: turning is 3× finer */if(keys.ArrowUp||keys.w)aim.vo=Math.min(1,aim.vo+dt*.7*fs);if(keys.ArrowDown||keys.s)aim.vo=Math.max(0,aim.vo-dt*.7*fs);aim.elev=aim.vo*35;cueClear();
  if(keys.j)aim.dx-=dt*.8;if(keys.l)aim.dx+=dt*.8;if(keys.i)aim.dy+=dt*.8;if(keys.k)aim.dy-=dt*.8;{const d=Math.hypot(aim.dx,aim.dy);if(d>.85){aim.dx*=.85/d;aim.dy*=.85/d;}}
+ if(stickR.on&&Math.abs(stickR.x)>.08)aim.ang+=stickR.x*Math.abs(stickR.x)*4*dt*fs;// drawing back: slide sideways to keep steering the cue
  aim.ang=(aim.ang+360)%360;if(stroke.key)stroke.keyPull=Math.min(1,stroke.keyPull+dt*.55);
  stroke.pull=stroke.key?stroke.keyPull:Math.max(0,-stickR.y);if(aim.top&&stroke.pull>.04){aim.top=false;const tb=$('#topBtn');tb.textContent='Top view';tb.classList.remove('on');}$('#pullBar i').style.height=(stroke.pull*100)+'%';{const pk=$('#pullKmh');pk.textContent=stroke.pull>.02?Math.round(powOf(stroke.pull))+' km/h':'';}
- const[jx,jy]=dotJit(ts);aim.hx=clamp(aim.dx+jx,-.88,.88);aim.hy=clamp(aim.dy+jy,-.88,.88);aim.ja=angJit(ts);hudDot.style.left=(50+aim.hx*50)+'%';hudDot.style.top=(50-aim.hy*50)+'%';
+ const tq=Math.floor(ts/.07)*.07;const[jx,jy]=dotJit(tq);aim.hx=clamp(aim.dx+jx,-.88,.88);aim.hy=clamp(aim.dy+jy,-.88,.88);aim.ja=angJit(tq);hudDot.style.left=(50+aim.hx*50)+'%';hudDot.style.top=(50-aim.hy*50)+'%';
  const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),sq=Math.sqrt(Math.max(0,1-aim.hx*aim.hx-aim.hy*aim.hy));
- cue.visible=true;setCueOpacity(.42);cue.position.set(c.x,TOP+R,c.z);cue.rotation.y=-a;cueTilt.rotation.z=-(aim.cueE+3)*Math.PI/180;cueShaft.position.set(-(sq*R+.006+stroke.pull*.27),aim.hy*R,aim.hx*R);
+ cue.visible=!!aim.top;setCueOpacity(.42);cue.position.set(c.x,TOP+R,c.z);cue.rotation.y=-a;/* aiming view: no cue in front of the lens (still shown from the top) */cueTilt.rotation.z=-(aim.cueE+3)*Math.PI/180;cueShaft.position.set(-(sq*R+.006+stroke.pull*.27),aim.hy*R,aim.hx*R);
  meHold();
  const lp=V1.set(c.x+R*1.004*(-dx*sq-dz*aim.hx),TOP+R+R*1.004*aim.hy,c.z+R*1.004*(-dz*sq+dx*aim.hx));laser.position.copy(lp);
  const bp=beam.geometry.attributes.position;bp.setXYZ(0,lp.x,lp.y,lp.z);bp.setXYZ(1,lp.x-dx*.5,lp.y+.5*Math.tan((aim.cueE+3)*Math.PI/180),lp.z-dz*.5);bp.needsUpdate=true;
  const ca=aim.ang*Math.PI/180,cdx=Math.cos(ca),cdz=Math.sin(ca),h=.13+aim.elev*.004;
  if(aim.top===2){const vf=camera.fov*Math.PI/360,por=camera.aspect<1,hx=9.4,hz=10.6,need=(por?Math.max(hz/(Math.tan(vf)*camera.aspect),hx/Math.tan(vf)):Math.max(hx/(Math.tan(vf)*camera.aspect),hz/Math.tan(vf)))+.5;V2.set(1.75,need,5+.001);V3.set(1.75,0,5);}
  else if(aim.top){const vf=camera.fov*Math.PI/360,por=camera.aspect<1,need=por?Math.max(.7/(Math.tan(vf)*camera.aspect),1.34/Math.tan(vf))+.3:Math.max(1.34/(Math.tan(vf)*camera.aspect),.7/Math.tan(vf))+.3;let y=TOP+need;if(y>RH-.3)y=Math.max(y,RH+.12);V2.set(0,y,.001);V3.set(0,TOP,0);}
- else{V2.set(c.x-cdx*.36,TOP+R+h,c.z-cdz*.36);V3.set(c.x+cdx*.12,TOP+R+.01,c.z+cdz*.12);}camera.position.lerp(V2,.3);controls.target.lerp(V3,.3);
+ else{V2.set(c.x-cdx*.55,TOP+.17+aim.elev*.006,c.z-cdz*.55);V3.set(c.x+cdx*.7,TOP+.02,c.z+cdz*.7);if(!FREE){controls.maxPolarAngle=1.53;controls.minDistance=.3;}}camera.position.lerp(V2,.3);controls.target.lerp(V3,.3);// aiming view: higher & further back, looking down the line – the cue ball sits low and the table ahead fills the screen
+ if(!aim.top&&ME.g.visible){_meC.copy(ME.g.position);_meC.y+=1.15;if(camera.position.distanceTo(_meC)<.55){ME.g.visible=false;}}
  cue.userData.fx(ts,stroke.pull);const ml=cue.userData.ml;ml.intensity=.4+.6*stroke.pull+.15*Math.sin(ts*9);cue.userData.rune.color.setHSL(.74+.04*Math.sin(ts*3),.9,.6+.15*stroke.pull);
  if(Math.random()<dt*(3+stroke.pull*20)){const v=cueShaft.localToWorld(tmpV.set(-.02-Math.random()*.14,0,0));burst("magic",v.x,v.y,v.z,1,.2,.03);}}
 // pull → speed: a steep curve so the first third of the pull is fine control for gentle pots (3 km/h up), the rest ramps to full power
 function powOf(p){return 3+(MAXP-3)*Math.pow(clamp(p,0,1),2.2);}
-function strike(f,sx){if(phase!=='shot')return;f=clamp(f,.02,1);const pow=Math.max(2,Math.min(MAXP,Math.round(powOf(f)*(1+(Math.random()-.5)*.05*f)*10)/10));
- startPlay({ang:(aim.ang+aim.ja+sx*2.5+360)%360,pow,elev:Math.max(aim.elev,(aim.minE||0)*.4),vo:0,hx:aim.hx,hy:aim.hy},aim.ja+sx*2.5);}
+function strike(f,sx){if(phase!=='shot')return;f=clamp(f,.02,1);
+ // what you saw is what you get: fire exactly the shot the dashed lines were drawn for
+ if(PRED_SHOT&&!FREE){const s=Object.assign({},PRED_SHOT);PRED_SHOT=null;startPlay(s,0);return;}
+ const pow=Math.round(Math.max(2,Math.min(MAXP,powOf(f)))*10)/10;
+ startPlay({ang:(aim.ang+aim.ja+360)%360,pow,elev:Math.max(aim.elev,(aim.minE||0)*.4),vo:0,hx:aim.hx,hy:aim.hy},0);}
+
 
 /* ---------- playback: strike, cinematic replay, final count ---------- */
 const PRE=.28;const tV=$('#tallyV');
@@ -1867,13 +1877,13 @@ const objLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',
 const arcLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*120),3)),new THREE.LineDashedMaterial({color:0x7fe3ff,dashSize:.05,gapSize:.035,transparent:true,opacity:.95,toneMapped:false,depthTest:false}));arcLine.frustumCulled=false;arcLine.renderOrder=5;arcLine.visible=false;scene.add(arcLine);
 const arcV=new THREE.Vector3();
 function updArc(o,nx,nz,ux,uz){const v0=(stroke.pull>.02?powOf(stroke.pull):MAXP)/3.6,cs=Math.max(0,nx*ux+nz*uz),rel=v0*cs,J=.97*rel,vo=0;
- const lv=liftOf(rel,vo);const lab=$('#arcLab');
+ const lv=rel>4?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
  if(lv<.05){arcLine.visible=false;arcV.set(o.x,TOP+R+.12,o.z);lab.dataset.t=rel<.5?'':'stays on the table';return;}
  let x=o.x,y=TOP+R,z=o.z,vx=nx*J,vy=lv,vz=nz*J,top=y,tx=x,tz=z;const ap=arcLine.geometry.attributes.position;let n=0;ap.setXYZ(n++,x,y,z);
  for(let k=0;k<119;k++){for(let q=0;q<3;q++){const v=Math.hypot(vx,vy,vz),kd=1-.0043*v/180;vx*=kd;vy*=kd;vz*=kd;vy-=G/180;x+=vx/180;y+=vy/180;z+=vz/180;}
   if(y>top){top=y;tx=x;tz=z;}if(y>RH-R){y=RH-R;vy=-Math.abs(vy)*.45;}ap.setXYZ(n++,x,y,z);if(y<R||(vy<0&&y<TOP+R&&Math.abs(x)<TW&&Math.abs(z)<TD)||Math.abs(x)>RW||z<-RD||z>RD)break;}
  arcLine.geometry.setDrawRange(0,n);ap.needsUpdate=true;arcLine.computeLineDistances();arcLine.visible=false/* flight-arc preview of the object ball switched off */;arcV.set(o.x,TOP+R+.09,o.z);
- lab.dataset.t=`↑ ${(top-TOP-R).toFixed(1)} m above the table${stroke.pull>.02&&stroke.pull<1?'':' · full power'}`;}
+ lab.dataset.t=`↗ ${Math.round(launchDeg(aim.hy||0))}° · ↑ ${(top-TOP-R).toFixed(1)} m above the table${stroke.pull>.02&&stroke.pull<1?'':' · full power'}`;}
 const prevG=new THREE.Group();scene.add(prevG);const pvL=[],pvP=[];
 for(let i=0;i<16;i++){const col=new THREE.Color(i===0?'#ffffff':i===8?'#bbbbbb':BC[i]);
  const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(OVF*3),3)),new THREE.LineBasicMaterial({color:col,toneMapped:false,depthTest:false,transparent:true,opacity:i?.9:.45}));
@@ -1894,6 +1904,23 @@ function updAimLine(){const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,ux=Math.cos(
  const gx=c.x+ux*L,gz=c.z+uz*L;ghost.position.set(gx,TOP+.003,gz);ghost.visible=!(hb&&L===best);ghost.material.opacity=.35;
  const op=objLine.geometry.attributes.position;if(hb&&L===best){const o=pos[hi],nx=(o.x-gx)/(2*R),nz=(o.z-gz)/(2*R);hitDot.visible=true;{const ph=0,ch=Math.cos(ph)*R*1.02,sh=Math.sin(ph)*R*1.02;hitDot.position.set(o.x-nx*ch,TOP+R+sh,o.z-nz*ch);hitDot.lookAt(o.x+(hitDot.position.x-o.x)*40,TOP+R+sh*40,o.z+(hitDot.position.z-o.z)*40);}const pl=1+.25*Math.sin(performance.now()/120);hitDot.userData.rg2.scale.setScalar(pl);hitDot.scale.setScalar(clamp(camera.position.distanceTo(hitDot.position)*1.2,.5,2.6));
   op.setXYZ(0,o.x+nx*R,TOP+.004,o.z+nz*R);op.setXYZ(1,o.x+nx*.4,TOP+.004,o.z+nz*.4);op.needsUpdate=true;objLine.computeLineDistances();objLine.visible=true;updArc(o,nx,nz,ux,uz);}else{hitDot.visible=false;objLine.visible=false;arcLine.visible=false;$('#arcLab').dataset.t='';}}
+// where every ball will go: a quick balls-only run of the real physics (no cubes), redrawn whenever the aim, the spin, the power or the layout changes
+const PRED=[];for(let i=0;i<16;i++){const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(200*3),3)),new THREE.LineDashedMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],dashSize:.06,gapSize:.02,transparent:true,opacity:1,depthTest:false,toneMapped:false}));l.frustumCulled=false;l.visible=false;l.renderOrder=6;scene.add(l);PRED.push(l);
+ const pt=new THREE.Points(l.geometry,new THREE.PointsMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],size:5,sizeAttenuation:false,transparent:true,opacity:.95,depthTest:false,toneMapped:false}));pt.frustumCulled=false;pt.renderOrder=7;l.add(pt);}// a dotted bead along each path so it reads clearly
+let predKey='',predT=0,PRED_SHOT=null;
+function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// paths only while the cue is drawn back
+ if(!on){if(PRED.some(l=>l.visible)||PCOL.visible){PRED.forEach(l=>l.visible=false);PCOL.visible=false;}PRED_SHOT=null;predKey='';return;}
+ const pw=Math.round((stroke.pull>.02?powOf(stroke.pull):Math.max(20,MAXP*.45))*10)/10;const key=[aim.ang.toFixed(1),(aim.ja||0).toFixed(2),(aim.elev||0).toFixed(1),(aim.hx||0).toFixed(2),(aim.hy||0).toFixed(2),Math.round(pw/4),pos.map(p=>p.off?'o':p.x.toFixed(3)+','+p.z.toFixed(3)).join(';')].join('|');
+ if(key===predKey||now-predT<40)return;predKey=key;predT=now;const sh={ang:(aim.ang+(aim.ja||0)+360)%360,pow:pw,elev:Math.max(aim.elev||0,(aim.minE||0)*.4),vo:0,hx:aim.hx||0,hy:aim.hy||0};let r;try{r=simulate(pos,Object.assign({preview:1.6},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;
+ const F=r.frames;for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0;const f0=F[0];
+  for(let f=0;f<F.length&&n<200;f+=2){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
+  l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}
+ // collision points: where balls meet, where a ball turns off a cushion, where it bursts through one or hits something
+ let c=0;const put=(x,y,z,k)=>{if(c>=PCN)return;_pcM.makeScale(k,k,k).setPosition(x,y+.004,z);PCOL.setMatrixAt(c++,_pcM);};
+ for(const e of r.ev){if(e.x===undefined)continue;if(e.kind==='bb'||e.kind==='railbreak'||e.kind==='jump'||e.kind==='pot'||(e.kind==='hit'&&e.b!==undefined))put(e.x,e.y,e.z,e.kind==='bb'?1:.8);}
+ for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<F.length;f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
+ PCOL.count=c;PCOL.instanceMatrix.needsUpdate=true;PCOL.visible=c>0;}
+const PCN=80,PCOL=new THREE.InstancedMesh(new THREE.RingGeometry(R*.75,R*1.05,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a3a,toneMapped:false,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}),PCN);PCOL.count=0;PCOL.visible=false;PCOL.frustumCulled=false;PCOL.renderOrder=8;scene.add(PCOL);const _pcM=new THREE.Matrix4();
 const debris=[],gone=new Set();
 const topOf=s=>s.type==='b'?s.b[1]:s.y1,inFoot=(s,x,z)=>s.type==='b'?(x>=s.a[0]&&x<=s.b[0]&&z>=s.a[2]&&z<=s.b[2]):Math.hypot(x-s.cx,z-s.cz)<=s.r;
 function supportY(x,z,y,skip){let best=0;for(const s of shapes){const tp=topOf(s);if(tp>=y||tp>2.9||s.t===skip||gone.has(s.t)||s.t.kind==='person'||s.t.kind==='animal')continue;if(tp>best&&inFoot(s,x,z))best=tp;}return best;}
@@ -2012,6 +2039,15 @@ function renderBox(){const h=[];for(let n=0;n<16;n++){if(n>NBALL){h.push('<div c
  addEventListener('pointerup',e=>{if(!bd)return;const d=bd;bd=null;if(!d.on)return;ghost.style.display='none';$('#box').dataset.skip='1';setTimeout(()=>{delete $('#box').dataset.skip;},50);
   setN(e);if(phase==='setup'&&ray.ray.intersectPlane(plane,hitP)&&Math.abs(hitP.x)<TW+.15&&Math.abs(hitP.z)<TD+.15){placeAt(d.n,hitP.x,hitP.z);sfx('clack',.3);sel=-1;}renderBox();if(!pos.some(p=>p.off))setTimeout(()=>boxOpen(false),400);});
  addEventListener('pointercancel',()=>{if(bd){bd=null;ghost.style.display='none';}});}
+// classic pool break: cue ball on the head spot, the rest racked in a triangle on the foot spot – 1 at the apex, 8 in the middle
+$('#boxRack').addEventListener('click',e=>{e.stopPropagation();if(phase!=='setup')return;const d=2*R*1.004,hx=Math.sqrt(3)/2*d,ax=TW/2;const spots=[];
+ for(let r=0;r<5;r++)for(let k=0;k<=r;k++)spots.push({x:ax+r*hx,z:(k-r/2)*d,r,k});
+ const order=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];const mid=4;// spot 4 = centre of row 3: the 8-ball
+ const n=Math.min(15,pos.length-1);const nums=[];for(let b=1;b<=n;b++)nums.push(b);
+ const slots=spots.slice(0,Math.max(n,nums.includes(8)?5:0));const used=new Array(spots.length).fill(0);
+ pos[0]={x:-TW/2,z:0};let si=0;const put=(b,k)=>{pos[b]={x:spots[k].x,z:spots[k].z};used[k]=1;};
+ if(nums.includes(8)&&n>=5)put(8,mid);if(n>=1)put(1,0);for(const b of nums){if(b===1||(b===8&&n>=5))continue;while(used[si])si++;put(b,si);}
+ aim.set=false;aim.ang=0;sel=-1;placeBalls();renderBox();sfx('clack',.6);setTimeout(()=>boxOpen(false),350);});
 $('#boxRand').addEventListener('click',e=>{e.stopPropagation();if(phase!=='setup')return;const q=[];pos.forEach(p=>{if(p&&!p.off)q.push(p);});for(let i=0;i<pos.length;i++){if(!pos[i].off)continue;const r=randSpot(q);pos[i]=r;q.push(r);}aim.set=false;placeBalls();renderBox();sfx('clack',.4);setTimeout(()=>boxOpen(false),350);});
 $('#box').addEventListener('click',e=>{e.stopPropagation();return;const b=e.target.closest('[data-b]');const back=()=>{pos[sel]=OFF(sel);sel=-1;placeBalls();renderBox();};
  if(!b){if(sel>=0&&!pos[sel].off)back();return;}const n=+b.dataset.b;if(sel>=0&&!pos[sel].off&&(sel===n||!pos[n].off)){back();return;}sel=sel===n?-1:n;renderBox();});
@@ -2027,16 +2063,45 @@ function ballScreen(){const c=balls[0].position,W=innerWidth,H=innerHeight;const
 function dotFrom(e,sc){let x=(e.clientX-sc.x)/sc.r,y=-(e.clientY-sc.y)/sc.r;const d=Math.hypot(x,y);if(d>.85){x*=.85/d;y*=.85/d;}aim.dx=x;aim.dy=y;}
 canvas.addEventListener('pointerdown',e=>{if(FREE)return;setN(e);
  if(phase==='setup'){let bi=-1,bd=mobile?40:28;balls.forEach((b,i)=>{if(!b.visible)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
-  if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;}}
- else if(phase==='shot'){const sc=ballScreen();if(Math.hypot(e.clientX-sc.x,e.clientY-sc.y)<sc.r*1.5){drag={k:'dot',sc};dotFrom(e,sc);}else drag={k:'orbit',x:e.clientX};}
+  if(e.button===2){drag={k:'rect',x0:e.clientX,y0:e.clientY};controls.enabled=false;rectEl.hidden=false;rectBox(e);}
+  else if(bi>=0&&MSEL.has(bi)&&MSEL.size>1&&ray.ray.intersectPlane(plane,hitP)){const p0={};for(const i of MSEL)p0[i]={...pos[i]};drag={k:'group',h0:hitP.clone(),p0};controls.enabled=false;}
+  else if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;if(!MSEL.has(bi)){MSEL.clear();selUpd();}}
+  else if(e.button===2||e.shiftKey){drag={k:'rect',x0:e.clientX,y0:e.clientY};controls.enabled=false;rectEl.hidden=false;rectBox(e);}// right-drag (or Shift + drag): rectangle selection
+  else if(MSEL.size){MSEL.clear();selUpd();}}
+ else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){if(ray.ray.intersectPlane(plane,hitP)){drag={k:'cue',i:0,h0:hitP.clone(),p0:{...pos[0]}};controls.enabled=false;}}
+ else if(phase==='shot'){let bi=-1,bd=26;balls.forEach((b,i)=>{if(!b.visible||!pos[i]||pos[i].off)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
+  if(bi>=0&&ray.ray.intersectPlane(plane,hitP)){drag={k:'cue',i:bi,h0:hitP.clone(),p0:{...pos[bi]}};controls.enabled=false;}else drag={k:'orbit',x:e.clientX};}// grab any ball to nudge it – slow & fine (Shift = finer still); where to hit the cue ball is set on the widget below// grab the cue ball to move it on the table; where to hit it is set on the ball widget below
  if(drag)try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;
- if(drag.k==='orbit'){aim.ang=(aim.ang+(e.clientX-drag.x)*(e.shiftKey?.01:.06)+360)%360;drag.x=e.clientX;return;}
+ if(drag.k==='orbit'){aim.ang=(aim.ang+(e.clientX-drag.x)*(e.shiftKey?.01:.06)*(stroke.pull>.02?.3:1)+360)%360;drag.x=e.clientX;return;}
  if(drag.k==='dot'){dotFrom(e,drag.sc);return;}
+ if(drag.k==='rect'){rectBox(e);return;}
+ if(drag.k==='group'){setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;let dx=hitP.x-drag.h0.x,dz=hitP.z-drag.h0.z;for(const i in drag.p0){const q=drag.p0[i],m=R*1.05;dx=clamp(dx,-TW+m-q.x,TW-m-q.x);dz=clamp(dz,-TD+m-q.z,TD-m-q.z);}
+  for(const i in drag.p0){const q=drag.p0[i];pos[i]={x:q.x+dx,z:q.z+dz};}placeBalls();selUpd();return;}
+ if(drag.k==='cue'){setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;const k=e.shiftKey?.07:.22;placeAt(drag.i,drag.p0.x+(hitP.x-drag.h0.x)*k,drag.p0.z+(hitP.z-drag.h0.z)*k);placeBalls();if(drag.i===0)standMe(aim.ang);return;}
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;setN(e);if(!ray.ray.intersectPlane(plane,hitP))return;placeAt(drag.i,hitP.x,hitP.z);if(sel===drag.i)selRing.position.set(pos[sel].x,TOP+.002,pos[sel].z);});
-const endDrag=e=>{if(drag&&drag.k==='ball'){controls.enabled=true;const r=$('#boxUI').getBoundingClientRect();if(drag.moved&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){pos[drag.i]=OFF(drag.i);placeBalls();boxOpen(true);sfx('clack',.2);}renderBox();}drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{if(drag&&drag.k==='rect'){controls.enabled=true;rectEl.hidden=true;const x0=Math.min(drag.x0,drag.x1??drag.x0),x1=Math.max(drag.x0,drag.x1??drag.x0),y0=Math.min(drag.y0,drag.y1??drag.y0),y1=Math.max(drag.y0,drag.y1??drag.y0);MSEL.clear();
+  balls.forEach((b,i)=>{if(!b.visible||!pos[i]||pos[i].off)return;const q=V1.copy(b.position).project(camera),x=(q.x*.5+.5)*innerWidth,y=(-q.y*.5+.5)*innerHeight;if(x>=x0&&x<=x1&&y>=y0&&y<=y1)MSEL.add(i);});selUpd();if(MSEL.size)sfx('clack',.15);drag=null;return;}
+ if(drag&&drag.k==='group'){controls.enabled=true;sfx('clack',.2);renderBox();drag=null;return;}
+ if(drag&&drag.k==='cue'){controls.enabled=true;sfx('clack',.15);}if(drag&&drag.k==='ball'){controls.enabled=true;const r=$('#boxUI').getBoundingClientRect();if(drag.moved&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){pos[drag.i]=OFF(drag.i);placeBalls();boxOpen(true);sfx('clack',.2);}renderBox();}drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 // free camera: look round the whole pub while setting up or aiming, then drop straight back into the game view
-let FREE=false,FC=null;
+let FREE=false,FC=null,MOVEC=false;
+// several balls at once: Shift + drag a rectangle round them, then drag any one of them and they all move together
+canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();});
+const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
+function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
+const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
+function selUpd(){selRings.forEach((m,i)=>{const on=MSEL.has(i)&&pos[i]&&!pos[i].off&&phase==='setup';m.visible=on;if(on)m.position.set(pos[i].x,TOP+.003,pos[i].z);});const n=[...MSEL].filter(i=>pos[i]&&!pos[i].off).length;selUI.hidden=!(n>=2&&phase==='setup');selUI.querySelector('span').textContent=n+' balls selected';}
+// turn the whole selected formation round its centre (stays on the table)
+function rotSel(deg){const L=[...MSEL].filter(i=>pos[i]&&!pos[i].off);if(L.length<2)return;let cx=0,cz=0;for(const i of L){cx+=pos[i].x;cz+=pos[i].z;}cx/=L.length;cz/=L.length;const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+ const P2=L.map(i=>{const dx=pos[i].x-cx,dz=pos[i].z-cz;return{i,x:cx+dx*c-dz*sn,z:cz+dx*sn+dz*c};});const m=R*1.05;let sx=0,sz=0;
+ for(const q of P2){if(q.x+sx<-TW+m)sx=-TW+m-q.x;if(q.x+sx>TW-m)sx=TW-m-q.x;if(q.z+sz<-TD+m)sz=-TD+m-q.z;if(q.z+sz>TD-m)sz=TD-m-q.z;}
+ for(const q of P2)pos[q.i]={x:q.x+sx,z:q.z+sz};placeBalls();selUpd();sfx('clack',.1);}
+const selUI=document.createElement('div');selUI.id='selUI';selUI.hidden=true;selUI.innerHTML='<span></span><button data-r="-15" title="Rotate left (Q)">⟲ 15°</button><button data-r="-3" title="Fine (Shift+Q)">⟲ 3°</button><button data-r="3" title="Fine (Shift+E)">3° ⟳</button><button data-r="15" title="Rotate right (E)">15° ⟳</button><button data-r="x" title="Clear selection">✕</button>';document.body.appendChild(selUI);
+selUI.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.r==='x'){MSEL.clear();selUpd();return;}rotSel(+b.dataset.r);});
+addEventListener('keydown',e=>{if(phase!=='setup'||MSEL.size<2)return;const k=e.key.toLowerCase();if(k==='q'||k==='e'){e.preventDefault();rotSel((k==='q'?-1:1)*(e.shiftKey?3:15));}});
+$('#moveCue').onclick=e=>{e.stopPropagation();MOVEC=!MOVEC;$('#moveCue').classList.toggle('on',MOVEC);$('#moveCue').textContent=MOVEC?'✥ Moving ball – drag it':'✥ Move ball';};
+
 function freeCam(on){if(on===FREE)return;FREE=on;document.body.classList.toggle('freecam',on);$('#freeHint').hidden=!on;$('#freeBtn').textContent=on?'✕ Back to the game':'👁 Look around';
  if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;}
  else{controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;if(FC){camera.position.copy(FC.p);controls.target.copy(FC.t);controls.enabled=phase==='setup'?true:FC.en;}}}
@@ -2083,7 +2148,7 @@ addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.ke
  if(e.key===' '){e.preventDefault();if(phase==='shot'&&!e.repeat){stroke.key=true;stroke.keyPull=0;}else if(phase==='play'&&!e.repeat&&P&&P.stage!=='strike'&&P.stage!=='over')skipAll();}
  if(phase==='shot'&&e.key.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(!e.shiftKey)keys.Shift=false;
- if(e.key===' '&&stroke.key){stroke.key=false;if(phase==='shot'&&stroke.keyPull>.03)strike(stroke.keyPull,(Math.random()-.5)*.3*stroke.keyPull);stroke.keyPull=0;}});
+ if(e.key===' '&&stroke.key){stroke.key=false;if(phase==='shot'&&stroke.keyPull>.03)strike(stroke.keyPull,0);stroke.keyPull=0;}});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?68:50;camera.updateProjectionMatrix();checkRot();}
 addEventListener('resize',resize);resize();
 
@@ -2102,10 +2167,10 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  if(phase==='shot'){if(!FREE)updShot(dt,ts);}else if(phase==='play')updPlay(dt,ts);else if(phase==='viewer')updViewer(dt);else if(phase==='intro'){const a=ts*.05;camera.position.set(Math.cos(a)*4.6,2.4,Math.sin(a)*3.4);controls.target.set(0,.9,0);}
  if(phase==='setup')standMe(aim.ang);if(phase!=='shot'&&ME.pc&&!ME.pc.visible)meHold();{const hide=phase==='shot'&&aim.top;if(!!LT.vhide!==hide){LT.vhide=hide;vxDirty=true;setVoxAt(vxT);}LT.chains.forEach(o=>o.visible=!hide);LT.objs.forEach(o=>{if(hide)o.visible=false;else if(!gone.has(LT))o.visible=true;});}
  laser.visible=beam.visible=aimLine.visible=phase==='shot';if(phase==='shot')updAimLine();else{ghost.visible=hitDot.visible=objLine.visible=arcLine.visible=false;$('#arcLab').dataset.t='';}
- {const lab=$('#arcLab'),tx=lab.dataset.t||'';if(!tx||phase!=='shot'){lab.hidden=true;}else{const v=V3.copy(arcV).project(camera);lab.hidden=v.z>1;lab.textContent=tx;lab.style.left=((v.x+1)/2*innerWidth)+'px';lab.style.top=((1-v.y)/2*innerHeight)+'px';}}updPreview(now);updFires(dt,ts);if(phase==='shot'&&aim.top===2){if(scene.fog.far!==80)setFog(30,80);}else if(phase!=='setup'&&scene.fog.far!==32&&phase!=='bill'&&!(P&&P.stage==='over'))setFog(13,32);
+ {const lab=$('#arcLab'),tx=lab.dataset.t||'';if(!tx||phase!=='shot'){lab.hidden=true;}else{const v=V3.copy(arcV).project(camera);lab.hidden=v.z>1;lab.textContent=tx;lab.style.left=((v.x+1)/2*innerWidth)+'px';lab.style.top=((1-v.y)/2*innerHeight)+'px';}}updPreview(now);updPredict(now);updFires(dt,ts);if(phase==='shot'&&aim.top===2){if(scene.fog.far!==80)setFog(30,80);}else if(phase!=='setup'&&scene.fog.far!==32&&phase!=='bill'&&!(P&&P.stage==='over'))setFog(13,32);
  {let r=1,v=.2;if(phase==='play'&&P){r=(P.stage==='over'||P.stage==='seg')?.3+.7*Math.sqrt(P.rate||1):1;v=.24;}else if(phase==='bill'){r=.92;v=.14;}else if(phase==='intro')v=.14;setMusic(r,v);}
  if(phase==='play'&&P){while(P.dc<DMG_CALLS.length&&tally>=DMG_CALLS[P.dc]){const v=DMG_CALLS[P.dc++];if(P.dc===DMG_CALLS.length||tally<(DMG_CALLS[P.dc]||1e9))callPounds(v);}}
- flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}updParts(dt);updPeople(rdt,rts);updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
+ flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(phase!=='shot'&&!FREE&&controls.maxPolarAngle===1.53){controls.maxPolarAngle=1.25;controls.minDistance=1.2;}if(MSEL.size&&phase!=='setup'){MSEL.clear();selUpd();}if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}updParts(dt);updPeople(rdt,rts);updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
  if(Math.abs(tally-disp)>.4){disp+=(tally-disp)*Math.min(1,dt*3)+Math.sign(tally-disp)*.4;if(Math.abs(tally-disp)<.5)disp=tally;const tx=kc(disp);if(tx!==tV.textContent){tV.textContent=tx;if(!(loop.bt>now-120)){loop.bt=now;bumpEl(tV);}}}
  ceil.visible=!HIGHR&&camera.position.y<RH;
  VXCUT.uCut.value=phase==='play'||phase==='viewer'?1:0;VXCUT.uCam.value.copy(camera.position);VXCUT.uTgt.value.copy(controls.target);
@@ -2115,7 +2180,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}renderer.render(scene,camera);camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
 $('#load').remove();
-window.__bm={say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF:(t,b)=>annFiles(t,b),numP:n=>numPieces(n),sayTxt:(t,b)=>sayTxt(t,b),HYPE,get ROOFDBG(){return [ROOFG&&ROOFG.visible,TRUSS&&TRUSS.vhide,camera.position.toArray().map(v=>+v.toFixed(2)),phase,aim.top]},shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
+window.__bm={get PREDV(){return [PRED.filter(l=>l.visible).length,PCOL.count,!!PRED_SHOT]},get MSELN(){return MSEL.size},get POS(){return pos.map(p=>p.off?null:[+p.x.toFixed(3),+p.z.toFixed(3)])},say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF:(t,b)=>annFiles(t,b),numP:n=>numPieces(n),sayTxt:(t,b)=>sayTxt(t,b),HYPE,get ROOFDBG(){return [ROOFG&&ROOFG.visible,TRUSS&&TRUSS.vhide,camera.position.toArray().map(v=>+v.toFixed(2)),phase,aim.top]},shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 }
 </script>
 </body></html>
