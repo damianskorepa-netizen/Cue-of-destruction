@@ -999,7 +999,7 @@ const RG=(deg,r)=>{const a=deg*Math.PI/180;return[Math.cos(a)*r,Math.sin(a)*r];}
 const tang=deg=>Math.PI/2-deg*Math.PI/180;// yaw that lays a thing built along x across the radius (side-on to the table)
 // run a builder written for another spot and slide everything it made: meshes, lights, colliders, people
 // turn the whole table: the table's physics is fixed to the axes, so the world is turned round it instead – in quarter turns
-const TROT=SCENE==='ufo'?0:(()=>{try{return(+localStorage.getItem('cod_rot_'+SCENE)||0)%4;}catch(e){return 0;}})();
+const TROT=0;// table rotation removed
 function rotBuild(fn,k){const w0=world.children.length,s0=scene.children.length,h0=shapes.length,p0=people.length,sl0=OUT.sl.length;fn();if(!k)return;
  const ang=k*Math.PI/2,c=Math.round(Math.cos(ang)),sn=Math.round(Math.sin(ang)),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ang);
  const rx=(x,z)=>x*c+z*sn,rz=(x,z)=>-x*sn+z*c;
@@ -1541,6 +1541,19 @@ function addGunner(prefix){const p=people.find(q=>q!==ME&&q.t&&q.t.name.startsWi
 // outside the pub nothing stays smooth: every solid bit of scenery left (houses, rocks, trees, posts, kerbs, roofs…) becomes cubes you can shoot
 function voxelizeScenery(ST){const own0=new Set();for(const t of targets)for(const o of t.objs)own0.add(o);const B=new THREE.Box3(),S=new THREE.Vector3(),C=new THREE.Vector3();let n=0;
  world.updateMatrixWorld(true);
+ // floors, paving, ceilings and flat façades are planes: rebuild each as a slab of cubes (the far horizon of a huge ground plane stays flat)
+ {const RX0=MB[0]-6,RX1=MB[1]+6,RZ0=MB[2]-6,RZ1=MB[3]+6,N=new THREE.Vector3(),Q=new THREE.Quaternion(),Sc=new THREE.Vector3(),Pp=new THREE.Vector3();
+  for(const o of world.children.slice()){if(!o.isMesh||own0.has(o)||o.geometry.type!=='PlaneGeometry'||o.userData.keepSolid)continue;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.isMeshBasicMaterial||m.transparent)continue;
+   o.matrixWorld.decompose(Pp,Q,Sc);N.set(0,0,1).applyQuaternion(Q);const pw=o.geometry.parameters.width*Sc.x,ph=o.geometry.parameters.height*Sc.y;
+   if(Math.abs(N.y)>.9){// horizontal: floor (or ceiling)
+    B.setFromObject(o);const x0=Math.max(B.min.x,RX0),x1=Math.min(B.max.x,RX1),z0=Math.max(B.min.z,RZ0),z1=Math.min(B.max.z,RZ1);if(x1-x0<.3||z1-z0<.3)continue;
+    const big=(x1-x0)*(z1-z0)>300,vs=big?.3:.2,th=big?vs:vs*2,up=N.y<0;// paving/paths are thicker so they win over the ground under them
+    const y0=Pp.y,cy0=up?y0+th/2:y0-th/2,slab=bx(x1-x0,th,z1-z0,m,(x0+x1)/2,cy0,(z0+z1)/2);slab.userData.vm='stone';
+    const t=T({name:up?'Ceiling rock':big?'Ground':'Paving',value:0,tough:9e5,cat:'ulice'});t.vs=vs;t.vcap=60000;own(t,slab);
+    if(x0<=B.min.x+.01&&x1>=B.max.x-.01&&z0<=B.min.z+.01&&z1>=B.max.z-.01)o.visible=false;else o.position.y-=.03;}
+   else if(Math.abs(N.y)<.2&&pw*ph<200){// a flat façade: a thin wall of cubes just behind it
+    const th=.24,c=Pp.clone().addScaledVector(N,-th/2),slab=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,th),m);slab.position.copy(c);slab.quaternion.copy(Q);world.add(slab);slab.userData.vm='stone';
+    const t=T({name:'Wall',value:0,tough:9e5,cat:'ulice'});t.vs=.12;t.vcap=30000;own(t,slab);o.visible=false;}}}
  for(const o of world.children.slice()){if(!o.isMesh||own0.has(o)||!o.userData.noVox||o.userData.keepSolid||o===ME.g)continue;const g=o.geometry.type;if(!/Box|Cylinder|Sphere|Cone|Torus/.test(g))continue;
   const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.isMeshBasicMaterial||m.transparent||m.blending===THREE.AdditiveBlending)continue;
   B.setFromObject(o);B.getSize(S);B.getCenter(C);const mx=Math.max(S.x,S.y,S.z);if(mx>24||S.x*S.y*S.z>800||mx<.05)continue;
@@ -3122,7 +3135,7 @@ canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();
 // outdoors: turn the conjured table a quarter turn (the scene is rebuilt round it)
 {const rb=document.createElement('button');rb.id='rotTable';rb.textContent='⟳ Rotate table 90°';rb.hidden=true;rb.title='Turn the whole table a quarter turn';document.body.appendChild(rb);
  rb.onclick=()=>{try{localStorage.setItem('cod_rot_'+SCENE,String((TROT+1)%4));if(STORY.cur)sessionStorage.setItem('bm_open','story');}catch(e){}location.reload();};
- setInterval(()=>{rb.hidden=PUB||SCENE==='ufo'||phase!=='setup';},250);}
+ rb.remove();}
 const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
 function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
 const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
