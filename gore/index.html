@@ -1598,6 +1598,7 @@ const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px
 // real ball physics: linear + angular velocity, sliding/rolling friction, restitution, Magnus & drag in the air
 const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.07;
 // the enchanted cue's lift on a struck ball (70 % of the old launch); the aiming arc uses the same rule
+const launchDeg=hy=>clamp(25*(1-hy/.88),0,50),launchTan=hy=>Math.tan(launchDeg(hy)*Math.PI/180);
 const liftOf=(rel,vo)=>rel>4?(SCENE==='giant'?.2*(rel-4):Math.min(3.2,.07*(rel-4)))*(1-.85*vo)+(vo<0?Math.min(2,-vo*.05*rel):0):0;// chapter 5: the cue lofts hard – the giant's head is six metres up// lower flights: a third of the old lift, capped
 // measured pool values: cushion restitution drops with impact speed (≈.9 slow → ≈.7 hard); ball–ball friction is higher for slow cuts (Alciatore)
 const eCush=v=>clamp(.92-.045*v,.68,.92),muBB=v=>.00995+.108*Math.exp(-1.088*v);
@@ -1699,7 +1700,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      if(us>1e-9){const jj=Math.min(muBB(us)*J,us/7),tx=ux/us*jj,ty=uy/us*jj,tz=uz/us*jj;p.vx-=tx;p.vy-=ty;p.vz-=tz;q.vx+=tx;q.vy+=ty;q.vz+=tz;
       const k=-2.5/R,wx=k*(ny*tz-nz*ty),wy=k*(nz*tx-nx*tz),wz=k*(nx*ty-ny*tx);p.wx+=wx;p.wy+=wy;p.wz+=wz;q.wx+=wx;q.wy+=wy;q.wz+=wz;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
-    if(i===0){const lv=liftOf(rel,vo);if(lv>0){q.vy+=lv;q.y+=.002;launched++;}{const hz=Math.hypot(q.vx,q.vz);if(q.vy>.364*hz)q.vy=.364*hz;}/* a struck ball never climbs steeper than 20° */
+    if(i===0){if(rel>4){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
       for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;o.vy+=rel*(.04+rnd2()*.14);o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
@@ -1838,7 +1839,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
    // everything under the first layer of skin & clothes is the inside of a body: limb bones in meat, a skull round the brain, spine, ribs, pelvis,
    // heart, lungs, liver and a belly full of guts – with pockets of blood that spill out when they're opened
    const TORC=(()=>{const tm=r.vm.find(m=>m.geometry.type==='CapsuleGeometry'&&(m.geometry.parameters||{}).radius>.15);return tm?tm.getWorldPosition(new THREE.Vector3()):null;})();
-   const isLimb=G=>G.type==='CapsuleGeometry'||(G.type==='CylinderGeometry'&&(G.parameters||{}).radiusTop<.06);
+   const isLimb=G=>G.type==='CapsuleGeometry'||(G.type==='CylinderGeometry'&&((G.parameters||{}).radiusTop<.06||(G.parameters||{}).radiusTop>.15));
    for(const v of ids){const d=dep.get(v)||1;if(d<2){
      // where one body part meets the next (hip, shoulder, neck, knee) the outer cubes are hidden – make them raw flesh so a torn-off limb shows meat, not trousers
      const G0=r.vm[VX.mesh[v]].geometry;if(isLimb(G0)){let other=0,air=0;nb(v,w=>{if(w===undefined)air++;else if(VX.mesh[w]!==VX.mesh[v]&&isLimb(r.vm[VX.mesh[w]].geometry))other++;});
@@ -2005,7 +2006,7 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   for(let k=0;k<16;k++){const a=(rnd3()-.5)*.4,b=(rnd3()-.5)*.22,d=dir.clone().addScaledVector(sx,a).addScaledVector(sy,b).normalize();const o=muz.clone().addScaledVector(d,.03);
    let h=null,skip=null;for(let pn=0;pn<4;pn++){h=shoot(null,o.x,o.y,o.z,d.x,d.y,d.z,16,skip);if(!h||!h.e||h.e.soft||pn===3)break;h.d=d;hits.push(h);skip=h.e;o.set(h.x,h.y,h.z).addScaledVector(d,.02);}// through wood & glass – up to 3 things
    if(!h){const end=o.clone().addScaledVector(d,16);pel.push(end.x,end.y,end.z);continue;}pel.push(h.x,h.y,h.z);if(h.e&&!h.e.soft&&hits.includes(h))continue;
-   if(h.e&&h.e.soft){h.sp=[];for(let m=0;m<6;m++){const d2=d.clone().addScaledVector(sx,(rnd3()-.5)*.5).addScaledVector(sy,(rnd3()-.5)*.5).normalize();const h2=shoot(h.e,h.x+d.x*.25,h.y+d.y*.25,h.z+d.z*.25,d2.x,d2.y,d2.z,3.5,h.e);if(h2&&!(h2.e&&h2.e.soft))h.sp.push(+h2.x.toFixed(3),+h2.y.toFixed(3),+h2.z.toFixed(3),+h2.nx.toFixed(2),+h2.ny.toFixed(2),+h2.nz.toFixed(2));}}
+   if(h.e&&h.e.soft){h.sp=[];for(let m=0;m<6;m++){const d2=d.clone().addScaledVector(sx,(rnd3()-.5)*.5).addScaledVector(sy,(rnd3()-.5)*.5).normalize();const h2=shoot(h.e,h.x+d.x*.25,h.y+d.y*.25,h.z+d.z*.25,d2.x,d2.y,d2.z,3.5,h.e);if(h2&&!(h2.e&&h2.e.soft))h.sp.push(+h2.x.toFixed(3),+h2.y.toFixed(3),+h2.z.toFixed(3),+h2.nx.toFixed(2),+h2.ny.toFixed(2),+h2.nz.toFixed(2),h2.e?+Math.max(.15,Math.min(1,h2.e.v.length/6000)).toFixed(2):1);}}
    h.d=d;if(h.e)hits.push(h);}
   C.ev.push({t,kind:'gunshot',x:muz.x,y:muz.y,z:muz.z,dx:dir.x,dy:dir.y,dz:dir.z,pel,n:gsOf(G).n});
   // recoil: the gun kicks back and jumps off the bar – the second barrel goes wherever it ends up pointing
@@ -2206,7 +2207,7 @@ function goreFx(e,quiet){GRW=!quiet;const tt=targets[e.ti];RBW=!!(tt&&tt.rainbow
 function goreFx0(e,quiet){const t=targets[e.ti],p=t&&t.person;paintVox(e.paint||[]);const sd=e.t*977+e.x*31+e.z*17;
  poolAt(e.x+e.dx*.3,e.z+e.dz*.3,e.off?1.1:.75,sd);poolAt(e.x+e.dx*.9,e.z+e.dz*.9,e.off?.8:.5,sd+50);
  for(let k=0;k<(e.off?24:15);k++){const d=.25+hrnd(sd+k*1.7)*(e.why==='gun'?2.6:1.6);splat(e.x+e.dx*d+(hrnd(sd+k*2.3)-.5)*.5*d,.002,e.z+e.dz*d+(hrnd(sd+k*3.1)-.5)*.5*d,0,1,0,.08+hrnd(sd+k)*.28,hrnd(sd+k*4.1)*6.28);}
- const sp=e.sp||[];for(let k=0;k+5<sp.length;k+=6){splat(sp[k],sp[k+1],sp[k+2],sp[k+3],sp[k+4],sp[k+5],.45+hrnd(sd+k)*.5,hrnd(sd+k*2)*6.28);splat(sp[k]+(hrnd(sd+k*5)-.5)*.3,sp[k+1]-.1-hrnd(sd+k*6)*.25,sp[k+2]+(hrnd(sd+k*7)-.5)*.3,sp[k+3],sp[k+4],sp[k+5],.12+hrnd(sd+k*8)*.15,hrnd(sd+k*9)*6.28);}
+ const sp=e.sp||[];for(let k=0;k+6<sp.length;k+=7){const f=sp[k+6];splat(sp[k],sp[k+1],sp[k+2],sp[k+3],sp[k+4],sp[k+5],(.45+hrnd(sd+k)*.5)*f,hrnd(sd+k*2)*6.28);if(f>.6)splat(sp[k]+(hrnd(sd+k*5)-.5)*.3,sp[k+1]-.1-hrnd(sd+k*6)*.25,sp[k+2]+(hrnd(sd+k*7)-.5)*.3,sp[k+3],sp[k+4],sp[k+5],.12+hrnd(sd+k*8)*.15,hrnd(sd+k*9)*6.28);}// on a thin shelf post a splash stays small
  if(quiet)return;const D=[e.dx,e.dy+.35,e.dz];burst('blood',e.x,e.y,e.z,e.off?220:130,e.off?6:4.5,1,D);burst('blood',e.x,e.y,e.z,90,2.6);burst('gib',e.x,e.y,e.z,e.off?70:30,3.4,1,D);
  shake=Math.max(shake,e.off?.3:.15);sfx('squelch',1.3);if(p){p.hitT=0;setExpr(p,'pain');}
  const nm=p?p.name:t.name,txt=e.off?({head:'HEAD BLOWN OFF',chest:'CHEST BLOWN OPEN',arm:'ARM TORN OFF',leg:'LEG TORN OFF'})[e.part]:({head:'shot in the face',chest:'shot in the chest',arm:'shot in the arm',leg:'shot in the leg'})[e.part];
@@ -2866,13 +2867,13 @@ const objLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',
 const arcLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*120),3)),new THREE.LineDashedMaterial({color:0x7fe3ff,dashSize:.05,gapSize:.035,transparent:true,opacity:.95,toneMapped:false,depthTest:false}));arcLine.frustumCulled=false;arcLine.renderOrder=5;arcLine.visible=false;scene.add(arcLine);
 const arcV=new THREE.Vector3();
 function updArc(o,nx,nz,ux,uz){const v0=(stroke.pull>.02?powOf(stroke.pull):MAXP)/3.6,cs=Math.max(0,nx*ux+nz*uz),rel=v0*cs,J=.97*rel,vo=0;
- const lv=liftOf(rel,vo);const lab=$('#arcLab');
+ const lv=rel>4?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
  if(lv<.05){arcLine.visible=false;arcV.set(o.x,TOP+R+.12,o.z);lab.dataset.t=rel<.5?'':'stays on the table';return;}
  let x=o.x,y=TOP+R,z=o.z,vx=nx*J,vy=lv,vz=nz*J,top=y,tx=x,tz=z;const ap=arcLine.geometry.attributes.position;let n=0;ap.setXYZ(n++,x,y,z);
  for(let k=0;k<119;k++){for(let q=0;q<3;q++){const v=Math.hypot(vx,vy,vz),kd=1-.0043*v/180;vx*=kd;vy*=kd;vz*=kd;vy-=G/180;x+=vx/180;y+=vy/180;z+=vz/180;}
   if(y>top){top=y;tx=x;tz=z;}if(y>RH-R){y=RH-R;vy=-Math.abs(vy)*.45;}ap.setXYZ(n++,x,y,z);if(y<R||(vy<0&&y<TOP+R&&Math.abs(x)<TW&&Math.abs(z)<TD)||Math.abs(x)>RW||z<-RD||z>RD)break;}
  arcLine.geometry.setDrawRange(0,n);ap.needsUpdate=true;arcLine.computeLineDistances();arcLine.visible=false/* flight-arc preview of the object ball switched off */;arcV.set(o.x,TOP+R+.09,o.z);
- lab.dataset.t=`↑ ${(top-TOP-R).toFixed(1)} m above the table${stroke.pull>.02&&stroke.pull<1?'':' · full power'}`;}
+ lab.dataset.t=`↗ ${Math.round(launchDeg(aim.hy||0))}° · ↑ ${(top-TOP-R).toFixed(1)} m above the table${stroke.pull>.02&&stroke.pull<1?'':' · full power'}`;}
 const prevG=new THREE.Group();scene.add(prevG);const pvL=[],pvP=[];
 for(let i=0;i<16;i++){const col=new THREE.Color(i===0?'#ffffff':i===8?'#bbbbbb':BC[i]);
  const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(OVF*3),3)),new THREE.LineBasicMaterial({color:col,toneMapped:false,depthTest:false,transparent:true,opacity:i?.9:.45}));
