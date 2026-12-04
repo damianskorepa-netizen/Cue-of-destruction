@@ -2601,7 +2601,7 @@ canvas.addEventListener('pointerdown',e=>{if(FREE)return;setN(e);
  if(phase==='setup'){let bi=-1,bd=mobile?40:28;balls.forEach((b,i)=>{if(!b.visible)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
   if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;}}
  else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){drag={k:'cue'};controls.enabled=false;}
- else if(phase==='shot'){const sc=ballScreen();if(Math.hypot(e.clientX-sc.x,e.clientY-sc.y)<sc.r*1.5){drag={k:'dot',sc};dotFrom(e,sc);}else drag={k:'orbit',x:e.clientX};}
+ else if(phase==='shot'){const sc=ballScreen();if(Math.hypot(e.clientX-sc.x,e.clientY-sc.y)<Math.max(sc.r*1.6,22)){drag={k:'cue'};controls.enabled=false;}else drag={k:'orbit',x:e.clientX};}// grab the cue ball to move it on the table; where to hit it is set on the ball widget below
  if(drag)try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;
  if(drag.k==='orbit'){aim.ang=(aim.ang+(e.clientX-drag.x)*(e.shiftKey?.01:.06)+360)%360;drag.x=e.clientX;return;}
