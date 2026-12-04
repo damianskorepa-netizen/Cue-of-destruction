@@ -256,7 +256,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-12,12,-5.8,11.6,12],army:[-6.3,6.3,-3.3,24,18],lair:[-11,11,-11,11,6.2],giant:[-3,3,-3.3,34,28],ufo:[-9.4,9.4,-5.4,13.4,4.3]}[SCENE];
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-12,12,-5.8,11.6,12],army:[-6.3,6.3,-3.3,24,18],lair:[-11,11,-11,11,6.2],giant:[-3,3,-3.3,34,28],ufo:[-10.5,10.5,-6.5,14.5,4.3]}[SCENE];
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
@@ -922,6 +922,7 @@ function buildOutdoor(){const ARMY=SCENE==='army';
  const W2=TW+.12,D2=TD+.1;
  rotBuild(()=>{if(SCENE==='police')policeLot(r2,ST);else if(SCENE==='army'){streetEnv(r2,ST,ARMY);buildArmy(r2);}
  else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){glenEnv2(r2,ST);}else{ufoLab(r2,ST);}},TROT);
+ voxelizeScenery(ST);
  addGunner({police:'PC Shah',army:'Pte Ahmed',lair:'Leprechaun Cathal',giant:'Leprechaun Colm',ufo:'Space leprechaun Krang'}[SCENE]);
  for(const t of targets)if(t.boom&&!t.off){const B=new THREE.Box3();t.objs.forEach(o=>B.expandByObject(o));const c=B.getCenter(new THREE.Vector3());t.bc=[c.x,c.y,c.z];}}
 // a uniformed officer or soldier, facing the wall, weapon up
@@ -1204,7 +1205,7 @@ function lairEnv(r2,ST,W2,D2){
  // rugged walls of voxel stone: two rings of boulders, the inner ring jagged and uneven
  for(let a=0;a<24;a++){const ang=a/24*Math.PI*2;if(Math.abs(ang-Math.PI/2)<.17)continue;const R0=12.4+r2()*.6,x=Math.cos(ang)*R0,z=8+Math.sin(ang)*R0;const w=3.4+r2()*.8,h=4.6+r2()*2.2,d=2.4+r2()*.6;
   caveRock(w,h,d,RM[a%3],x,h/2-.2,z,-ang+Math.PI/2+(r2()-.5)*.4);if(a%2){const ia=ang+.13,x2=Math.cos(ia)*(R0-1.6),z2=8+Math.sin(ia)*(R0-1.6),h2=1.2+r2()*2.2;caveRock(1.6+r2(),h2,1.4,RM[(a+1)%3],x2,h2/2-.2,z2,-ia+(r2()-.5)*.6);}
-  const bk=bx(w+.6,10,2,RM[a%3],Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2));bk.rotation.y=-ang+Math.PI/2;bk.userData.noVox=1;SB(ST,Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2),w+.6,10,w+.6);}
+  const bk=bx(w+.6,10,2,RM[a%3],Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2));bk.rotation.y=-ang+Math.PI/2;bk.userData.noVox=1;bk.userData.keepSolid=1;SB(ST,Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2),w+.6,10,w+.6);}
  // a low, lumpy ceiling
  const ceil=mesh(new THREE.PlaneGeometry(44,44),RM[1],0,6.6,8,world,false);ceil.rotation.x=Math.PI/2;SB(ST,0,6.9,8,44,.6,44);
  for(let i=0;i<40;i++){const x=(r2()-.5)*26,z=8+(r2()-.5)*26;if(Math.hypot(x,z-8)>13)continue;const b=mesh(new THREE.SphereGeometry(1+r2()*1.6,9,7),RM[i%3],x,6.9+r2()*.4,z,world,false);b.scale.y=.45;b.userData.noVox=1;}
@@ -1461,16 +1462,26 @@ function ufoLab(r2,ST){
  const X0=-10,X1=10,Z0=-6,Z1=14,H=4.6,WT=.3;
  const deck=mat({color:0x2a323a,roughness:.35,metalness:.6}),panel=mat({color:0x3a444e,roughness:.4,metalness:.6}),rib=mat({color:0x5affc0,emissive:0x2affa0,emissiveIntensity:1.1});
  const W=(name,w,h,d,m,x,y,z,vs,tough)=>{const t=T({name,value:0,tough:tough||9e5,mat:'metal',cat:'ulice'});t.vs=vs||.2;t.vcap=40000;const o=bx(w,h,d,m,x,y,z);o.userData.vm='metal';own(t,o);SB(t,x,y,z,w,h,d);return t;};
- W('Deck plating',X1-X0,.2,Z1-Z0,deck,0,-.1,(Z0+Z1)/2,.25);
- W('Lab wall',X1-X0,H,WT,panel,0,H/2,Z0,.18,30000);for(const x of[X0,X1])W('Lab wall',WT,H,Z1-Z0,panel,x,H/2,(Z0+Z1)/2,.18,30000);
- W('Lab wall',X1-X0,1.1,WT,panel,0,.55,Z1,.18,30000);W('Lab wall',X1-X0,.9,WT,panel,0,H-.45,Z1,.18,30000);for(const x of[-9.6,-3.3,3.3,9.6])W('Lab wall',.8,H-2,WT,panel,x,1.1+(H-2)/2,Z1,.18,30000);
- for(const[a,b]of[[-9.2,-3.7],[-2.9,2.9],[3.7,9.2]]){const t=T({name:'Viewport glass',value:120000,fragile:true,breakV:6,mat:'glass',cat:'ulice'});t.vs=.1;own(t,bx(b-a,H-2,.06,mat({color:0x9adfff,transparent:true,opacity:.18,roughness:.02}),(a+b)/2,1.1+(H-2)/2,Z1));SB(t,(a+b)/2,1.1+(H-2)/2,Z1,b-a,H-2,.1);}
- {const t=T({name:'Ceiling panels',value:0,tough:9e5,mat:'metal',cat:'ulice'});t.vs=.25;t.vcap=40000;const c=bx(X1-X0,.2,Z1-Z0,mat({color:0x1a1e24,roughness:.4,metalness:.6}),0,H+.1,(Z0+Z1)/2);c.userData.vm='metal';own(t,c);SB(t,0,H+.1,(Z0+Z1)/2,X1-X0,.2,Z1-Z0);}
- for(let x=-8;x<=8;x+=4){const t=T({name:'Light strip',value:800,fragile:true,breakV:2,mat:'glass',cat:'ulice'});t.vs=.05;own(t,bx(.2,.06,Z1-Z0-1,rib,x,H-.05,(Z0+Z1)/2));SB(t,x,H-.05,(Z0+Z1)/2,.2,.06,Z1-Z0-1);}
- for(const z of[-3,2,7,11]){for(const x of[X0+.35,X1-.35]){const t=T({name:'Coolant pipe',value:1200,tough:900,mat:'metal',cat:'ulice'});t.vs=.06;const c=cy(.12,.12,H,mat({color:0x6a7480,metalness:.7,roughness:.3}),x,H/2,z);c.userData.vm='metal';own(t,c);SC(t,x,z,.12,0,H);}}
- // space outside
- {const st=ctex(1024,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${.3+r2()*.7})`;g.fillRect(r2()*w,r2()*h,r2()<.1?2:1,r2()<.1?2:1);}g.fillStyle='#2a6ad8';g.beginPath();g.arc(760,300,120,0,7);g.fill();g.fillStyle='#3aa03a';g.beginPath();g.ellipse(720,270,50,30,.5,0,7);g.fill();g.ellipse(800,340,40,25,.2,0,7);g.fill();});
-  const sp=mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshBasicMaterial({map:st,toneMapped:false}),0,4,30,world,false);sp.rotation.y=Math.PI;sp.userData.noVox=1;}
+ // the saucer: a round deck, a ring of hull panels with portholes, a round ceiling with a glowing hub
+ const CX=0,CZ=4,RR=13;
+ {const t=T({name:'Deck plating',value:0,tough:9e5,mat:'metal',cat:'ulice'});t.vs=.25;t.vcap=60000;const d=cy(RR,RR,.2,deck,CX,-.1,CZ);d.userData.vm='metal';own(t,d);SB(t,CX,-.1,CZ,RR*2,.2,RR*2);}
+ {const t=T({name:'Ceiling panels',value:0,tough:9e5,mat:'metal',cat:'ulice'});t.vs=.25;t.vcap=60000;const c=cy(RR,RR,.2,mat({color:0x1a1e24,roughness:.4,metalness:.6}),CX,H+.1,CZ);c.userData.vm='metal';own(t,c);SB(t,CX,H+.1,CZ,RR*2,.2,RR*2);
+  const hub=cy(1.6,2.2,.4,rib,CX,H-.15,CZ);own(t,hub);}
+ const NS=36,SW=2*Math.PI*RR/NS+.08;
+ for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2,x=CX+Math.cos(a)*RR,z=CZ+Math.sin(a)*RR,ry=-a+Math.PI/2,port=k%3===0;
+  const seg=(y,h,nm)=>{const t=T({name:nm||'Hull panel',value:0,tough:30000,mat:'metal',cat:'ulice'});t.vs=.16;t.vcap=8000;const o=bx(SW,h,WT,panel,x,y,z);o.rotation.y=ry;o.userData.vm='metal';own(t,o);SB(t,x,y,z,Math.max(Math.abs(Math.cos(a)),.3)*.6+WT,h,Math.max(Math.abs(Math.sin(a)),.3)*.6+WT);return t;};
+  if(!port)seg(H/2,H);else{seg(.6,1.2);seg(H-.5,1);const g=T({name:'Porthole glass',value:30000,fragile:true,breakV:6,mat:'glass',cat:'ulice'});g.vs=.1;const o=bx(SW-.1,H-2.2,.06,mat({color:0x9adfff,transparent:true,opacity:.16,roughness:.02}),x,1.2+(H-2.2)/2,z);o.rotation.y=ry;own(g,o);SB(g,x,1.2+(H-2.2)/2,z,.5,H-2.2,.5);}
+  if(k%2===0){const t=T({name:'Light strip',value:800,fragile:true,breakV:2,mat:'glass',cat:'ulice'});t.vs=.05;const o=bx(.12,H-.4,.06,rib,CX+Math.cos(a)*(RR-.2),H/2,CZ+Math.sin(a)*(RR-.2));o.rotation.y=ry;own(t,o);}}
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2,x=CX+Math.cos(a)*(RR-.7),z=CZ+Math.sin(a)*(RR-.7);const t=T({name:'Coolant pipe',value:1200,tough:900,mat:'metal',cat:'ulice'});t.vs=.06;const c=cy(.14,.14,H,mat({color:0x6a7480,metalness:.7,roughness:.3}),x,H/2,z);c.userData.vm='metal';own(t,c);SC(t,x,z,.14,0,H);}
+ // outside: open space – the saucer's rim, stars, the Earth and the Moon
+ {const st=ctex(2048,1024,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(255,255,255,${.25+r2()*.75})`;const sz=r2()<.06?2.2:1;g.fillRect(r2()*w,r2()*h,sz,sz);}const gr=g.createRadialGradient(w*.3,h*.45,10,w*.3,h*.45,260);gr.addColorStop(0,'rgba(120,60,200,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+  const sky=mesh(new THREE.SphereGeometry(90,40,24),new THREE.MeshBasicMaterial({map:st,side:THREE.BackSide,toneMapped:false,fog:false}),0,0,0,world,false);sky.userData.noVox=1;
+  const et=ctex(512,256,(g,w,h)=>{g.fillStyle='#1e5ad8';g.fillRect(0,0,w,h);g.fillStyle='#3aa03a';for(let i=0;i<14;i++){g.beginPath();g.ellipse(r2()*w,r2()*h,20+r2()*60,10+r2()*30,r2()*3,0,7);g.fill();}g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<20;i++){g.beginPath();g.ellipse(r2()*w,r2()*h,20+r2()*50,4+r2()*8,r2(),0,7);g.fill();}});
+  const earth=mesh(new THREE.SphereGeometry(16,32,20),new THREE.MeshBasicMaterial({map:et,toneMapped:false,fog:false}),30,-6,60,world,false);earth.userData.noVox=1;
+  const moon=mesh(new THREE.SphereGeometry(4,24,16),new THREE.MeshBasicMaterial({color:0xcfcfc8,fog:false}),-40,14,50,world,false);moon.userData.noVox=1;
+  const rim=mesh(new THREE.TorusGeometry(RR+1.6,1,10,64),mat({color:0x8a96a2,metalness:.8,roughness:.3}),CX,1.2,CZ,world,false);rim.rotation.x=Math.PI/2;rim.userData.noVox=1;
+  const lightsR=new THREE.Group();world.add(lightsR);for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const l=mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:k%2?0x5affc0:0xff5ad8,toneMapped:false}),CX+Math.cos(a)*(RR+2.5),1.2,CZ+Math.sin(a)*(RR+2.5),lightsR,false);l.userData.noVox=1;}
+  scene.fog=new THREE.Fog(0x020309,40,140);}
  for(let k=0;k<(LOW?2:4);k++)plight(0x6affd8,1.2,12,-6+k*4,H-.6,4);
  // behind you: the operating table you just woke up on
  {const t=labBox('Operating table',2.2,.14,.9,0xd8dde2,0,.95,-3.4,{value:45000,tough:1200});own(t,cy(.12,.2,.88,MT.chrome,0,.44,-3.4));for(const zz of[-3.65,-3.15])own(t,bx(.08,.04,.95,mat({color:0x3a2a1a}),-.5,1.04,zz),bx(.08,.04,.95,mat({color:0x3a2a1a}),.6,1.04,zz));}
@@ -1505,6 +1516,19 @@ function addGunner(prefix){const p=people.find(q=>q!==ME&&q.t&&q.t.name.startsWi
  piece(new THREE.CylinderGeometry(.022,.022,.62,10),steel,.31);piece(new THREE.BoxGeometry(.06,.34,.08),wal,-.12);
  G.muz=st.clone().addScaledVector(dir,.63);G.dir=dir.clone();SB(G,st.x,st.y,st.z,.12,.12,.12);p.t.gunT=G;p.gunner=true;
  const tg=best;tg.gunVictim=true;}
+
+// outside the pub nothing stays smooth: every solid bit of scenery left (houses, rocks, trees, posts, kerbs, roofs…) becomes cubes you can shoot
+function voxelizeScenery(ST){const own0=new Set();for(const t of targets)for(const o of t.objs)own0.add(o);const B=new THREE.Box3(),S=new THREE.Vector3(),C=new THREE.Vector3();let n=0;
+ world.updateMatrixWorld(true);
+ for(const o of world.children.slice()){if(!o.isMesh||own0.has(o)||!o.userData.noVox||o.userData.keepSolid||o===ME.g)continue;const g=o.geometry.type;if(!/Box|Cylinder|Sphere|Cone|Torus/.test(g))continue;
+  const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.isMeshBasicMaterial||m.transparent||m.blending===THREE.AdditiveBlending)continue;
+  B.setFromObject(o);B.getSize(S);B.getCenter(C);const mx=Math.max(S.x,S.y,S.z);if(mx>24||S.x*S.y*S.z>800||mx<.05)continue;
+  const stone=/Sphere|Cone/.test(g)&&o.scale.y<.6||(m.color&&m.color.r<.35&&Math.abs(m.color.r-m.color.g)<.05&&m.color.b<.35);
+  const t=T({name:o.position.y>5.5?'Ceiling rock':stone?'Rock':'Scenery',value:0,tough:9e5,cat:'ulice'});t.vs=clamp(Math.max(mx/40,Math.cbrt(S.x*S.y*S.z/3000)),.06,.4);t.vcap=40000;o.userData.noVox=0;if(!o.userData.vm)o.userData.vm=stone?'stone':'wood';own(t,o);
+  for(let i=shapes.length-1;i>=0;i--){const sh=shapes[i];if(sh.t!==ST)continue;const cx=sh.type==='b'?(sh.a[0]+sh.b[0])/2:sh.cx,cz=sh.type==='b'?(sh.a[2]+sh.b[2])/2:sh.cz,cy=sh.type==='b'?(sh.a[1]+sh.b[1])/2:(sh.y0+sh.y1)/2;
+   if(cx>B.min.x-.1&&cx<B.max.x+.1&&cz>B.min.z-.1&&cz<B.max.z+.1&&cy>B.min.y-.3&&cy<B.max.y+.3)shapes.splice(i,1);}
+  if(/Cylinder|Cone/.test(g)&&Math.abs(S.x-S.z)<.05)SC(t,C.x,C.z,S.x/2,B.min.y,B.max.y);else SB(t,C.x,C.y,C.z,S.x,S.y,S.z);n++;}
+ console.log('scenery voxelized',n);}
 
 if(!PUB)buildOutdoor();
 for(const t of targets)for(const o of t.objs){o.userData.p0=o.position.clone();}
