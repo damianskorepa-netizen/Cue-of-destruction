@@ -14,6 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #arcLab{position:fixed;z-index:6;transform:translate(-50%,-120%);padding:3px 8px;border-radius:7px;background:rgba(10,30,40,.78);color:#bff1ff;font:700 13px Barlow,sans-serif;white-space:nowrap;pointer-events:none}#arcLab[hidden]{display:none}
+.vic .it span.inj{color:#a01010;font-weight:700}.vic h3{color:#8a0808}.vic{margin-bottom:6px}
 #story{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:rgba(5,3,2,.84);padding:12px}
 #story>div{width:min(860px,100%);max-height:calc((100vh - 24px)/var(--rz,1));overflow:auto;background:#1b130d;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 #story h2{margin:0 0 6px;font:400 26px 'Alfa Slab One',serif;color:var(--brass)}#storySum{font:700 13px Barlow;color:#cbb79a;margin:6px 0 10px}
@@ -1764,15 +1765,15 @@ function buildBill(res,C){
  for(const t of targets){if(t.kind==='static')continue;const e=res.E[t.id];if(!e&&!res.br[t.id])continue;const k=Math.round(kcOf(t,e,res.br[t.id]));if(k<1)continue;distinct++;total+=k;
   const bl=[...(res.hb[t.id]||[])].map(BALLK).join(', '),v=Math.round(res.maxV[t.id]*3.6);
   let nm=t.name,note=res.gunT&&res.gunT.has(t.id)&&!bl?'caught in the shotgun blast':res.vibe&&res.vibe.ti===t.id&&!bl?'fell off the bar all by itself – the whole pub was shaking':bl?`ball ${bl} · impact ${v} km/h`:(t.kind==='person'?['caught in the chain reaction','hit by flying debris','tripped over the wreckage'][t.id%3]:['gravity problem – it fell and hit the floor','knocked off by the chain reaction','hit by flying debris','lost its footing when the shelf gave way'][t.id%4])+(v>3?` · ${v} km/h`:'');
-  if(t.kind==='person'){const ij=injury(t.person,res.maxV[t.id],res.mh[t.id]);const gl=res.ev.filter(e=>e.kind==='gore'&&e.ti===t.id&&e.off).map(e=>e.part);nm=`${t.name} – ${gl.length?[...new Set(gl)].map(p=>({head:'head blown off',chest:'chest blown open',arm:'arm torn off',leg:'leg torn off'})[p]).join(', '):ij.txt}${ij.fall?(t.person.sit?', knocked off the chair':', floored'):''}`;}
+  if(t.kind==='person'){const ij=injury(t.person,res.maxV[t.id],res.mh[t.id]);const gl=res.ev.filter(e=>e.kind==='gore'&&e.ti===t.id&&e.off).map(e=>e.part);var inj=`${gl.length?[...new Set(gl)].map(p=>({head:'head blown off',chest:'chest blown open',arm:'arm torn off',leg:'leg torn off'})[p]).join(', '):ij.txt}${ij.fall?(t.person.sit?', knocked off the chair':', floored'):''}`,who=t.name,sev=gl.length*10+ij.lv+(ij.fall?.5:0);nm=`${t.name} – ${inj}`;}
   else if(res.br[t.id])nm+=' – smashed';else{const pc=Math.min(1,e/t.tough)*100;nm+=` – ${pc<1?'scratched':Math.round(pc)+' % damaged'}`;}
-  groups[/^(Your grand limousine|Limousine windows|Chauffeur Jenkins)$/.test(t.name)?'vlastni':t.cat].push({nm,note,k});}
+  groups[/^(Your grand limousine|Limousine windows|Chauffeur Jenkins)$/.test(t.name)?'vlastni':t.cat].push(t.kind==='person'?{nm,note,k,who,inj,sev}:{nm,note,k});inj=who=sev=undefined;}
  groups.vlastni.push({nm:`${CHARS[CHAR].name} – not a scratch`,note:"I'm not made of cubes, I'm noble.",k:0});
  for(const c of C){groups.nasledky.push({nm:c.name,note:c.note,k:c.kc});total+=c.kc;}
  const fights=C.filter(c=>c.kind==='fight').length,riot=C.some(c=>c.kind==='riot');const far=res.B.reduce((m,b,i)=>{if(Math.abs(b.x)>20)return m;const d=Math.hypot(b.x,b.z);return d>m.d?{d,i}:m},{d:0,i:0});
  const fire=C.some(c=>c.kind==='fire');const mult=!STORY.cur?1:1+.05*distinct+.3*fights+(riot?.5:0)+(fire?.4:0)+.2*res.scared.length+.1*Math.min(5,res.bump);/* sandbox: plain damage, no combo multiplier */const score=Math.round(total*mult);
  return{groups,total,mult,score,distinct,fights,riot,fire,far};}
-const GN={majetek:'The pub',hoste:{pub:'Plebs damage',police:'Officers down',army:'Soldiers down',lair:'Leprechauns down',giant:'Leprechauns down',ufo:'Aliens down'}[SCENE],zvirata:'Animals',ulice:'The street',nasledky:'Knock-on effects',vlastni:'Your own losses'};
+const GN={hoste:{pub:'Victims & injuries',police:'Officers down',army:'Soldiers down',lair:'Leprechauns down',giant:'Leprechauns down',ufo:'Aliens down'}[SCENE],majetek:'The pub',zvirata:'Animals',ulice:'The street',nasledky:'Knock-on effects',vlastni:'Your own losses'};
 /* ---------- effects: particles, labels, sound ---------- */
 /* ---------- GORE: blood splats, painted cubes, muzzle flash, pellet tracers ---------- */
 const splTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';const blob=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();};blob(64,64,30);for(let i=0;i<26;i++){const a=Math.random()*6.28,d=18+Math.random()*40,r=2+Math.random()*(d<35?14:6);blob(64+Math.cos(a)*d,64+Math.sin(a)*d,r);}
@@ -2495,10 +2496,12 @@ function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI'
  const before=stats();newA.forEach(a=>prog.got[a.id]=true);const best=prog.best||0;if(STORY.cur&&b.score>best)prog.best=b.score;saveProg();const after=stats();
  const rank=b.total<120?'Quiet night':b.total<600?'Pub scuffle':b.total<1800?'Wrecked pub':b.total<4500?'Total mayhem':'Legend of the pub';
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const vic=b.groups.hoste.slice().sort((x,y)=>(y.sev||0)-(x.sev||0)||y.k-x.k);const vh=vic.length?`<div class="vic"><h3>☠ ${GN.hoste} · ${vic.length}</h3>`+vic.map(i=>`<div class="it"><span><b>${esc(i.who||i.nm)}</b><br><span class="inj">${esc(i.inj||'')}</span></span><span class="k">${kc(i.k)}</span><small>${esc(i.note)}</small></div>`).join('')+'</div>':'';
  let h=`<h2>O'Malley's Irish Bar</h2><div class="sub">Manchester · DAMAGE BILL<br>${new Date().toLocaleString('en-GB')}<br>Enchanted cue · ${RES.shot.pow} km/h${Math.abs(RES.jit)>.02?` · twitched ${(RES.jit>0?'+':'−')+Math.abs(RES.jit).toFixed(2)}°`:''}</div>`;
+ if(!STORY.cur)h+=vh;
  if(newA.length){h+=`<h3>New unlocks</h3>`+newA.map(a=>`<div class="it unl"><span>${a.name}</span><span class="k">${RWD[a.rw]}</span></div>`).join('');
   h+=`<div class="note" style="text-align:left">Next round: ${after.balls} ball${after.balls>1?'s':''} (was ${before.balls}) · max ${after.pow} km/h (was ${before.pow})</div>`;}
- for(const k in GN){const g=b.groups[k];if(!g.length)continue;g.sort((x,y)=>y.k-x.k);h+=`<h3>${GN[k]}</h3>`+g.map(i=>`<div class="it"><span>${esc(i.nm)}</span><span class="k">${kc(i.k)}</span><small>${esc(i.note)}</small></div>`).join('');}
+ for(const k in GN){const g=b.groups[k];if(!g.length||k==='hoste')continue;g.sort((x,y)=>y.k-x.k);h+=`<h3>${GN[k]}</h3>`+g.map(i=>`<div class="it"><span>${esc(i.nm)}</span><span class="k">${kc(i.k)}</span><small>${esc(i.note)}</small></div>`).join('');}
  if(!b.distinct&&!b.groups.nasledky.length)h+=`<h3>Nothing</h3><div class="it"><span>The balls stayed on the table. The landlord thanks you.</span><span class="k">£0</span></div>`;
  h+=`<div class="tot"><span>Total damage</span><span>${kc(b.total)}</span></div>`;if(STORY.cur){h+=`<h3>Chaos bonuses</h3><div class="it"><span>Things damaged: ${b.distinct}</span><span class="k">+${b.distinct*5}%</span></div>`;
  if(b.riot)h+=`<div class="it"><span>Football fans riot</span><span class="k">+50%</span></div>`;
@@ -2512,7 +2515,7 @@ function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI'
  const gen=`<button id="replayB">▶ Watch replay – free camera</button><button id="again">Shoot again – same layout</button><button class="alt" id="rearr">Rearrange table</button><button class="alt" id="collB">Collection</button>`;
  if(STORY.cur){// story mode: the task result is the headline, the damage bill folds away underneath
   const sres=storyResult();
-  h=sres+`<div class="bb">${STORY.ok&&STORY.i+1<SLV.length?'<button id="nextLv" class="gold">Next shot ▸</button>':''}<button id="retryLv"${STORY.ok?'':' class="gold"'}>Try this shot again</button><button class="alt" id="lvList">All shots</button></div>`
+  h=sres+vh+`<div class="bb">${STORY.ok&&STORY.i+1<SLV.length?'<button id="nextLv" class="gold">Next shot ▸</button>':''}<button id="retryLv"${STORY.ok?'':' class="gold"'}>Try this shot again</button><button class="alt" id="lvList">All shots</button></div>`
    +`<details class="billFold"><summary>Damage bill · ${kc(b.total)} · score ${b.score.toLocaleString('en-GB')}</summary>${h}<div class="bb">${gen}</div></details>`;}
  else h+=`<div class="bb">${gen}</div>`;
  $('#rc').innerHTML=h;$('#bill').hidden=false;setTimeout(()=>callPounds(b.total,'Total damage:',rank+'.'),400);document.body.classList.remove('cine');
