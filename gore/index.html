@@ -237,7 +237,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <p class="sm" style="display:block;color:#ff6a5a"><b>GORE EDITION · 18+</b> – there's a loaded sawn-off hidden under the bar, aimed at the stool in front. Knock the bar and it goes off. Balls tear through people. Blood everywhere.</p>
 <p class="sm">You start with one ball and a feeble arm. Every new thing you smash – the telly, the fish tank, the football fans' good mood – unlocks another ball or more power. Two steps each round: set up the table, then take the shot.</p>
 <div id="charRow" class="row" style="justify-content:center"><span class="sm" style="display:inline;margin:0 4px 0 0">Play as</span><button data-c="gent">🎩 Sir Reginald<small>the gentleman</small></button><button data-c="lady">👒 Lady Ophelia<small>the aristocrat</small></button></div>
-<div class="row" style="justify-content:center"><button id="storyB" class="gold">Story mode</button><button id="go">Sandbox</button></div></div></div>
+<div class="row" style="justify-content:center"><button id="storyB" class="gold">Story mode</button><button id="go">Sandbox</button></div><div class="row" style="justify-content:center"><button id="devB" style="font-size:.8em;opacity:.85">🛠 Develop mode</button></div></div></div>
 <div id="story" hidden><div><h2>Story mode</h2><p class="sm">Six chapters of trick shots, one after another – the pub, the police, the army, the leprechauns, a giant and a flying saucer. Each one pays out more power or another ball – and they stay with you in Sandbox too.</p><div id="chapRow" class="row" style="justify-content:center;gap:6px;margin:4px 0 10px"></div><div id="storySum"></div><div id="storyList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="storyClose">Close</button></div></div></div>
 <div id="taskBar" hidden></div>
 <div id="rotate" hidden><div><b>Best played in landscape</b><p>Turn your phone sideways for the joysticks.</p><button id="rotOk">Continue anyway</button></div></div>
@@ -2721,6 +2721,7 @@ window.__bm={say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF
 {const db=document.getElementById('devBar');
  const setDev=v=>{try{localStorage.setItem('cod_dev',v?'1':'0');}catch(e){}location.reload();};
  addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d')){e.preventDefault();setDev(!DEV);}});
+ {const dB=document.getElementById('devB');if(dB){dB.textContent='🛠 Develop mode: '+(DEV?'ON':'OFF');if(DEV)dB.classList.add('gold');dB.onclick=()=>setDev(!DEV);}}
  if(DEV&&db){db.hidden=false;db.innerHTML='<span>DEV</span>';
   for(const c of CHAPS){const b=document.createElement('button');b.textContent=c[1];if(c[0]===SCENE)b.classList.add('on');b.onclick=()=>goChapter(c[0]);db.appendChild(b);}
   const off=document.createElement('button');off.textContent='✕ dev';off.title='Turn develop mode off (Ctrl+Shift+D toggles)';off.onclick=()=>setDev(false);db.appendChild(off);}}
