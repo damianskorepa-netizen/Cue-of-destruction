@@ -2633,12 +2633,19 @@ function updAimLine(){const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,ux=Math.cos(
 const PRED=[];for(let i=0;i<16;i++){const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(200*3),3)),new THREE.LineDashedMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],dashSize:.06,gapSize:.02,transparent:true,opacity:1,depthTest:false,toneMapped:false}));l.frustumCulled=false;l.visible=false;l.renderOrder=6;scene.add(l);PRED.push(l);
  const pt=new THREE.Points(l.geometry,new THREE.PointsMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],size:5,sizeAttenuation:false,transparent:true,opacity:.95,depthTest:false,toneMapped:false}));pt.frustumCulled=false;pt.renderOrder=7;l.add(pt);}// a dotted bead along each path so it reads clearly
 let predKey='',predT=0,PRED_SHOT=null;
-function updPredict(now){const on=phase==='shot'&&!FREE;if(!on){if(PRED[0].visible||PRED.some(l=>l.visible))PRED.forEach(l=>l.visible=false);return;}
+function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// paths only while the cue is drawn back
+ if(!on){if(PRED.some(l=>l.visible)||PCOL.visible){PRED.forEach(l=>l.visible=false);PCOL.visible=false;}PRED_SHOT=null;predKey='';return;}
  const pw=stroke.pull>.02?powOf(stroke.pull):Math.max(20,MAXP*.45);const key=[aim.ang.toFixed(1),(aim.ja||0).toFixed(2),(aim.elev||0).toFixed(1),(aim.hx||0).toFixed(2),(aim.hy||0).toFixed(2),Math.round(pw/4),pos.map(p=>p.off?'o':p.x.toFixed(3)+','+p.z.toFixed(3)).join(';')].join('|');
  if(key===predKey||now-predT<40)return;predKey=key;predT=now;const sh={ang:(aim.ang+(aim.ja||0)+360)%360,pow:pw,elev:Math.max(aim.elev||0,(aim.minE||0)*.4),vo:0,hx:aim.hx||0,hy:aim.hy||0};let r;try{r=simulate(pos,Object.assign({preview:1.6},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;
  const F=r.frames;for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0;const f0=F[0];
   for(let f=0;f<F.length&&n<200;f+=2){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
-  l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}}
+  l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}
+ // collision points: where balls meet, where a ball turns off a cushion, where it bursts through one or hits something
+ let c=0;const put=(x,y,z,k)=>{if(c>=PCN)return;_pcM.makeScale(k,k,k).setPosition(x,y+.004,z);PCOL.setMatrixAt(c++,_pcM);};
+ for(const e of r.ev){if(e.x===undefined)continue;if(e.kind==='bb'||e.kind==='railbreak'||e.kind==='jump'||e.kind==='pot'||(e.kind==='hit'&&e.b!==undefined))put(e.x,e.y,e.z,e.kind==='bb'?1:.8);}
+ for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<F.length;f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
+ PCOL.count=c;PCOL.instanceMatrix.needsUpdate=true;PCOL.visible=c>0;}
+const PCN=80,PCOL=new THREE.InstancedMesh(new THREE.RingGeometry(R*.75,R*1.05,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a3a,toneMapped:false,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}),PCN);PCOL.count=0;PCOL.visible=false;PCOL.frustumCulled=false;PCOL.renderOrder=8;scene.add(PCOL);const _pcM=new THREE.Matrix4();
 const debris=[],gone=new Set();
 const topOf=s=>s.type==='b'?s.b[1]:s.y1,inFoot=(s,x,z)=>s.type==='b'?(x>=s.a[0]&&x<=s.b[0]&&z>=s.a[2]&&z<=s.b[2]):Math.hypot(x-s.cx,z-s.cz)<=s.r;
 function supportY(x,z,y,skip){let best=0;for(const s of shapes){const tp=topOf(s);if(tp>=y||tp>2.9||s.t===skip||gone.has(s.t)||s.t.kind==='person'||s.t.kind==='animal')continue;if(tp>best&&inFoot(s,x,z))best=tp;}return best;}
@@ -2792,9 +2799,10 @@ function ballScreen(){const c=balls[0].position,W=innerWidth,H=innerHeight;const
 function dotFrom(e,sc){let x=(e.clientX-sc.x)/sc.r,y=-(e.clientY-sc.y)/sc.r;const d=Math.hypot(x,y);if(d>.85){x*=.85/d;y*=.85/d;}aim.dx=x;aim.dy=y;}
 canvas.addEventListener('pointerdown',e=>{if(FREE)return;setN(e);
  if(phase==='setup'){let bi=-1,bd=mobile?40:28;balls.forEach((b,i)=>{if(!b.visible)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
-  if(bi>=0&&MSEL.has(bi)&&MSEL.size>1&&ray.ray.intersectPlane(plane,hitP)){const p0={};for(const i of MSEL)p0[i]={...pos[i]};drag={k:'group',h0:hitP.clone(),p0};controls.enabled=false;}
+  if(e.button===2){drag={k:'rect',x0:e.clientX,y0:e.clientY};controls.enabled=false;rectEl.hidden=false;rectBox(e);}
+  else if(bi>=0&&MSEL.has(bi)&&MSEL.size>1&&ray.ray.intersectPlane(plane,hitP)){const p0={};for(const i of MSEL)p0[i]={...pos[i]};drag={k:'group',h0:hitP.clone(),p0};controls.enabled=false;}
   else if(bi>=0){drag={k:'ball',i:bi,x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;if(!MSEL.has(bi)){MSEL.clear();selUpd();}}
-  else if(e.shiftKey){drag={k:'rect',x0:e.clientX,y0:e.clientY};controls.enabled=false;rectEl.hidden=false;rectBox(e);}// Shift + drag on empty space: rectangle selection
+  else if(e.button===2||e.shiftKey){drag={k:'rect',x0:e.clientX,y0:e.clientY};controls.enabled=false;rectEl.hidden=false;rectBox(e);}// right-drag (or Shift + drag): rectangle selection
   else if(MSEL.size){MSEL.clear();selUpd();}}
  else if(phase==='shot'&&(MOVEC||e.ctrlKey||e.altKey)){if(ray.ray.intersectPlane(plane,hitP)){drag={k:'cue',i:0,h0:hitP.clone(),p0:{...pos[0]}};controls.enabled=false;}}
  else if(phase==='shot'){let bi=-1,bd=26;balls.forEach((b,i)=>{if(!b.visible||!pos[i]||pos[i].off)return;const q=V1.copy(b.position).project(camera);const d=Math.hypot((q.x*.5+.5)*innerWidth-e.clientX,(-q.y*.5+.5)*innerHeight-e.clientY);if(d<bd){bd=d;bi=i;}});
@@ -2815,6 +2823,7 @@ const endDrag=e=>{if(drag&&drag.k==='rect'){controls.enabled=true;rectEl.hidden=
 // free camera: look round the whole pub while setting up or aiming, then drop straight back into the game view
 let FREE=false,FC=null,MOVEC=false;
 // several balls at once: Shift + drag a rectangle round them, then drag any one of them and they all move together
+canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();});
 const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
 function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
 const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
