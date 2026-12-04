@@ -256,7 +256,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-11,11,-11,11,6.2],giant:[-3,3,-3.3,34,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-12,12,-5.8,11.6,12],army:[-6.3,6.3,-3.3,24,18],lair:[-11,11,-11,11,6.2],giant:[-3,3,-3.3,34,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
@@ -919,7 +919,7 @@ function buildOutdoor(){const ARMY=SCENE==='army';
  let sd=777;const r2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  const ST=T({name:'street',kind:'static',e:.5});
  const W2=TW+.12,D2=TD+.1;
- rotBuild(()=>{if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
+ rotBuild(()=>{if(SCENE==='police')policeLot(r2,ST);else if(SCENE==='army'){streetEnv(r2,ST,ARMY);buildArmy(r2);}
  else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){glenEnv2(r2,ST);}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}},TROT);
  for(const t of targets)if(t.boom&&!t.off){const B=new THREE.Box3();t.objs.forEach(o=>B.expandByObject(o));const c=B.getCenter(new THREE.Vector3());t.bc=[c.x,c.y,c.z];}}
 // a uniformed officer or soldier, facing the wall, weapon up
@@ -1364,6 +1364,75 @@ function glenEnv2(r2,ST){
  [['Tadhg the Younger',-4,11.8],['Bríd',-1.6,10.6],['Colm',2.2,10.8],['Áine',4.4,12.4],['Lorcan',-6.8,16.2],['Sorcha',6.8,16.6],['Cillian',-1,15.2],['Gráinne',1.4,17.6],['Fiadh',-5,18.6],['Oisín',5,18.8],['Rónán',-9.4,12.2],['Saoirse',9.6,12.6],['Darragh',-3,20.8],['Méabh',3.2,20.6]].forEach(([n,x,z])=>creature('Leprechaun '+n,x,0,z));
  // and beyond them, the GIANT: six metres of leprechaun – shoot him apart piece by piece
  const gp=creature('Giant leprechaun Balor',0,0,25,{sc:3.4,base:-.5,notEnemy:true,beard:0xb8481a});gp.t.giant=true;gp.t.vcap=120000;gp.t.value=900000;OUT.giant=gp;}
+
+// someone upstairs: raise the body and its collider to the floor they stand on
+function liftPerson(p,y){p.g.position.y+=y;for(const sh of shapes.slice())if(sh.t===p.t){shapes.splice(shapes.indexOf(sh),1);if(sh.type==='c'){sh.y0+=y;sh.y1+=y;}else{sh.a[1]+=y;sh.b[1]+=y;}addShape(sh);}}
+/* ---- chapter 2: the car park in front of O'Malley's – a row of police cars across the road, a two-storey block of flats full of police (and people in bed) behind them ---- */
+function flatsBlock(r2,ST){const X0=-12,X1=12,Z0=12.2,D=4.2,FH=3.1,WT=.3,BAYS=6,BW=(X1-X0)/BAYS;
+ const brick=ctex(256,128,(g,w,h)=>{g.fillStyle='#4a2a20';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=-((y/16)%2)*16;x<w;x+=32){const v=r2();g.fillStyle=`rgb(${120+v*40|0},${62+v*18|0},${46+v*12|0})`;g.fillRect(x+2,y+2,28,12);}});
+ const wallM=mat({map:brick,roughness:.95}),plaster=mat({color:0xd8cfc0,roughness:.95}),slabM=mat({color:0x8a8478,roughness:.95}),glassM=mat({color:0xbfe0ee,transparent:true,opacity:.28,roughness:.05});
+ const W=(name,w,h,d,m,x,y,z,vs,tough)=>{const t=T({name,value:3200,tough:tough||4200,cat:'ulice'});t.vs=vs||.1;t.vcap=30000;const o=bx(w,h,d,m,x,y,z);o.userData.vm='stone';own(t,o);SB(t,x,y,z,w,h,d);return t;};
+ // floors and roof
+ W('Ground-floor slab',X1-X0,.2,D,slabM,0,.1,Z0+D/2,.14,9e5);W('First floor',X1-X0,.25,D,slabM,0,FH+.12,Z0+D/2,.14,60000);W('Flat roof',X1-X0+.4,.3,D+.4,mat({color:0x3a3430,roughness:.95}),0,2*FH+.4,Z0+D/2,.16,60000);
+ // back wall, end walls, walls between the flats
+ W('Back wall',X1-X0,2*FH+.3,WT,wallM,0,FH+.15,Z0+D-WT/2,.14,9000);for(const x of[X0+WT/2,X1-WT/2])W('End wall',WT,2*FH+.3,D,wallM,x,FH+.15,Z0+D/2,.14,9000);
+ for(let b=1;b<BAYS;b++){const x=X0+b*BW;for(let f=0;f<2;f++)W('Partition wall',.16,FH-.2,D-WT,plaster,x,f*FH+.2+(FH-.2)/2,Z0+D/2-WT/2,.1,1800);}
+ // the front: piers between big windows, a sill under each window, a lintel band at each floor
+ for(let f=0;f<2;f++){const y0=f*FH+.25;W('Front wall',X1-X0,.85,WT,wallM,0,y0+.42,Z0+WT/2,.12,6000);W('Front wall',X1-X0,.55,WT,wallM,0,y0+FH-.3,Z0+WT/2,.12,6000);
+  for(let b=0;b<=BAYS;b++){const x=X0+b*BW;W('Front wall',.7,FH-1.4,WT,wallM,clamp(x,X0+.35,X1-.35),y0+.85+(FH-1.4)/2,Z0+WT/2,.12,6000);}
+  for(let b=0;b<BAYS;b++){const x=X0+(b+.5)*BW;const t=T({name:'Flat window',value:1200,fragile:true,breakV:3,mat:'glass',cat:'ulice'});t.vs=.05;const g=bx(BW-.7,FH-1.4,.03,glassM,x,y0+.85+(FH-1.4)/2,Z0+.04);own(t,g);SB(t,x,y0+.85+(FH-1.4)/2,Z0+.04,BW-.7,FH-1.4,.06);
+   const lit=r2()<.7;if(lit){plight(0xffd8a0,.5,4,x,y0+2.2,Z0+2);}}}
+ // inside: bedrooms upstairs, living rooms and kitchens downstairs
+ const bed=(x,z,y,col)=>{const t=T({name:'Bed',value:900,tough:300,cat:'ulice'});t.vs=.06;const f=bx(1.5,.3,2,mat({color:0x5a3a22,roughness:.8}),x,y+.25,z),mt=bx(1.4,.18,1.9,mat({color:0xf0ece4,roughness:.9}),x,y+.49,z),dv=bx(1.42,.08,1.2,mat({color:col,roughness:.9}),x,y+.62,z+.3),pl=bx(.9,.12,.35,mat({color:0xffffff,roughness:.9}),x,y+.64,z-.75),hb=bx(1.5,.7,.08,mat({color:0x5a3a22}),x,y+.55,z-1.02);[mt,dv,pl].forEach(o=>o.userData.vm='cloth');own(t,f,mt,dv,pl,hb);SB(t,x,y+.35,z,1.5,.6,2);};
+ const ward=(x,z,y)=>{const t=T({name:'Wardrobe',value:700,tough:300,cat:'ulice'});t.vs=.07;own(t,bx(1.2,2,.55,mat({color:0x8a6a44,roughness:.8}),x,y+1,z));SB(t,x,y+1,z,1.2,2,.55);};
+ const sofa=(x,z,y)=>{const t=T({name:'Sofa',value:800,tough:200,cat:'ulice'});t.vs=.07;const c=mat({color:0x6a2a3a,roughness:.9});const a=bx(2,.45,.85,c,x,y+.3,z),b=bx(2,.55,.25,c,x,y+.75,z+.32);a.userData.vm=b.userData.vm='cloth';own(t,a,b);SB(t,x,y+.45,z,2,.9,.85);};
+ const telly=(x,z,y)=>{const t=T({name:'Television',value:600,fragile:true,breakV:3,mat:'glass',cat:'ulice'});t.vs=.04;own(t,bx(1,.62,.08,MT.black,x,y+1.1,z),bx(.9,.52,.02,mat({color:0x4a8ad8,emissive:0x2a4a8a,emissiveIntensity:.8}),x,y+1.1,z-.05),bx(.8,.5,.4,mat({color:0x5a3a22}),x,y+.25,z));SB(t,x,y+.7,z,1,1.4,.4);};
+ const fridge=(x,z,y)=>{const t=T({name:'Fridge',value:500,tough:400,mat:'metal',cat:'ulice'});t.vs=.06;own(t,bx(.7,1.7,.65,mat({color:0xeeeeee,roughness:.4}),x,y+.85,z));SB(t,x,y+.85,z,.7,1.7,.65);};
+ const civ=['Mrs Doyle','Mr Doyle','Old Mr Kenny','Nurse Aoife','Student Liam','Mrs Byrne','Night-shift Paddy','Granny Rose','Tom & his cat','Siobhán in curlers'];let ci=0;
+ const CIV={skin:0xf0c8a8,hair:0x6a4a2a,shirt:0xe8e0f0,pants:0x8a9ab0};
+ for(let b=0;b<BAYS;b++){const x=X0+(b+.5)*BW,z=Z0+D/2+.2;
+  // upstairs: a bedroom – someone sitting up in bed, woken by the sirens
+  {const y=FH+.25;bed(x-.4,z+.3,y,[0x3a6ad8,0xd84a6a,0x4aa86a][b%3]);ward(x+1.15,Z0+D-.6,y);
+   const p=mk(civ[ci++%civ.length],x-.4,z+.1,Math.PI,'sit',Object.assign({},CIV,{seatH:.62,noChair:true,shirt:[0xe8e0f0,0xf4d8e8,0xd8e8f4][b%3]}));liftPerson(p,y);}
+  // downstairs: a living room or a kitchen
+  {const y=.2;if(b%2){sofa(x,Z0+D-1,y);telly(x,Z0+1.2,y);}else{fridge(x+1.2,Z0+D-.7,y);const tb=T({name:'Kitchen table',value:300,tough:150,cat:'ulice'});tb.vs=.06;own(tb,bx(1.1,.05,.8,mat({color:0x8a6a44}),x-.4,y+.75,z),bx(.06,.73,.06,MT.black,x-.85,y+.37,z));SB(tb,x-.4,y+.5,z,1.1,.6,.8);}}}
+ // a door in the middle, street lamp light on the front
+ const sg=mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshBasicMaterial({map:signTex(['CASTLE VIEW FLATS 1–12'],'#2a2a2a','#e8e2d4',512,76,'bold 36px Arial'),toneMapped:false}),0,2*FH+.1,Z0-.02,world,false);sg.rotation.y=Math.PI;sg.userData.noVox=1;
+ return{X0,X1,Z0,D,FH,BW,BAYS};}
+
+function policeLot(r2,ST){
+ const bg=new THREE.Color(0x070a15);scene.background=bg;scene.fog=new THREE.Fog(bg,26,60);
+ const moon=new THREE.DirectionalLight(0xb9c8ff,.45);moon.position.set(-9,16,-4);scene.add(moon);spot.intensity=spot.userData.base=1.25;spot.color.setHex(0xd8b8ff);
+ const asph=ctex(512,512,(g,w,h)=>{g.fillStyle='#1b1c20';g.fillRect(0,0,w,h);for(let i=0;i<16000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'0,0,0':'190,190,190'},${.04+r2()*.06})`;g.fillRect(r2()*w,r2()*h,2,2);}},[16,16]);
+ const gnd=mesh(new THREE.PlaneGeometry(90,90),mat({map:asph,roughness:.95}),0,.001,6,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
+ const lineM=new THREE.MeshBasicMaterial({color:0xd8d4c8});
+ // car park bays round the table, the driveway out in front of it
+ for(const s of[-1,1])for(let k=0;k<4;k++){const x=s*(4+k*2.6);const l=mesh(new THREE.PlaneGeometry(.12,4.6),lineM,x,.008,-.4,world,false);l.rotation.x=-Math.PI/2;}
+ {const dw=mesh(new THREE.PlaneGeometry(5,6.4),mat({color:0x5a5752,roughness:.95}),0,.006,4.6,world,false);dw.rotation.x=-Math.PI/2;dw.receiveShadow=true;for(let k=0;k<3;k++){const a=mesh(new THREE.PlaneGeometry(.3,1.2),lineM,0,.01,2.6+k*1.6,world,false);a.rotation.x=-Math.PI/2;}}
+ const kM=mat({color:0x8a857c,roughness:.8});for(const s of[-1,1]){bx(10,.12,.22,kM,s*7.5,.06,7.9).userData.noVox=1;}
+ const pv=mesh(new THREE.PlaneGeometry(40,2.6),mat({color:0x4a4742,roughness:.9}),0,.005,11,world,false);pv.rotation.x=-Math.PI/2;
+ for(let x=-16;x<=16;x+=3){const l=mesh(new THREE.PlaneGeometry(1.6,.14),lineM,x,.008,9.6,world,false);l.rotation.x=-Math.PI/2;}
+ // O'Malley's behind you
+ {const ft=ctex(1024,256,(g,w,h)=>{g.fillStyle='#173426';g.fillRect(0,0,w,h);g.fillStyle='#1a1208';g.fillRect(0,0,w,40);g.fillStyle='#e8c25a';g.font='bold 30px Georgia';g.textAlign='center';g.fillText("O'MALLEY'S  ·  FREE HOUSE  ·  EST. 1887",w/2,30);for(const x0 of[80,300,640,860]){g.fillStyle='#ffcf7a';g.fillRect(x0,80,130,110);g.fillStyle='rgba(140,0,0,.6)';for(let i=0;i<4;i++){g.beginPath();g.ellipse(x0+20+r2()*90,90+r2()*90,6+r2()*14,4+r2()*10,r2()*3,0,7);g.fill();}}g.fillStyle='#ffd99a';g.fillRect(466,70,92,186);});
+  const f=bx(20,4.6,.4,mat({map:ft,roughness:.85,emissive:0xffffff,emissiveMap:ft,emissiveIntensity:.18}),0,2.3,-6.6);f.userData.noVox=1;SB(ST,0,2.3,-6.6,20,4.6,.4);plight(0xffc47a,1.3,8,0,1.6,-5.6);}
+ const lamp=(x,z)=>{const post=cy(.06,.09,4.6,MT.black,x,2.3,z);post.userData.noVox=1;SC(ST,x,z,.1,0,4.6);const arm=bx(.7,.06,.06,MT.black,x,4.55,z-.35);arm.rotation.y=Math.PI/2;arm.userData.noVox=1;
+  const t=T({name:'Street lamp',value:2400,fragile:true,breakV:1.2,mat:'glass',deb:'tumble',glassy:true,cat:'ulice'});const hz=z-.7;
+  const sh=cy(.08,.24,.2,mat({color:0x22262a,metalness:.6,roughness:.4}),x,4.48,hz);const bulb=mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false}),x,4.32,hz,world,false);own(t,sh,bulb);SC(t,x,hz,.25,4.2,4.6);t.glow=bulb;t.light=plight(0xffa850,LOW?1.2:1.6,15,x,4.2,hz);};
+ for(const x of[-10,-3.6,3.6,10])lamp(x,10.8);
+ // parked cars and bits of the car park on both sides of you
+ civCar('Parked hatchback',-6.6,-.4,0,0x2a5a8a);civCar("Landlord's estate car",6.6,-.4,0,0x6a6a2a);kebabVan(-10.6,-.8,0);newsCrew(9.4,-1.2);
+ wheelieBin(-4.4,-4.6,0x24402a);wheelieBin(-3.7,-4.6,0x1e2a4a);wheelieBin(4.2,-4.6,0x5a1a1a);skip(9.6,-4.4,0);postBox(-1.8,-5.6);phoneBox(1.8,-5.6);
+ // the cordon: a row of police cars across the road, officers crouched behind them
+ policeCar('Police car 1',-7.2,7.6,Math.PI/2);policeCar('Police car 2',-2.6,7.9,Math.PI/2);policeCar('Police car 3',2.6,7.9,Math.PI/2);policeCar('Police car 4',7.2,7.6,Math.PI/2);
+ policeCar('Police car 5',-13,5.2,.35);policeCar('Police car 6',13,5.2,-.35);riotVan(-15.4,9.6);floodTower(15.2,9.4);
+ for(const x of[-5,0,5])barrier(x,5.8,0);for(const[x,z]of[[-9.8,6.2],[9.8,6.2],[-.6,6.6],[.6,6.6]])cone(x,z);
+ [['Davies',-8.6,9.2],['Okafor',-6,9.3],['Lynch',-3.8,9.4],['Shah',-1.4,9.4],['Murray',1.4,9.4],['Byrne',3.8,9.4],['Walsh',6,9.3],['Hughes',8.6,9.2],['Kerr',-12.6,7.2],['Flynn',12.6,7.2]].forEach(([n,x,z])=>trooper('PC '+n,x,z));
+ const sg=trooper('Sergeant Hale',0,10.1,{shirt:0x10141c,base:-.9});const mg=mesh(new THREE.CylinderGeometry(.035,.11,.26,14,1,true),mat({color:0xf0f0f0,roughness:.4,side:THREE.DoubleSide}),0,-.6,.08,sg.arms[0]);mg.rotation.x=Math.PI;sg.arms[0].rotation.x=-1.7;
+ // the block of flats behind them – police at the windows on both floors
+ const F=flatsBlock(r2,ST);
+ const PN=['Patel','Brennan','Quinn','Adeyemi','Reilly','Novak','Gallagher','Ward','Moran','Hayes','Kowalski','Doyle'];let pi2=0;
+ for(let b=0;b<F.BAYS;b++)for(let f=0;f<2;f++){if((b+f)%2)continue;const x=F.X0+(b+.5)*F.BW+(f?.9:.6),y=f*F.FH+.25;const p=trooper('PC '+PN[pi2++%PN.length],x,F.Z0+.8);if(y>.3)liftPerson(p,y);}
+ frozenShots(26);}
 
 if(!PUB)buildOutdoor();
 for(const t of targets)for(const o of t.objs){o.userData.p0=o.position.clone();}
