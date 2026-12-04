@@ -1678,6 +1678,7 @@ function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647
     if(!b.pk&&ph<0&&b.y<TOP+R+.035&&b.y>TOP-.05&&(Math.abs(b.x)>TW||Math.abs(b.z)>TD)&&nearPocket(b.x,b.z)){let bk=0,bd=9;POCKETS.forEach(([px,pz],k)=>{const d=Math.hypot(b.x-px,b.z-pz);if(d<bd){bd=d;bk=k;}});ph=bk;b.y=Math.min(b.y,TOP+R-.015);}
     if(!b.pk&&ph>=0&&b.y<TOP+R-.014){b.pk=true;b.pkK=ph;pots++;ev.push({t,kind:'pot',b:i,x:b.x,y:b.y,z:b.z});}
     if(b.pk){// inside the pocket: walls keep it in the hole, it drops to the bottom and stays
+     if(b.vy>0)b.vy=0;{const hz=Math.hypot(b.vx,b.vz);if(hz>1.2){b.vx*=1.2/hz;b.vz*=1.2/hz;}}// a potted ball never climbs back out or rattles at full speed (was a vertical zig-zag)
      const[px,pz]=POCKETS[b.pkK],cx=px?px-Math.sign(px)*.035:0,cz=pz-Math.sign(pz)*.03,dx=b.x-cx,dz=b.z-cz,dd=Math.hypot(dx,dz),lim=.03;if(dd>lim){b.x=cx+dx/dd*lim;b.z=cz+dz/dd*lim;const vn=(b.vx*dx+b.vz*dz)/dd;if(vn>0){b.vx-=1.5*vn*dx/dd;b.vz-=1.5*vn*dz/dd;}}
      b.vx*=1-4*h;b.vz*=1-4*h;if(b.y<TOP-PDEP+R){b.y=TOP-PDEP+R;b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}continue;}
     const inTH=TH.length&&TH.some(q=>(b.x-q.x)**2+(b.z-q.z)**2<(q.r-R*.5)**2),overHole=ph>=0||inTH;
@@ -1962,7 +1963,7 @@ function setVoxAt(t){const R0=VREC;if(!R0)return;vxT=t;const f=Math.max(0,Math.r
  for(const e of R0.ents)if(e.sh&&(!al(e)||vxDirty)){vxHide(e);e.sh=false;ch=true;}
  const ft=Math.max(0,t*60),f0=Math.floor(ft),fa=ft-f0;
  for(const e of R0.ents){if(!al(e))continue;let ix=-1,ix2=-1,a=0;if(e.tr){const n=e.tr.length/7-1;if(f0>=e.ts){ix=Math.min(n,f0-e.ts)*7;ix2=Math.min(n,f0+1-e.ts)*7;a=fa;}else if(f0+1>=e.ts&&fa>0){ix=-1;}}
-  const key=ix2>ix?ix+a/8:ix;if(e.sh&&key===e.lix)continue;vxWrite(e,ix,ix2,a);e.sh=true;e.lix=key;ch=true;}
+  const key=ix2>ix?ix+Math.round(a*256)/256:ix;/* fine steps: in deep slow-mo the cubes glide instead of stepping */if(e.sh&&key===e.lix)continue;vxWrite(e,ix,ix2,a);e.sh=true;e.lix=key;ch=true;}
  if(ch){vxFull=true;VXI.forEach((I,k)=>{I.instanceMatrix.updateRange.count=-1;I.instanceMatrix.needsUpdate=true;I.count=VHI[k];});}vxDirty=false;}
 // ---- the simulation side ----
 function vxComps(vids,byMesh){const key=new Map();for(const v of vids)key.set(VKEY(VX.i[v],VX.j[v],VX.k[v]),v);const seen=new Set(),out=[];
