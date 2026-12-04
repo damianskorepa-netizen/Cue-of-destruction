@@ -48,6 +48,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 #load small{display:block;font:15px Barlow,sans-serif;color:#bba;margin-top:8px}
 [hidden]{display:none!important}
 #devBar{pointer-events:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:rgba(10,6,4,.85);border:1px solid #e0ad4b;border-radius:10px;padding:4px 6px;font:700 12px Barlow,sans-serif;color:#ffd166;margin:0 10px}#devBar[hidden]{display:none}#devBar button{font:700 12px Barlow,sans-serif;color:#f4e6c8;background:#2a1a10;border:1px solid #6a4a2a;border-radius:7px;padding:3px 8px;cursor:pointer}#devBar button.on{background:#e01a1a;border-color:#ff6a5a;color:#fff}#devBar button:hover{border-color:#ffd166}
+.vfr{display:inline-flex;align-items:center;gap:3px}.vfr b{font:700 11px Barlow,sans-serif;color:#c8b48a;padding:0 3px;text-transform:uppercase;letter-spacing:.05em}.vfr button{min-width:38px}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:8}
 h1{margin:0;font:400 clamp(18px,2.6vw,28px)/1.05 'Alfa Slab One',serif;color:#f6e7c8;text-shadow:0 2px 0 #000,0 0 18px rgba(60,200,120,.35)}
 h1 b{color:var(--brass);font-weight:400}
@@ -229,8 +230,8 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button></section>
 <div id="bill" hidden><div class="receipt" id="rc"></div></div>
 <section id="viewer" hidden><div class="vtop"><button id="vBill">◂ Bill</button><span id="vHint">Drag to orbit · pinch or wheel to zoom · two fingers or right-drag to move · W A S D walk · ← → step frames</span></div>
-<div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
-<input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><button id="vBack" aria-label="Step back">◁|</button><button id="vStep" aria-label="Frames per step">1 f</button><button id="vNext" aria-label="Step forward">|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button><button id="vPaths" aria-label="Show ball paths">Paths</button></div></section>
+<div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards" title="Play backwards">⏪</button><button id="vPlay" aria-label="Pause" title="Play / pause">❚❚</button><button id="vFwd" hidden aria-label="Play forwards">▶</button>
+<input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><span class="vfr"><button data-fs="-10" title="10 frames back">−10</button><button data-fs="-5" title="5 frames back">−5</button><button data-fs="-1" title="1 frame back">−1</button><b>frames</b><button data-fs="1" title="1 frame forward">+1</button><button data-fs="5" title="5 frames forward">+5</button><button data-fs="10" title="10 frames forward">+10</button></span><button id="vBack" hidden>◁|</button><button id="vStep" hidden>1 f</button><button id="vNext" hidden>|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button><button id="vPaths" aria-label="Show ball paths">Paths</button></div></section>
 <div id="coll" hidden><div class="cbox"><div class="chead"><h2>Collection</h2><span id="collSum"></span><button id="collClose">Close</button></div><div class="grid" id="collGrid"></div><div class="cfoot"><span>Progress is saved in this browser.</span><button id="resetBtn">Reset player</button><button id="resetProg" hidden>Reset progress</button></div></div></div>
 <div id="intro"><div class="card2"><h2>Cue of Destruction</h2><div class="tag">Pub Billiards Mayhem · <b style="color:#ff3030">GORE EDITION 18+</b></div>
 <p>Deep in your noble mansion you find a secret room – and in it, a dusty old box marked <i>“Cue of Destruction”</i>, carved all over with weird runes. You don't believe a word of such nonsense. But the moment you touch it, you feel an instant, overwhelming urge to visit the plebs' pub down the road and give it a try.</p>
@@ -238,7 +239,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <p class="sm">You start with one ball and a feeble arm. Every new thing you smash – the telly, the fish tank, the football fans' good mood – unlocks another ball or more power. Two steps each round: set up the table, then take the shot.</p>
 <div id="charRow" class="row" style="justify-content:center"><span class="sm" style="display:inline;margin:0 4px 0 0">Play as</span><button data-c="gent">🎩 Sir Reginald<small>the gentleman</small></button><button data-c="lady">👒 Lady Ophelia<small>the aristocrat</small></button></div>
 <div class="row" style="justify-content:center"><button id="storyB" class="gold">Story mode</button><button id="go">Sandbox</button></div><div class="row" style="justify-content:center"><button id="devB" style="font-size:.8em;opacity:.85">🛠 Develop mode</button></div></div></div>
-<div id="story" hidden><div><h2>Story mode</h2><p class="sm">Six chapters of trick shots, one after another – the pub, the police, the army, the leprechauns, a giant and a flying saucer. Each one pays out more power or another ball – and they stay with you in Sandbox too.</p><div id="chapRow" class="row" style="justify-content:center;gap:6px;margin:4px 0 10px"></div><div id="storySum"></div><div id="storyList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="storyClose">Close</button></div></div></div>
+<div id="story" hidden><div><h2>Story mode</h2><p class="sm">The cue is alive. Complete its tasks and it charges up – more power, more balls; after every shot it turns time back. Six chapters of trick shots, one after another – the pub, the police, the army, the leprechauns, a giant and a flying saucer. Each one pays out more power or another ball – and they stay with you in Sandbox too.</p><div id="chapRow" class="row" style="justify-content:center;gap:6px;margin:4px 0 10px"></div><div id="storySum"></div><div id="storyList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="storyClose">Close</button></div></div></div>
 <div id="taskBar" hidden></div>
 <div id="rotate" hidden><div><b>Best played in landscape</b><p>Turn your phone sideways for the joysticks.</p><button id="rotOk">Continue anyway</button></div></div>
 
@@ -251,8 +252,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-19,19,-4.6,31,18],army:[-19,19,-4.6,31,18],lair:[-15,15,-6,22.5,9.6],giant:[-30,30,-7.5,40,28],ufo:[-12.5,12.5,-5,19.5,6.4]}[SCENE];
-const R=0.0286, MASS=0.17, TOP=0.80, TW=PUB?1.27:1.8, TD=PUB?0.635:0.45, G=9.81, RW=7, RD=5, RH=3.2;
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-16,16,-16,16,18],army:[-16,16,-16,16,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-30,30,-9.5,36,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
+const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
 // underside of the pitched roof at depth z (for the ball physics)
@@ -553,7 +554,7 @@ ME.torso.rotation.x=.62;ME.arms.forEach(a=>a.rotation.x=-1.45);ME.arms[0].rotati
 {const pc=cy(.006,.012,1.45,mat({color:0x1c1226,roughness:.35,emissive:0x6a3aaa,emissiveIntensity:.5}),0,0,0,ME.g);pc.position.set(.12,.98,.25);pc.rotation.x=1.3;ME.pc=pc;ME.armQ=ME.arms.map(a=>a.quaternion.clone());}
 function placeMe(x,z,dx,dz,show){ME.g.visible=show;ME.g.position.set(x,0,z);ME.g.rotation.y=Math.atan2(dx,dz);ME.g.rotation.z=0;}
 // stand just outside the cushion, right behind the cue ball on the line of the shot
-function standMe(angDeg,show=true){const c=pos[0];if(!c||c.off){if(PUB)placeMe(-TW-.75,.55,1,0,show);else placeMe(0,-TD-.75,0,1,show);return;}const a=angDeg*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),m=.42;const tx=dx>1e-6?(c.x+TW+m)/dx:dx<-1e-6?(c.x-TW-m)/dx:99,tz=dz>1e-6?(c.z+TD+m)/dz:dz<-1e-6?(c.z-TD-m)/dz:99;const t=Math.min(tx,tz);ME.D=t;placeMe(c.x-dx*t+dz*.2,c.z-dz*t-dx*.2,dx,dz,show);}
+function standMe(angDeg,show=true){const c=pos[0];if(!c||c.off){placeMe(-TW-.75,.55,1,0,show);return;}const a=angDeg*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),m=.42;const tx=dx>1e-6?(c.x+TW+m)/dx:dx<-1e-6?(c.x-TW-m)/dx:99,tz=dz>1e-6?(c.z+TD+m)/dz:dz<-1e-6?(c.z-TD-m)/dz:99;const t=Math.min(tx,tz);ME.D=t;placeMe(c.x-dx*t+dz*.2,c.z-dz*t-dx*.2,dx,dz,show);}
 // while the cue ball is moving, walk round the table to the spot on its edge nearest to the ball and watch it
 const MEW={A:TW+.42,B:TD+.42,ph:0,y0:null};MEW.per=4*(MEW.A+MEW.B);
 function mePerim(u,o){const{A,B}=MEW;u=((u%MEW.per)+MEW.per)%MEW.per;if(u<2*A)return o.set(-A+u,0,-B);u-=2*A;if(u<2*B)return o.set(A,0,-B+u);u-=2*B;if(u<2*A)return o.set(A-u,0,B);u-=2*A;return o.set(-A,0,B-u);}
@@ -902,19 +903,19 @@ dog();cat();
 const OUT={lb:[],cops:[],sl:[],sir:null,fb:[]};
 function buildOutdoor(){const ARMY=SCENE==='army';
  for(const t of targets){if(t===TABLE)continue;t.off=true;}
- for(let i=shapes.length-1;i>=0;i--)if(shapes[i].t.off||shapes[i].t===TABLE)shapes.splice(i,1);
+ for(let i=shapes.length-1;i>=0;i--)if(shapes[i].t.off)shapes.splice(i,1);
  const PUBG=new THREE.Group();PUBG.visible=false;scene.add(PUBG);// everything of the pub goes into one hidden group: whatever the old code re-shows stays hidden
- for(const c of world.children.slice())if(c!==ME.g)PUBG.add(c);
+ const keep=new Set(TABLE.objs);for(const c of world.children.slice())if(c!==ME.g&&!keep.has(c))PUBG.add(c);// the pool table stays: the cue conjures it out of thin air
  for(const l of lights)if(l!==spot)l.visible=false;
  for(const o of scene.children.slice()){if(o===world||o===PUBG||o.isHemisphereLight||o===spot||o===spot.target||o.isCamera)continue;if(o.isLight)o.visible=false;else PUBG.add(o);}
  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=ARMY?.34:.3;o.color.setHex(0xa9bcff);o.groundColor.setHex(0x14100c);}});
  for(let i=people.length-1;i>=0;i--)if(people[i]!==ME)people.splice(i,1);
- animals.length=0;TABLE.objs.length=0;TABLE.name={police:'Garden wall',army:'Garden wall',lair:'Standing stone',giant:'Fairy altar stone',ufo:'Alien examination table'}[SCENE];
+ animals.length=0;TABLE.name='Conjured pool table';conjureFx();
  let sd=777;const r2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  const ST=T({name:'street',kind:'static',e:.5});
  const W2=TW+.12,D2=TD+.1;
- if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY,W2,D2); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
- else if(SCENE==='lair')lairEnv(r2,ST,W2,D2);else if(SCENE==='giant')glenEnv(r2,ST,W2,D2);else ufoEnv(r2,ST,W2,D2);
+ if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
+ else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){shiftBuild(()=>glenEnv(r2,ST,W2,D2),0,-4);glenMore();}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}
  for(const t of targets)if(t.boom&&!t.off){const B=new THREE.Box3();t.objs.forEach(o=>B.expandByObject(o));const c=B.getCenter(new THREE.Vector3());t.bc=[c.x,c.y,c.z];}}
 // a uniformed officer or soldier, facing the wall, weapon up
 function trooper(name,x,z,o){const ARMY=SCENE==='army';const p=mk(name,x,z,face(x,z,0,0),'stand',Object.assign(ARMY?{shirt:0x4a5530,pants:0x3d4428,hair:0x2a1a10}:{shirt:0x14171f,pants:0x0f1218,hair:0x2a1a10},o||{}));
@@ -957,14 +958,6 @@ function floodTower(x,z){const t=T({name:'Generator & floodlight',value:9000,tou
  const ym=mat({color:0xf2c21a,roughness:.5,metalness:.3});own(t,bx(1.3,.9,.8,ym,x,.45,z),bx(.08,4.2,.08,MT.black,x,2.5,z+.2),bx(.9,.5,.12,MT.black,x,4.6,z+.2));
  const lens=bx(.8,.4,.04,new THREE.MeshBasicMaterial({color:0xfff6dc,toneMapped:false}),x,4.6,z+.13);own(t,lens);SB(t,x,.45,z,1.3,.9,.8);SC(t,x,z+.2,.12,.9,4.9);t.glow=lens;
  const sl=new THREE.SpotLight(0xfff2d6,LOW?3:5,30,.6,.5,1.4);sl.position.set(x,4.6,z);sl.target.position.set(0,0,0);scene.add(sl,sl.target);t.light=sl;lights.push(sl);sl.userData.base=sl.intensity;}
-function buildPolice(r2){
- policeCar('Police car 1',-6.3,9.6,.5);policeCar('Police car 2',-2.4,10.6,.14);policeCar('Police car 3',2.4,10.6,-.14);policeCar('Police car 4',6.3,9.6,-.5);
- riotVan(0,16);floodTower(9,15.5);
- for(const x of[-4.9,-2.5,2.5,4.9])barrier(x,6.2,0);
- for(const[x,z]of[[-8.4,6.4],[-7.4,6.1],[7.4,6.1],[8.4,6.4],[-.6,6.6],[.6,6.6],[-9,10],[9,10]])cone(x,z);
- const tape=mat({color:0xf1d21b,roughness:.6,side:THREE.DoubleSide});for(const[x0,x1]of[[-8.4,-7.4],[7.4,8.4],[-.6,.6]]){const m=mesh(new THREE.PlaneGeometry(Math.abs(x1-x0),.06),tape,(x0+x1)/2,.48,6.4,world,false);m.userData.noVox=1;}
- [['PC Davies',-7.8,7.2],['PC Okafor',-4.3,7.4],['PC Lynch',-1.1,7.7],['PC Shah',1.2,7.8],['PC Murray',4.2,7.4],['PC Byrne',7.7,7.1],['PC Walsh',-4.4,12.9],['PC Hughes',4.3,13],['PC Kowalski',-2.7,14.6],['PC Doyle',2.8,14.4]].forEach(([n,x,z])=>trooper(n,x,z));
- const sg=trooper('Sergeant Hale',0,12.5,{shirt:0x10141c,base:-.9});const mg=mesh(new THREE.CylinderGeometry(.035,.11,.26,14,1,true),mat({color:0xf0f0f0,roughness:.4,side:THREE.DoubleSide}),0,-.6,.08,sg.arms[0]);mg.rotation.x=Math.PI;sg.arms[0].rotation.x=-1.7;}
 function tank(x,z){const t=T({name:'Battle tank',value:2600000,tough:400000,mat:'metal',cat:'ulice'});t.vs=.12;t.vcap=16000;t.boom={E:160,r:5,pow:12};
  const om=mat({color:0x4b5233,roughness:.7,metalness:.35}),dk=mat({color:0x1c1e18,roughness:.85});const o=[];const B=(w,h,d,m,xx,y,zz)=>{const b=bx(w,h,d,m,x+xx,y,z+zz);o.push(b);return b;};
  B(3.4,.9,7.2,om,0,1.05,0);B(3.2,.4,1.2,om,0,.85,-3.7).rotation.x=-.5;for(const sx of[-1,1]){B(.62,.85,7.4,dk,sx*1.75,.48,0);for(let k=0;k<7;k++){const w=cy(.36,.36,.5,dk,x+sx*1.75,.42,z-2.9+k*.97);w.rotation.z=Math.PI/2;o.push(w);}B(.7,.08,7.4,om,sx*1.75,.95,0);}
@@ -987,57 +980,156 @@ function armyTruck(x,z,ang){yawBuild(()=>{const t=T({name:'Army truck',value:150
  B(2.3,.2,6.2,dk,0,.75,0);B(2.3,1.3,1.8,om,0,1.5,-2.2);B(2.1,.5,.05,mat({color:0x9fc4d6,transparent:true,opacity:.4}),0,1.8,-3.11);B(2.3,.6,4.2,om,0,1.15,1.0);const c=B(2.3,1.4,4.2,cv,0,2.15,1.0);c.userData.vm='cloth';
  for(const[sx,zz]of[[-1,-2.2],[1,-2.2],[-1,1.2],[1,1.2],[-1,2.4],[1,2.4]]){const w=cy(.48,.48,.36,MT.rubber,x+sx*1.05,.48,z+zz);w.rotation.z=Math.PI/2;o.push(w);}
  own(t,...o);SB(t,x,1.45,z,2.3,2.9,6.2);},x,z,ang);}
-function buildArmy(r2){
- tank(0,15.6);
- yawBuild(()=>{const b=car('Army jeep 1',-6.2,10.4,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},-6.2,10.4,.42);
- yawBuild(()=>{const b=car('Army jeep 2',6.2,10.4,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},6.2,10.4,-.42);
- armyTruck(-9.6,17.5,.25);
- sandbags(-4.6,6.6,9,.08);sandbags(4.6,6.6,9,-.08);sandbags(0,12.4,6,0);
- drum(-2.6,10.2);drum(-2.0,10.5,0x4b5233);drum(-2.4,10.9);drum(8.4,14.2);drum(8.9,14.6,0x4b5233);crate(2.6,10.2,0);crate(2.6,10.75,0);
- searchlight(-8.2,19.5);searchlight(8.2,19.5);searchlight(-11,8);
- {const pts=[];for(let x=-11;x<=11;x+=.05){if(Math.abs(x)<1.2)continue;const a=x*21;pts.push(new THREE.Vector3(x+Math.sin(a)*.06,.3+Math.cos(a)*.28,5.4+Math.sin(a)*.28));}const wl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9a9a9a}));world.add(wl);}// coiled razor wire
- [['Pte Reid',-6.6,7.6],['Pte Mensah',-4.2,7.5],['Pte Clarke',-2.0,7.4],['Pte Novak',2.0,7.4],['Pte Ahmed',4.3,7.5],['Pte Brennan',6.6,7.6],['Cpl Foster',-1.5,13.2],['Cpl Iqbal',1.6,13.2],['Pte Taylor',-7.8,12.4],['Pte Evans',7.8,12.5],['Pte Gallagher',-4.6,16.8],['Pte Morris',4.4,17]].forEach(([n,x,z])=>trooper(n,x,z));
- const lt=trooper('Lt. Ashworth',0,19.2,{shirt:0x3e4828,base:-.6});}
 
-function streetEnv(r2,ST,ARMY,W2,D2){
-const bg=new THREE.Color(ARMY?0x0b0f16:0x070a15);scene.background=bg;scene.fog=new THREE.Fog(bg,22,52);
+
+// ring placement round the conjured table: angle in degrees (0 = +x, 90 = +z), radius in metres
+const RG=(deg,r)=>{const a=deg*Math.PI/180;return[Math.cos(a)*r,Math.sin(a)*r];};
+const tang=deg=>Math.PI/2-deg*Math.PI/180;// yaw that lays a thing built along x across the radius (side-on to the table)
+// run a builder written for another spot and slide everything it made: meshes, lights, colliders, people
+function shiftBuild(fn,dx,dz){const w0=world.children.length,s0=scene.children.length,h0=shapes.length,p0=people.length,sl0=OUT.sl.length;fn();
+ for(const o of world.children.slice(w0)){o.position.x+=dx;o.position.z+=dz;}
+ for(const o of scene.children.slice(s0)){if(o===world)continue;o.position.x+=dx;o.position.z+=dz;if(o.isSpotLight&&o.target&&o.target.parent!==scene){o.target.position.x+=dx;o.target.position.z+=dz;}}
+ const add=shapes.splice(h0);for(const sh of add){if(sh.type==='b'){sh.a[0]+=dx;sh.b[0]+=dx;sh.a[2]+=dz;sh.b[2]+=dz;}else{sh.cx+=dx;sh.cz+=dz;}addShape(sh);}
+ for(const p of people.slice(p0)){p.hx=p.g.position.x;p.hz=p.g.position.z;}
+ for(const e of OUT.sl.slice(sl0)){e.x+=dx;e.z+=dz;}}
+// the cue stops time and conjures the pool table: a ring of runes burnt into the ground, a violet haze on the rails
+function conjureFx(){const rt=ctex(512,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.translate(w/2,h/2);g.strokeStyle='rgba(190,120,255,.9)';g.lineWidth=6;g.beginPath();g.arc(0,0,236,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,206,0,7);g.stroke();
+  g.fillStyle='rgba(210,160,255,.95)';g.font='bold 26px serif';g.textAlign='center';const RU='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';for(let k=0;k<24;k++){g.save();g.rotate(k/24*Math.PI*2);g.fillText(RU[k],0,-214);g.restore();}
+  for(let k=0;k<6;k++){g.save();g.rotate(k/6*Math.PI*2);g.beginPath();g.moveTo(0,-200);g.lineTo(0,-120);g.stroke();g.restore();}});
+ const ring=mesh(new THREE.PlaneGeometry(4.6,4.6),new THREE.MeshBasicMaterial({map:rt,color:0x7a48c0,transparent:true,opacity:.7,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),0,.012,0,world,false);ring.rotation.x=-Math.PI/2;ring.userData.noVox=1;OUT.rune=ring;
+ const gl=plight(0xa060ff,1.2,5,0,.25,0);OUT.runeL=gl;}
+// bullets the officers fired, stopped dead in the air on their way to you
+function frozenShots(n,col){const L=OUT.cops.filter(p=>p.gun);if(!L.length)return;const bm=new THREE.MeshBasicMaterial({color:col||0xffd27a,toneMapped:false}),tm=new THREE.LineBasicMaterial({color:col||0xffc060,transparent:true,opacity:.45,toneMapped:false});OUT.frz=[];
+ for(let i=0;i<n;i++){const p=L[(i*7)%L.length],sx=p.hx,sz=p.hz,sy=1.35*p.g.scale.y;const tx=(Math.random()-.5)*3.2,tz=(Math.random()-.5)*2.2,ty=.9+Math.random()*.8,f=.3+Math.random()*.5;
+  const x=sx+(tx-sx)*f,y=sy+(ty-sy)*f,z=sz+(tz-sz)*f,d=new THREE.Vector3(tx-sx,ty-sy,tz-sz).normalize();
+  const b=mesh(new THREE.CapsuleGeometry(.012,.05,4,6),bm,x,y,z,world,false);b.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);b.userData.noVox=1;
+  const tr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,y,z),new THREE.Vector3(x-d.x*.9,y-d.y*.9,z-d.z*.9)]),tm);world.add(tr);OUT.frz.push(b);}}
+
+/* ---- street furniture: everything out there can be smashed ---- */
+function busShelter(x,z,ang){yawBuild(()=>{const fr=T({name:'Bus shelter',value:6500,tough:1500,mat:'metal',cat:'ulice'});fr.vs=.05;const gl=T({name:'Bus shelter glass',value:3200,fragile:true,breakV:3,mat:'glass',cat:'ulice'});gl.vs=.04;
+ const m=mat({color:0x2a2e34,metalness:.7,roughness:.4}),g=mat({color:0xbfe0ee,transparent:true,opacity:.3,roughness:.05});
+ own(fr,bx(3.2,.08,1.3,m,x,2.4,z));for(const sx of[-1,1])own(fr,bx(.06,2.4,.06,m,x+sx*1.55,1.2,z-.6),bx(.06,2.4,.06,m,x+sx*1.55,1.2,z+.6));
+ own(gl,bx(3.1,1.9,.03,g,x,1.25,z+.62),bx(.03,1.9,1.15,g,x-1.55,1.25,z),bx(.03,1.9,1.15,g,x+1.55,1.25,z));
+ const ad=mesh(new THREE.PlaneGeometry(1.1,1.6),new THREE.MeshBasicMaterial({map:signTex(['GUINNESS','IS GOOD','FOR YOU'],'#111','#f0e6c8',256,384,'bold 44px Georgia'),toneMapped:false}),x+1.5,1.3,z,world,false);ad.rotation.y=-Math.PI/2;own(gl,ad);
+ const bn=T({name:'Bus stop bench',value:600,tough:150,cat:'ulice'});bn.vs=.04;own(bn,bx(2.2,.06,.4,mat({color:0x6a4a2a,roughness:.8}),x,.48,z+.35),bx(.06,.45,.3,m,x-1,.24,z+.35),bx(.06,.45,.3,m,x+1,.24,z+.35));
+ SB(fr,x,2.4,z,3.2,.1,1.3);SB(gl,x,1.25,z+.62,3.1,1.9,.06);SB(gl,x-1.55,1.25,z,.06,1.9,1.2);SB(gl,x+1.55,1.25,z,.06,1.9,1.2);SB(bn,x,.3,z+.35,2.2,.55,.4);},x,z,ang);}
+function phoneBox(x,z){const t=T({name:'Red phone box',value:9000,tough:1800,mat:'metal',cat:'ulice'});t.vs=.05;const g=T({name:'Phone box glass',value:1400,fragile:true,breakV:3,mat:'glass',cat:'ulice'});g.vs=.035;
+ const red=mat({color:0xc4141a,roughness:.45}),gm=mat({color:0xd6eef8,transparent:true,opacity:.35});
+ own(t,bx(1,.12,1,red,x,.06,z),bx(1.04,.3,1.04,red,x,2.55,z));for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])own(t,bx(.1,2.3,.1,red,x+sx*.46,1.2,z+sz*.46));
+ for(const[dx,dz,ry]of[[0,-.48,0],[0,.48,0],[-.48,0,Math.PI/2],[.48,0,Math.PI/2]]){const p=bx(.8,2,.03,gm,x+dx,1.15,z+dz);p.rotation.y=ry;own(g,p);}
+ const sg=mesh(new THREE.PlaneGeometry(.8,.18),new THREE.MeshBasicMaterial({map:signTex(['TELEPHONE'],'#111','#fff',256,56,'bold 38px Arial'),toneMapped:false}),x,2.5,z-.53,world,false);sg.rotation.y=Math.PI;own(t,sg);
+ own(t,bx(.3,.4,.15,MT.black,x,1.4,z+.35));SB(t,x,1.3,z,1,2.6,1);}
+function postBox(x,z){const t=T({name:'Post box',value:2200,tough:1200,mat:'metal',cat:'ulice'});t.vs=.04;const red=mat({color:0xc4141a,roughness:.45});own(t,cy(.24,.26,1.3,red,x,.65,z),mesh(new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2),red,x,1.3,z),bx(.3,.04,.05,MT.black,x,1.05,z-.25));SC(t,x,z,.26,0,1.55);}
+function wheelieBin(x,z,c){const t=T({name:'Wheelie bin',value:80,tough:40,cat:'ulice'});t.vs=.04;const m=mat({color:c||0x24402a,roughness:.7});const b=bx(.58,.95,.72,m,x,.5,z),l=bx(.62,.05,.76,m,x,1,z);b.userData.vm=l.userData.vm='plastic';own(t,b,l);SB(t,x,.5,z,.58,1,.72);}
+function parkBench(x,z,ang){yawBuild(()=>{const t=T({name:'Park bench',value:450,tough:150,cat:'ulice'});t.vs=.04;const w=mat({color:0x7a5230,roughness:.8});own(t,bx(1.8,.05,.45,w,x,.46,z),bx(1.8,.4,.05,w,x,.75,z+.22),bx(.06,.46,.45,MT.black,x-.8,.23,z),bx(.06,.46,.45,MT.black,x+.8,.23,z));SB(t,x,.45,z,1.8,.9,.5);},x,z,ang);}
+function hydrant(x,z){const t=T({name:'Fire hydrant',value:1800,tough:2500,mat:'metal',cat:'ulice'});t.vs=.03;const y=mat({color:0xd8b01a,roughness:.5,metalness:.3});own(t,cy(.13,.15,.62,y,x,.31,z),mesh(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI/2),y,x,.62,z),cy(.05,.05,.38,y,x,.42,z));SC(t,x,z,.15,0,.75);}
+function trafficLight(x,z,ang){yawBuild(()=>{const t=T({name:'Traffic light',value:5200,fragile:true,breakV:2.4,mat:'glass',cat:'ulice'});t.vs=.035;const p=cy(.06,.07,3.2,MT.black,x,1.6,z);p.userData.noVox=1;SC(ST_,x,z,.08,0,3.2);
+ own(t,bx(.3,.85,.28,MT.black,x,3.05,z));for(const[k,c]of[[0,0xff2a1a],[1,0xffb01a],[2,0x2aff5a]])own(t,mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:c,toneMapped:false}),x,3.32-k*.26,z-.15,world,false));SB(t,x,3.05,z,.32,.9,.3);},x,z,ang);}
+function planter(x,z){const t=T({name:'Flower planter',value:900,tough:900,cat:'ulice'});t.vs=.05;const st=bx(1.2,.55,.6,mat({color:0x8a8478,roughness:.95}),x,.28,z);st.userData.vm='stone';own(t,st);
+ for(let k=0;k<7;k++){const f=mesh(new THREE.SphereGeometry(.1,8,6),mat({color:[0xe0304a,0xf0c020,0xe070d0][k%3],roughness:.8}),x-.45+k*.15,.62+(k%2)*.05,z+(k%3-1)*.15);own(t,f);}SB(t,x,.3,z,1.2,.6,.6);}
+function kiosk(x,z,ang){yawBuild(()=>{const t=T({name:'Newspaper kiosk',value:14000,tough:2600,mat:'wood',cat:'ulice'});t.vs=.06;const g=T({name:'Kiosk window',value:1800,fragile:true,breakV:3,mat:'glass',cat:'ulice'});g.vs=.04;
+ const gr=mat({color:0x1f4a32,roughness:.6});own(t,bx(2.2,1,1.6,gr,x,.5,z),bx(2.2,.9,.1,gr,x,2.05,z+.75),bx(2.4,.12,1.9,gr,x,2.5,z),bx(.1,1.5,1.6,gr,x-1.05,1.75,z),bx(.1,1.5,1.6,gr,x+1.05,1.75,z));
+ own(g,bx(2,1,.03,mat({color:0xd8eef8,transparent:true,opacity:.28}),x,1.55,z-.75));
+ for(let k=0;k<8;k++)own(t,bx(.22,.3,.02,mat({color:[0xe03030,0xf0f0f0,0x2a6ad8,0xf0c020][k%4],roughness:.6}),x-.8+k*.23,1.25,z-.6));
+ const sg=mesh(new THREE.PlaneGeometry(2,.3),new THREE.MeshBasicMaterial({map:signTex(['NEWS · SWEETS · LOTTO'],'#1f4a32','#f4e6a0',512,76,'bold 40px Arial'),toneMapped:false}),x,2.35,z-.96,world,false);sg.rotation.y=Math.PI;own(t,sg);
+ SB(t,x,1.25,z,2.3,2.5,1.7);},x,z,ang);}
+function kebabVan(x,z,ang){yawBuild(()=>{const t=T({name:'Kebab van',value:38000,tough:5000,mat:'metal',cat:'ulice'});t.vs=.09;t.vcap=9000;t.boom={E:30,r:3.4,pow:10};
+ const w=mat({color:0xf2efe6,roughness:.4}),r=mat({color:0xc41a1a,roughness:.5});own(t,bx(2,1.9,4.2,w,x,1.35,z),bx(2.02,.35,4.22,r,x,.65,z),bx(1.6,.6,.05,MT.black,x,1.6,z-2.11));
+ for(const[sx,zz]of[[-1,-1.4],[1,-1.4],[-1,1.4],[1,1.4]]){const wh=cy(.34,.34,.24,MT.rubber,x+sx*.95,.34,z+zz);wh.rotation.z=Math.PI/2;own(t,wh);}
+ const sg=mesh(new THREE.PlaneGeometry(3,.45),new THREE.MeshBasicMaterial({map:signTex(["SULTAN'S KEBABS · OPEN LATE"],'#c41a1a','#fff6c0',512,76,'bold 34px Arial'),toneMapped:false}),x-1.012,2.1,z,world,false);sg.rotation.y=-Math.PI/2;own(t,sg);
+ const hatch=bx(.05,.8,2.6,MT.black,x-1.01,1.45,z);own(t,hatch);
+ const dn=T({name:'Doner kebab',value:120,fragile:true,breakV:1.5,mat:'wood',cat:'ulice'});dn.vs=.025;const mt=cy(.13,.17,.6,mat({color:0x8a4a22,roughness:.9}),x-.7,1.5,z+.6);own(dn,mt);SC(dn,x-.7,z+.6,.17,1.2,1.8);
+ const gb=T({name:'Gas bottle',value:90,tough:120,mat:'metal',cat:'ulice'});gb.boom={E:3,r:3,pow:10};gb.vs=.03;own(gb,cy(.16,.16,.6,mat({color:0x2a6ad8,roughness:.5,metalness:.3}),x-1.25,.3,z-1.6));SC(gb,x-1.25,z-1.6,.16,0,.6);
+ SB(t,x,1.3,z,2.05,2.3,4.25);},x,z,ang);}
+function shopFront(x,z,ang,label,bg){yawBuild(()=>{const t=T({name:'Shop window',value:5600,fragile:true,breakV:3.5,mat:'glass',cat:'ulice'});t.vs=.05;
+ const gl=bx(3.2,1.9,.04,mat({color:0xffe0b0,transparent:true,opacity:.28,emissive:0x8a6a3a,emissiveIntensity:.25}),x,1.35,z);own(t,gl);
+ const sg=mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshBasicMaterial({map:signTex([label],bg||'#202a40','#f4e6c0',512,76,'bold 38px Georgia'),toneMapped:false}),x,2.6,z-.04,world,false);sg.rotation.y=Math.PI;own(t,sg);
+ const ins=bx(3,1.5,.6,mat({color:0x3a2a20,roughness:.9,emissive:0xffb060,emissiveIntensity:.18}),x,1.15,z+.4);ins.userData.noVox=1;
+ const st=T({name:'Shop display',value:2400,tough:200,cat:'ulice'});st.vs=.04;for(let k=0;k<6;k++)own(st,bx(.3,.35,.25,mat({color:[0xe0b040,0xd04040,0x40a0d0,0x60c060][k%4],roughness:.6}),x-1.2+k*.48,.7,z+.25));SB(st,x,.7,z+.25,3,.4,.3);
+ SB(t,x,1.35,z,3.2,1.9,.08);},x,z,ang);}
+function newsCrew(x,z){const v=car('Live news van',x,z,0xf0f0f0,120000,null);v.boom={E:40,r:3.2,pow:10};const dish=T({name:'Satellite dish',value:22000,fragile:true,breakV:3,mat:'metal',cat:'ulice'});dish.vs=.04;
+ const d=mesh(new THREE.SphereGeometry(.45,16,8,0,Math.PI*2,0,Math.PI*.35),mat({color:0xe8e8e8,metalness:.4,roughness:.4,side:THREE.DoubleSide}),x,2.15,z+.6);d.rotation.x=-1;own(dish,d);SC(dish,x,z+.6,.45,1.8,2.5);
+ const sg=mesh(new THREE.PlaneGeometry(2,.36),new THREE.MeshBasicMaterial({map:signTex(['CHANNEL 9 · LIVE'],'#d01818','#fff',512,92,'bold 54px Arial'),toneMapped:false}),x+.912,1.2,z+.4,world,false);sg.rotation.y=Math.PI/2;own(v,sg);
+ const rp=mk('Reporter Gemma',x+2.1,z-1.6,face(x+2.1,z-1.6,0,0),'stand',{shirt:0xc2477a,hair:0xb8862e});const cm=mk('Cameraman Dev',x+2.6,z-.6,face(x+2.6,z-.6,0,0),'stand',{shirt:0x2a2a2a});
+ const cam=T({name:'TV camera',value:45000,fragile:true,breakV:3,mat:'glass',cat:'ulice'});cam.vs=.03;const cx=x+2.45,cz=z-.25;own(cam,bx(.2,.25,.45,MT.black,cx,1.55,cz),cy(.06,.08,.15,mat({color:0x1a1a2a,metalness:.8}),cx,1.55,cz-.28));SB(cam,cx,1.55,cz,.22,.28,.5);}
+function civCar(name,x,z,ang,col){yawBuild(()=>{car(name,x,z,col,95000,null);},x,z,ang);}
+
+/* ---- chapter 2 & 3: the square outside the pub, you and your table in the middle ---- */
+let ST_=null;
+function streetEnv(r2,ST,ARMY){ST_=ST;
+ const bg=new THREE.Color(ARMY?0x0b0f16:0x070a15);scene.background=bg;scene.fog=new THREE.Fog(bg,24,56);
  const moon=new THREE.DirectionalLight(0xb9c8ff,ARMY?.55:.45);moon.position.set(-9,16,-4);scene.add(moon);
- spot.intensity=spot.userData.base=1.2;spot.color.setHex(0xffe2b0);
- // --- ground: asphalt square in front of the pub, a pavement along the pub, road markings
+ spot.intensity=spot.userData.base=1.25;spot.color.setHex(0xd8b8ff);
  const asph=ctex(512,512,(g,w,h)=>{g.fillStyle='#1b1c20';g.fillRect(0,0,w,h);for(let i=0;i<16000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'0,0,0':'190,190,190'},${.04+r2()*.06})`;g.fillRect(r2()*w,r2()*h,2,2);}
-  for(let i=0;i<6;i++){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.beginPath();g.moveTo(r2()*w,r2()*h);for(let k=0;k<5;k++)g.lineTo(r2()*w,r2()*h);g.stroke();}},[14,14]);
- const gnd=mesh(new THREE.PlaneGeometry(70,70),mat({map:asph,roughness:.95}),0,.001,12,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
- const paveT=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a4742';g.fillRect(0,0,w,h);g.strokeStyle='#2e2c29';g.lineWidth=4;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,k*64);g.lineTo(w,k*64);g.stroke();g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,h);g.stroke();}for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${r2()*.12})`;g.fillRect(r2()*w,r2()*h,3,3);}},[24,2]);
- const pv=mesh(new THREE.PlaneGeometry(36,7),mat({map:paveT,roughness:.9}),0,.006,-2.4,world,false);pv.rotation.x=-Math.PI/2;pv.receiveShadow=true;
- const kerb=bx(36,.12,.22,mat({color:0x8a857c,roughness:.8}),0,.06,1.1);kerb.userData.noVox=1;
+  for(let i=0;i<6;i++){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.beginPath();g.moveTo(r2()*w,r2()*h);for(let k=0;k<5;k++)g.lineTo(r2()*w,r2()*h);g.stroke();}},[16,16]);
+ const gnd=mesh(new THREE.PlaneGeometry(90,90),mat({map:asph,roughness:.95}),0,.001,0,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
+ const paveT=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a4742';g.fillRect(0,0,w,h);g.strokeStyle='#2e2c29';g.lineWidth=4;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,k*64);g.lineTo(w,k*64);g.stroke();g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,h);g.stroke();}for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${r2()*.12})`;g.fillRect(r2()*w,r2()*h,3,3);}},[6,6]);
+ // a paved island in the middle of the junction – the table stands on it
+ const isl=mesh(new THREE.PlaneGeometry(7.4,5.6),mat({map:paveT,roughness:.9}),0,.006,0,world,false);isl.rotation.x=-Math.PI/2;isl.receiveShadow=true;
+ const kM=mat({color:0x8a857c,roughness:.8});for(const s of[-1,1]){bx(7.6,.12,.2,kM,0,.06,s*2.85).userData.noVox=1;bx(.2,.12,5.6,kM,s*3.75,.06,0).userData.noVox=1;}
+ // pavements along the house fronts
+ for(const s of[-1,1]){const a=mesh(new THREE.PlaneGeometry(30,3.4),mat({map:paveT,roughness:.9}),0,.005,s*12.6,world,false);a.rotation.x=-Math.PI/2;const b=mesh(new THREE.PlaneGeometry(3.4,30),mat({map:paveT,roughness:.9}),s*12.6,.005,0,world,false);b.rotation.x=-Math.PI/2;}
  const lineM=new THREE.MeshBasicMaterial({color:ARMY?0x8a7a3a:0xd8d4c8});
- for(let x=-16;x<=16;x+=3){const l=mesh(new THREE.PlaneGeometry(1.6,.14),lineM,x,.008,4.4,world,false);l.rotation.x=-Math.PI/2;}
- if(!ARMY)for(let k=0;k<7;k++){const z=mesh(new THREE.PlaneGeometry(.55,2.6),lineM,-3+k*1,.008,2.6,world,false);z.rotation.x=-Math.PI/2;}// zebra crossing
- // --- the pub you just ran out of: O'Malley's front, lit windows, open door, police tape across it
- const facT=ctex(1024,300,(g,w,h)=>{g.fillStyle='#173426';g.fillRect(0,0,w,h);g.fillStyle='#0e2218';for(let x=0;x<w;x+=64)g.fillRect(x,0,4,h);
-  g.fillStyle='#1a1208';g.fillRect(0,0,w,46);g.fillStyle='#e8c25a';g.font='bold 34px Georgia';g.textAlign='center';g.fillText("O'MALLEY'S  ·  FREE HOUSE  ·  EST. 1887",w/2,34);
-  for(const x0 of[70,250,690,870]){g.fillStyle='#ffcf7a';g.fillRect(x0,92,150,130);g.fillStyle='rgba(120,40,10,.35)';g.fillRect(x0,92,150,130);g.strokeStyle='#0c1a12';g.lineWidth=8;g.strokeRect(x0,92,150,130);g.beginPath();g.moveTo(x0+75,92);g.lineTo(x0+75,222);g.moveTo(x0,157);g.lineTo(x0+150,157);g.stroke();
-   g.fillStyle='rgba(140,0,0,.55)';for(let i=0;i<5;i++){g.beginPath();g.ellipse(x0+20+r2()*110,100+r2()*110,6+r2()*16,4+r2()*12,r2()*3,0,7);g.fill();}}// blood on the glass
-  g.fillStyle='#ffd99a';g.fillRect(450,80,124,220);g.fillStyle='#0c1a12';g.fillRect(442,72,140,10);
-  g.save();g.translate(512,170);g.rotate(-.12);g.fillStyle='#f1d21b';g.fillRect(-300,-12,600,24);g.fillStyle='#111';g.font='bold 15px Arial';g.textAlign='center';for(const x of[-150,150])g.fillText('POLICE LINE – DO NOT CROSS',x,5);g.restore();});
- const roofM=mat({color:0x2a2420,roughness:.9});// the pub front behind you is gone: open pavement and darkness
- // --- terraced houses on both sides and across the square
- const winT=(c1,lit)=>ctex(256,512,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);for(let y=30;y<h-60;y+=120)for(const x of[30,150]){const on=r2()<lit;g.fillStyle=on?'#ffd08a':'#141820';g.fillRect(x,y,76,86);g.strokeStyle='#e8e2d4';g.lineWidth=6;g.strokeRect(x,y,76,86);}},[3,1]);
+ for(let v=-10;v<=10;v+=3){if(Math.abs(v)<4.5)continue;for(const s of[-1,1]){const l=mesh(new THREE.PlaneGeometry(1.6,.14),lineM,v,.008,s*0,world,false);l.rotation.x=-Math.PI/2;const m=mesh(new THREE.PlaneGeometry(.14,1.6),lineM,0,.008,v,world,false);m.rotation.x=-Math.PI/2;}}
+ for(const s of[-1,1])for(let k=0;k<6;k++){const z=mesh(new THREE.PlaneGeometry(.55,2.4),lineM,-2.5+k,.008,s*9.6,world,false);z.rotation.x=-Math.PI/2;const z2=mesh(new THREE.PlaneGeometry(2.4,.55),lineM,s*9.6,.008,-2.5+k,world,false);z2.rotation.x=-Math.PI/2;}// zebra crossings on all four arms
+ const roofM=mat({color:0x2a2420,roughness:.9});
+ const winT=(c1,lit)=>ctex(256,512,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);for(let y=30;y<h-160;y+=120)for(const x of[30,150]){const on=r2()<lit;g.fillStyle=on?'#ffd08a':'#141820';g.fillRect(x,y,76,86);g.strokeStyle='#e8e2d4';g.lineWidth=6;g.strokeRect(x,y,76,86);}},[3,1]);
  const house=(x,z,w,d,h,c)=>{const t=winT(c,.35);const m=bx(w,h,d,mat({map:t,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12}),x,h/2,z);m.userData.noVox=1;SB(ST,x,h/2,z,w,h,d);bx(w+.2,.3,d+.2,roofM,x,h+.15,z).userData.noVox=1;};
- [[-14.5,4,6,8,8,'#5a3326'],[-14.5,13,6,9,9,'#4a3a30'],[-14.5,22.5,6,10,7.5,'#5c4436'],[14.5,4,6,8,7.5,'#3d4450'],[14.5,13,6,9,9.5,'#5a3326'],[14.5,22.5,6,10,8,'#4a3a30'],[-6,29,10,4,10,'#3d4450'],[6,29,10,4,8.5,'#5c4436']].forEach(a=>house(...a));
- // --- street lamps: glass heads that break and go dark
- const lamp=(x,z)=>{const post=cy(.06,.09,4.6,MT.black,x,2.3,z);post.userData.noVox=1;SC(ST,x,z,.1,0,4.6);const arm=bx(.7,.06,.06,MT.black,x+(x<0?.35:-.35),4.55,z);arm.userData.noVox=1;
-  const t=T({name:'Street lamp',value:2400,fragile:true,breakV:1.2,mat:'glass',deb:'tumble',glassy:true,cat:'ulice'});const hx=x+(x<0?.7:-.7);
+ // terraces on all four sides of the square, gaps where the four streets run off
+ for(const s of[-1,1]){house(-10.5,s*17,9,6,8+r2()*2,'#5a3326');house(10.5,s*17,9,6,7.5+r2()*2,'#3d4450');house(s*17,-10.5,6,9,8+r2()*2,'#4a3a30');house(s*17,10.5,6,9,7.5+r2()*2,'#5c4436');}
+ // O'Malley's on the corner – the pub you just ran out of, door wide open
+ {const ft=ctex(512,256,(g,w,h)=>{g.fillStyle='#173426';g.fillRect(0,0,w,h);g.fillStyle='#1a1208';g.fillRect(0,0,w,40);g.fillStyle='#e8c25a';g.font='bold 28px Georgia';g.textAlign='center';g.fillText("O'MALLEY'S",w/2,30);for(const x0 of[40,330]){g.fillStyle='#ffcf7a';g.fillRect(x0,80,140,110);g.fillStyle='rgba(140,0,0,.6)';for(let i=0;i<4;i++){g.beginPath();g.ellipse(x0+20+r2()*100,90+r2()*90,6+r2()*14,4+r2()*10,r2()*3,0,7);g.fill();}}g.fillStyle='#ffd99a';g.fillRect(210,70,92,186);});
+  const f=mesh(new THREE.PlaneGeometry(8.6,4.3),mat({map:ft,emissive:0xffffff,emissiveMap:ft,emissiveIntensity:.2,roughness:.85}),-10.5,2.15,-13.98,world,false);f.userData.noVox=1;plight(0xffc47a,1.2,7,-10.5,1.6,-12.8);}
+ // shop fronts along the terraces facing the square
+ const SH=[['FISH & CHIPS','#1a3a6a'],['BOOKIES · 3/1','#2a5a2a'],['PAWNBROKER','#6a1a1a'],['LAUNDERETTE','#3a3a5a'],['OFF-LICENCE','#5a3a1a'],['BARBER','#1a1a1a'],['PHARMACY','#1a5a4a']];
+ [[10.5,-13.9,0],[-7.5,13.9,Math.PI],[10.5,13.9,Math.PI],[13.9,-10.5,Math.PI/2],[13.9,10.5,Math.PI/2],[-13.9,-10.5,-Math.PI/2],[-13.9,10.5,-Math.PI/2]].forEach(([x,z,a],i)=>shopFront(x,z,a,SH[i][0],SH[i][1]));
+ // street lamps: glass heads that break and go dark – one on every corner of the island and every corner of the square
+ const lamp=(x,z)=>{const dx=-Math.sign(x)*.7,post=cy(.06,.09,4.6,MT.black,x,2.3,z);post.userData.noVox=1;SC(ST,x,z,.1,0,4.6);const arm=bx(.7,.06,.06,MT.black,x+dx/2,4.55,z);arm.userData.noVox=1;
+  const t=T({name:'Street lamp',value:2400,fragile:true,breakV:1.2,mat:'glass',deb:'tumble',glassy:true,cat:'ulice'});const hx=x+dx;
   const sh=cy(.08,.24,.2,mat({color:0x22262a,metalness:.6,roughness:.4}),hx,4.48,z);const bulb=mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false}),hx,4.32,z,world,false);own(t,sh,bulb);SC(t,hx,z,.25,4.2,4.6);t.glow=bulb;t.light=plight(0xffa850,LOW?1.2:1.6,15,hx,4.2,z);};
- [[-10,1],[10,1],[-10,13],[10,13]].forEach(a=>lamp(...a));
- // --- the garden wall: the pool table's job now – the balls sit on its flat coping, the cue does the rest
- const brickT=ctex(256,128,(g,w,h)=>{g.fillStyle='#3a2018';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=-(y/32%2)*32;x<w;x+=64){const v=r2();g.fillStyle=`rgb(${110+v*50|0},${48+v*20|0},${34+v*14|0})`;g.fillRect(x+3,y+3,58,26);}},[4,1]);
- const conT=ctex(256,256,(g,w,h)=>{g.fillStyle='#5e5c57';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'40,40,38':'190,188,180'},${.05+r2()*.12})`;g.fillRect(r2()*w,r2()*h,2,2);}g.strokeStyle='rgba(40,38,34,.5)';g.lineWidth=2;for(const x of[85,171])g.strokeRect(x,-2,1,h+4);for(let k=0;k<6;k++){g.beginPath();g.moveTo(r2()*w,r2()*h);g.lineTo(r2()*w,r2()*h);g.stroke();}g.fillStyle='rgba(120,0,0,.35)';for(let k=0;k<4;k++){g.beginPath();g.arc(r2()*w,r2()*h,4+r2()*10,0,7);g.fill();}},[3,1]);
- const bm=mat({map:conT,roughness:.95}),cm=mat({color:0x4e4c48,roughness:.9});// poured concrete: a proper barrier
- const w1=bx(W2*2,TOP-.07,D2*2,bm,0,(TOP-.07)/2,0),cap=bx(W2*2+.08,.07,D2*2+.08,cm,0,TOP-.035,0);w1.userData.vm='stone';cap.userData.vm='stone';own(TABLE,w1,cap);SB(TABLE,0,TOP/2,0,W2*2+.08,TOP,D2*2+.08);TABLE.vs=.05;
- {const pl=bx(W2*2+.7,.1,D2*2+.4,cm,0,.05,-.15);pl.userData.noVox=1;pl.receiveShadow=true;SB(ST,0,.05,-.15,W2*2+.7,.1,D2*2+.4);}// a concrete plinth that runs out into the pavement
- if(ARMY)for(const sx of[-1,1]){const b=bx(.5,.18,.32,mat({color:0x8a7a55,roughness:1}),sx*(W2+.5),.09,-.5);b.userData.noVox=1;}
-}
+ [[-3.6,-2.7],[3.6,-2.7],[-3.6,2.7],[3.6,2.7],[-11,-11],[11,-11],[-11,11],[11,11]].forEach(a=>lamp(...a));
+ // furniture all round the square
+ busShelter(-6.5,-12.2,0);busShelter(12.2,4.8,Math.PI/2);phoneBox(-2.6,-12.4);postBox(2.4,-12.2);kiosk(6.2,-12,0);
+ hydrant(4.6,-3.8);hydrant(-4.6,3.8);trafficLight(-4.4,-3.4,0);trafficLight(4.4,3.4,Math.PI);
+ for(const[x,z]of[[-12.2,-6],[-12.2,-5.3],[12.2,-6.4],[-8,12.3],[-7.3,12.3],[6.6,12.3]])wheelieBin(x,z,[0x24402a,0x1e2a4a,0x5a1a1a][Math.abs(Math.round(x+z))%3]);
+ parkBench(-12.3,2,Math.PI/2);parkBench(2,12.4,Math.PI);planter(0,-3.5);planter(0,3.5);
+ kebabVan(-12,-.5+(ARMY?-2:4),0);
+ if(!ARMY)newsCrew(9.6,9.6);else{civCar('Burnt-out hatchback',9.4,9.4,.3,0x3a3a3a);}
+ civCar('Parked hatchback',-9.5,9,-.25,0x2a5a8a);}
+
+function buildPolice(r2){
+ // the cordon closes round you: cars nose to tail on every side, the riot van and the generator behind them
+ policeCar('Police car 1',-6.8,4.2,.6);policeCar('Police car 2',0,7.4,Math.PI/2);policeCar('Police car 3',6.8,4.2,-.6);policeCar('Police car 4',7.4,-3.6,.45);policeCar('Police car 5',0,-7.4,Math.PI/2);policeCar('Police car 6',-7.4,-3.6,-.45);
+ riotVan(-10.6,1.4);floodTower(10.4,-1);
+ for(const d of[30,90,150,210,270,330]){const[x,z]=RG(d,5);barrier(x,z,tang(d));}
+ for(const d of[0,60,120,180,240,300]){const[x,z]=RG(d,4.4);cone(x,z);}
+ const N=['Davies','Okafor','Lynch','Shah','Murray','Byrne','Walsh','Hughes','Kowalski','Doyle','Patel','Brennan','Quinn','Adeyemi','Reilly','Novak'];
+ N.forEach((n,k)=>{const d=k*22.5+11,r=k%2?6.4:5.7;const[x,z]=RG(d,r);trooper('PC '+n,x,z);});
+ for(const[x,z,n]of[[-10.4,-6.4,'PC Gallagher'],[10.6,6,'PC Ward'],[-3,10.2,'PC Kerr'],[3.4,-10.2,'PC Flynn']])trooper(n,x,z);
+ const sg=trooper('Sergeant Hale',0,5.2,{shirt:0x10141c,base:-.9});const mg=mesh(new THREE.CylinderGeometry(.035,.11,.26,14,1,true),mat({color:0xf0f0f0,roughness:.4,side:THREE.DoubleSide}),0,-.6,.08,sg.arms[0]);mg.rotation.x=Math.PI;sg.arms[0].rotation.x=-1.7;
+ frozenShots(22);}
+
+function buildArmy(r2){
+ tank(0,11.2);
+ yawBuild(()=>{const b=car('Army jeep 1',-7.2,5.2,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},-7.2,5.2,.6);
+ yawBuild(()=>{const b=car('Army jeep 2',7.2,-5.2,0x4b5233,90000,null);b.boom={E:40,r:3.2,pow:10};},7.2,-5.2,.6);
+ armyTruck(-10.6,-3.4,0);armyTruck(10.6,4.6,0);
+ for(const d of[0,45,90,135,180,225,270,315]){const[x,z]=RG(d,4.9);sandbags(x,z,6,tang(d));}
+ drum(-4,7.4);drum(-3.4,7.8,0x4b5233);drum(-3.8,8.3);drum(4.6,-7.6);drum(5.2,-7.9,0x4b5233);drum(-8.6,-7.8);drum(8.4,8.2,0x4b5233);
+ crate(3.2,7.6,0);crate(3.2,8.15,0);crate(-5.2,-7.4,0);crate(-5.2,-6.85,0);crate(8.6,-1.6,Math.PI/2);
+ searchlight(-8.6,8.6);searchlight(8.6,-8.6);searchlight(-9.2,-9.2);searchlight(9.4,9.4);
+ // a field command post: tent, radio, the officers' map table
+ {const t=T({name:'Command tent',value:6000,tough:300,cat:'ulice'});t.vs=.08;const c=mat({color:0x5d6240,roughness:1});const a=bx(3.6,.08,3,c,0,2.2,-10.4),w1=bx(3.6,2.2,.05,c,0,1.1,-11.9);[a,w1].forEach(m=>m.userData.vm='cloth');own(t,a,w1);for(const sx of[-1,1]){const s=bx(.05,2.2,3,c,sx*1.8,1.1,-10.4);s.userData.vm='cloth';own(t,s);}SB(t,0,1.1,-11.9,3.6,2.2,.1);
+  const r=T({name:'Field radio',value:12000,fragile:true,breakV:2.5,mat:'glass',cat:'ulice'});r.vs=.03;own(r,bx(.5,.35,.3,mat({color:0x3a4028,roughness:.7}),-.8,.95,-10.6),cy(.01,.01,.9,MT.black,-.95,1.5,-10.6));SB(r,-.8,.95,-10.6,.5,.35,.3);
+  const mt=T({name:'Map table',value:1400,tough:200,cat:'ulice'});mt.vs=.04;own(mt,bx(1.6,.05,1,mat({color:0x6a4a2a,roughness:.8}),.6,.78,-10.3),bx(1.4,.01,.8,mat({map:signTex(['SECTOR 7'],'#d8cca0','#3a3020',256,160,'bold 30px Arial')}),.6,.81,-10.3));for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])own(mt,bx(.05,.76,.05,MT.black,.6+sx*.7,.38,-10.3+sz*.42));SB(mt,.6,.6,-10.3,1.6,.4,1);}
+ // a machine-gun nest on the far corner
+ {sandbags(-9.6,9.4,5,tang(135));const t=T({name:'Machine gun',value:24000,tough:900,mat:'metal',cat:'ulice'});t.vs=.03;own(t,cy(.04,.04,1.1,MT.black,-9.1,.75,8.9),bx(.18,.2,.4,MT.black,-9.3,.72,9.1),cy(.02,.02,.5,MT.black,-9.3,.35,9.1));SB(t,-9.2,.7,9,.4,.4,.8);}
+ {const pts=[];for(let k=0;k<720;k++){const a=k/720*Math.PI*2,R0=8.2,x=Math.cos(a)*R0,z=Math.sin(a)*R0,q=k*.55;pts.push(new THREE.Vector3(x+Math.cos(a)*Math.sin(q)*.22,.3+Math.cos(q)*.24,z+Math.sin(a)*Math.sin(q)*.22));}const wl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9a9a9a}));world.add(wl);}// coiled razor wire right round the square
+ const N=['Reid','Mensah','Clarke','Novak','Ahmed','Brennan','Taylor','Evans','Gallagher','Morris','Okoro','Hayes','Lindqvist','Rossi','Kaur','Doherty'];
+ N.forEach((n,k)=>{const d=k*22.5,r=k%2?6.6:6;const[x,z]=RG(d,r);trooper('Pte '+n,x,z);});
+ for(const[x,z,n]of[[-1.6,9.4,'Cpl Foster'],[1.8,9.4,'Cpl Iqbal'],[-9.4,-.6,'Cpl Byrne'],[9.6,.8,'Cpl Moreau'],[2.2,-9.6,'Sgt Price']])trooper(n,x,z);
+ trooper('Lt. Ashworth',-.8,-9.2,{shirt:0x3e4828,base:-.6});
+ frozenShots(30,0xffe08a);}
 
 /* ================= CHAPTERS 4–6: the leprechaun lair, the giant, the flying saucer ================= */
 OUT.fl=[];OUT.giant=null;
@@ -1084,19 +1176,18 @@ function lairEnv(r2,ST,W2,D2){
  for(const[x,z,r]of[[-6.5,12.5,1.8],[6.8,12.8,1.6]]){const rb=mesh(new THREE.TorusGeometry(r,.12,8,30,Math.PI),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,toneMapped:false,vertexColors:false}),x,0,z,world,false);rb.material.color.setHSL(r*.3%1,.9,.6);rb.userData.noVox=1;}
  {const t=T({name:'Poitín still',value:4200,tough:900,mat:'metal',cat:'ulice'});t.boom={E:5,r:3.8,pow:11};t.vs=.05;const cu=mat({color:0xb86a2a,metalness:.9,roughness:.35});own(t,mesh(new THREE.SphereGeometry(.55,16,12),cu,8.6,.75,6.2),cy(.06,.1,.9,cu,8.6,1.6,6.2),cy(.08,.08,.5,cu,8.2,.25,6.2));SC(t,8.6,6.2,.56,0,2);}
  poitin(-8.2,5.4);poitin(-7.6,5.9);poitin(9.2,7.6);
- {const t=T({name:'Bubbling cauldron',value:2600,tough:900,mat:'metal',cat:'ulice'});t.vs=.05;const k=mesh(new THREE.SphereGeometry(.5,16,12,0,Math.PI*2,Math.PI*.35,Math.PI*.65),mat({color:0x151517,metalness:.5,roughness:.5}),-2.5,.55,8.2);
-  const gr=mesh(new THREE.CircleGeometry(.4,16),mat({color:0x6aff3a,emissive:0x3aff1a,emissiveIntensity:1}),-2.5,.78,8.2);gr.rotation.x=-Math.PI/2;own(t,k,gr);SC(t,-2.5,8.2,.5,0,.85);
-  const fl=plight(0xff7a2a,1.8,7,-2.5,.5,8.2);OUT.fl.push(fl);const fire=mesh(new THREE.ConeGeometry(.25,.5,8),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending}),-2.5,.2,8.2,world,false);fire.userData.noVox=1;}
+ {const t=T({name:'Bubbling cauldron',value:2600,tough:900,mat:'metal',cat:'ulice'});t.vs=.05;const k=mesh(new THREE.SphereGeometry(.5,16,12,0,Math.PI*2,Math.PI*.35,Math.PI*.65),mat({color:0x151517,metalness:.5,roughness:.5}),-6,.55,7.2);
+  const gr=mesh(new THREE.CircleGeometry(.4,16),mat({color:0x6aff3a,emissive:0x3aff1a,emissiveIntensity:1}),-6,.78,7.2);gr.rotation.x=-Math.PI/2;own(t,k,gr);SC(t,-6,7.2,.5,0,.85);
+  const fl=plight(0xff7a2a,1.8,7,-6,.5,7.2);OUT.fl.push(fl);const fire=mesh(new THREE.ConeGeometry(.25,.5,8),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending}),-6,.2,7.2,world,false);fire.userData.noVox=1;}
  for(const[x,z,s,c]of[[-9.5,9,1.4,0x3affb0],[-8.8,10.2,1,0x5ab0ff],[9.6,10.5,1.3,0xff5ad8],[9,11.6,.9,0x3affb0],[-3.6,4.2,.8,0x5ab0ff],[3.8,4.4,.9,0xff5ad8],[-1,19,1.2,0x3affb0],[7.5,16,1.1,0x5ab0ff]])mushroom(x,z,s,c);
  for(const c of[[-9,1.5,10,0x3affb0],[9.4,1.5,11,0xff5ad8]])plight(c[3],1.4,7,c[0],c[1],c[2]);
  // the throne room: a dais of stone, the Leprechaun King on a golden throne
  bx(5,.8,3.4,RM[0],0,.4,16).userData.noVox=1;SB(ST,0,.4,16,5,.8,3.4);
  {const t=T({name:'Golden throne',value:400000,tough:3000,mat:'metal',cat:'ulice'});t.vs=.06;own(t,bx(1.1,.5,.9,MT.gold,0,1.05,16.2),bx(1.1,1.8,.2,MT.gold,0,1.7,16.65),bx(.12,.5,.9,MT.gold,-.55,1.45,16.2),bx(.12,.5,.9,MT.gold,.55,1.45,16.2),mesh(new THREE.SphereGeometry(.14,12,10),mat({color:0x2aff6a,emissive:0x1aaa3a}),0,2.7,16.65));SB(t,0,1.5,16.4,1.2,1.9,1.1);}
  const kp=plight(0xffd060,1.6,6,0,3,15);
- stoneTable(W2,D2,0x5a5852,0x6e6a60);{const mz=mat({color:0x3f6a2a,roughness:1});for(const sx of[-1,1]){const m=bx(.5,.3,.02,mz,sx*1.1,.35,-D2-.012);m.userData.noVox=1;}}
  // boulders with leprechauns on top
  for(const[x,z,h]of[[-9.6,14,1.3],[9.4,14.6,1.1],[-6.2,3.4,.7]]){bx(1.6,h,1.4,RM[2],x,h/2,z).userData.noVox=1;SB(ST,x,h/2,z,1.6,h,1.4);}
- [['Paddy Óg',-6,0,5],['Fergal',-3.6,0,6.4],['Niamh',-1.2,0,5.4],['Cathal',1.4,0,6],['Mairéad',3.9,0,6.5],['Dónal',6.3,0,5.2],['Brendan',-8.4,0,9.2],['Siobhán',8.4,0,9.8],['Ruairí',-5,0,11.6],['Orla',5.2,0,11.9],['Tadhg',-2.4,0,13.1],['Eoin',2.6,0,13.3],['Lookout Seán',-9.6,1.3,14],['Lookout Fiachra',9.4,1.1,14.6],['Wee Liam',-6.2,.7,3.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
+ [['Lookout Seán',-9.6,1.3,14],['Lookout Fiachra',9.4,1.1,14.6],['Wee Liam',-6.2,.7,3.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
  creature('Leprechaun King Fionn',0,.8,16.2,{pose:'sit',seatH:.75,rot:Math.PI,sc:.75,hat:0xd8a628,beard:0xeaeae0,noClub:true});
  shackles();}
 function glenEnv(r2,ST,W2,D2){
@@ -1114,7 +1205,6 @@ function glenEnv(r2,ST,W2,D2){
  const trunk=mat({color:0x4a3220,roughness:1}),leaf=mat({color:0x2f6a26,roughness:.9});for(const[x,z]of[[-15,4],[16,6],[-18,18],[19,20],[-12,26],[13,28]]){const tr=cy(.35,.5,4,trunk,x,2,z);tr.userData.noVox=1;SC(ST,x,z,.5,0,4);for(let k=0;k<3;k++){const c=mesh(new THREE.SphereGeometry(2-k*.4,14,10),leaf,x+(r2()-.5),4.4+k*1.2,z+(r2()-.5),world,false);c.userData.noVox=1;}}
  const rb=new THREE.Group();world.add(rb);['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#5e35b1'].forEach((c,i)=>{const m=mesh(new THREE.TorusGeometry(26-i*.7,.34,8,60,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.55,toneMapped:false,depthWrite:false}),0,0,0,rb,false);m.userData.noVox=1;});rb.position.set(4,0,44);
  potOfGold("The giant's pot of gold",-9,0,20,3.2,900000);
- stoneTable(W2,D2,0x7a7a72,0x9a968a);
  poitin(-2.4,11.2);poitin(2.6,11);poitin(-1.2,15.8);poitin(4.6,14.6);
  [['Tadhg the Younger',-7,0,7],['Bríd',-4.2,0,8.5],['Colm',4.4,0,8.2],['Áine',7.2,0,7.4],['Lorcan',-6.4,0,14],['Sorcha',6.8,0,14.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
  // the GIANT: a leprechaun 6 m tall, tougher than anyone – shoot him apart piece by piece
@@ -1145,9 +1235,48 @@ function ufoEnv(r2,ST,W2,D2){
   const base=bx(1.2,.9,.6,mat({color:0x3a424c,metalness:.7,roughness:.3}),x,.45,z),scr=bx(1.1,.6,.05,mat({color:[0x2aff9a,0x2ad8ff,0xff4ad8][k%3],emissive:[0x1aaa5a,0x1a8aaa,0xaa1a8a][k%3],emissiveIntensity:1.2,transparent:true,opacity:.65}),x,1.2,z);
   base.rotation.y=scr.rotation.y=-a-Math.PI/2;own(t,base,scr);SB(t,x,.7,z,1.2,1.4,1.2);}
  // the examination table you were strapped to – now your table
- {const[w1,cap]=stoneTable(W2,D2,0x8a96a2,0xc8d4de);const eg=bx(W2*2+.12,.03,D2*2+.12,new THREE.MeshBasicMaterial({color:0x5affc0,toneMapped:false}),0,TOP-.075,0);eg.userData.noVox=1;}
- [['Zib',-6,5.4],['Zab',-3.4,6.6],['Glorp',-1,5.6],['Blip',1.6,6.2],['Krang',4,6.6],['Vleep',6.4,5.6],['Snorx',-7.4,10.6],['Quib',7.6,10.4],['Murk',-3.8,15.2],['Zot',3.6,15.4]].forEach(([n,x,z])=>creature('Space leprechaun '+n,x,0,z,{alien:true}));
- creature('Probe Master Zorg',0,0,9.2,{alien:true,sc:.75,bigHead:1.7,hat:0x8a1ad8});}
+}
+
+/* ---- chapters 4–6: the old builders slide so the table sits in the middle, then fill the side that used to be empty ---- */
+function ringCrew(names,r0,r1,start,fn){names.forEach((n,k)=>{const d=start+k*360/names.length,r=k%2?r1:r0;const[x,z]=RG(d,r);fn(n,x,z,d);});}
+function treasureChest(x,z,ang){yawBuild(()=>{const t=T({name:'Treasure chest',value:120000,tough:900,cat:'ulice'});t.vs=.04;const w=mat({color:0x5a3418,roughness:.8});
+ own(t,bx(.9,.5,.55,w,x,.25,z),bx(.92,.12,.57,MT.gold,x,.5,z),bx(.94,.06,.1,MT.gold,x,.3,z-.28));for(let k=0;k<9;k++)own(t,cy(.05,.05,.02,MT.gold,x-.3+(k%3)*.3,.6+Math.floor(k/3)*.02,z-.12+(k%2)*.15));SB(t,x,.3,z,.9,.6,.55);},x,z,ang);}
+function cobbler(x,z){const t=T({name:"Cobbler's bench",value:2400,tough:300,cat:'ulice'});t.vs=.04;const w=mat({color:0x6a4426,roughness:.85});own(t,bx(1.4,.06,.6,w,x,.55,z),bx(.06,.55,.5,w,x-.62,.27,z),bx(.06,.55,.5,w,x+.62,.27,z),cy(.03,.06,.35,MT.black,x+.3,.75,z));SB(t,x,.4,z,1.4,.6,.6);
+ const sh=T({name:'Pile of tiny shoes',value:3200,tough:60,cat:'ulice'});sh.vs=.025;for(let k=0;k<12;k++){const a=k*1.7,r=.12+(k%4)*.08;const b=bx(.12,.07,.22,mat({color:[0x1a1a1a,0x6a2a12,0x2a5a2a][k%3],roughness:.5}),x+Math.cos(a)*r-.2,.6+(k%3)*.05,z+Math.sin(a)*r*.6);b.rotation.y=a;own(sh,b);own(sh,bx(.05,.03,.02,MT.gold,b.position.x,b.position.y+.04,b.position.z-.08));}SB(sh,x-.2,.65,z,.6,.15,.5);}
+function harp(x,z,ang){yawBuild(()=>{const t=T({name:'Golden harp',value:85000,fragile:true,breakV:3,mat:'metal',cat:'ulice'});t.vs=.03;own(t,bx(.08,1.4,.08,MT.gold,x-.35,.7,z),bx(.8,.08,.08,MT.gold,x,1.36,z),bx(.08,.9,.08,MT.gold,x+.32,.95,z),bx(.7,.08,.1,MT.gold,x,.06,z));for(let k=0;k<8;k++)own(t,cy(.004,.004,1.1-k*.03,mat({color:0xf0e8c0,metalness:.6}),x-.27+k*.08,.75,z));SB(t,x,.7,z,.85,1.4,.15);},x,z,ang);}
+function cloverPot(x,z){const t=T({name:'Pot of four-leaf clover',value:900,fragile:true,breakV:2.5,cat:'ulice'});t.vs=.03;const p=cy(.18,.13,.3,mat({color:0xb0603a,roughness:.8}),x,.15,z);p.userData.vm='stone';own(t,p);for(let k=0;k<6;k++)own(t,mesh(new THREE.SphereGeometry(.07,8,6),mat({color:0x2fae3a,roughness:.7}),x+Math.cos(k)*.1,.36+(k%2)*.05,z+Math.sin(k)*.1));SC(t,x,z,.18,0,.45);}
+function haystack(x,z){const t=T({name:'Haystack',value:400,tough:80,cat:'ulice'});t.vs=.08;const h=mesh(new THREE.SphereGeometry(1.1,14,10,0,Math.PI*2,0,Math.PI/2),mat({color:0xc8a848,roughness:1}),x,0,z);h.scale.y=1.2;h.userData.vm='cloth';own(t,h);SC(t,x,z,1.1,0,1.3);}
+function stoneWall(x,z,ang,n){yawBuild(()=>{const t=T({name:'Dry stone wall',value:1600,tough:2400,cat:'ulice'});t.vs=.08;const RM=rockMats();for(let r=0;r<3;r++)for(let k=0;k<n;k++){const b=bx(.5+Math.random()*.2,.3,.45,RM[(k+r)%3],x-(n-1)*.3+k*.6+(r%2)*.2,.15+r*.3,z);b.userData.vm='stone';own(t,b);}SB(t,x,.45,z,n*.6+.3,.9,.5);},x,z,ang);}
+function well(x,z){const t=T({name:'Wishing well',value:5400,tough:2600,cat:'ulice'});t.vs=.06;const RM=rockMats();const w=cy(.75,.8,.8,RM[2],x,.4,z);w.userData.vm='stone';own(t,w,bx(.08,1.4,.08,mat({color:0x5a3a20}),x-.7,1.1,z),bx(.08,1.4,.08,mat({color:0x5a3a20}),x+.7,1.1,z),bx(1.8,.08,.9,mat({color:0x3a2a1a}),x,1.85,z));SC(t,x,z,.8,0,.85);}
+function celticCross(x,z,ang){yawBuild(()=>{const t=T({name:'Celtic cross',value:30000,tough:9000,cat:'ulice'});t.vs=.07;const m=mat({color:0x8a8a80,roughness:1});const a=bx(.4,2.6,.3,m,x,1.3,z),b=bx(1.3,.35,.3,m,x,2.1,z),r=mesh(new THREE.TorusGeometry(.42,.08,6,18),m,x,2.1,z);[a,b,r].forEach(o=>o.userData.vm='stone');own(t,a,b,r);SB(t,x,1.3,z,.45,2.6,.35);},x,z,ang);}
+function cryoPod(x,z,ang,who){yawBuild(()=>{const t=T({name:'Cryo pod',value:70000,fragile:true,breakV:4,mat:'glass',cat:'ulice'});t.vs=.05;const gm=mat({color:0xbff6ff,transparent:true,opacity:.25,roughness:.05});
+ own(t,bx(1,2.2,.05,gm,x,1.2,z-.45),bx(.05,2.2,.9,gm,x-.5,1.2,z),bx(.05,2.2,.9,gm,x+.5,1.2,z));const fr=bx(1.1,.2,1,MT.chrome,x,.1,z);fr.userData.noVox=1;const tp=bx(1.1,.2,1,MT.chrome,x,2.4,z);tp.userData.noVox=1;SB(t,x,1.2,z-.45,1,2.2,.1);
+ const fg=bx(.9,2,.8,mat({color:0x9af0ff,transparent:true,opacity:.18,emissive:0x2a8aaa,emissiveIntensity:.5}),x,1.15,z);fg.userData.noVox=1;},x,z,ang);
+ mk(who,x,z+.05,face(x,z,0,0)+Math.PI,'stand',{shirt:0xe8e8e8,pants:0x9aa0a8,skin:0xb8d8e8});}
+function alienEggs(x,z){for(let k=0;k<5;k++){const t=T({name:'Alien egg',value:9000,fragile:true,breakV:1.8,cat:'ulice'});t.vs=.025;const a=k*1.25,ex=x+Math.cos(a)*.45,ez=z+Math.sin(a)*.45;const e=mesh(new THREE.SphereGeometry(.2,12,10),mat({color:0x5a8a3a,roughness:.3,emissive:0x2a5a1a,emissiveIntensity:.6,transparent:true,opacity:.85}),ex,.25,ez);e.scale.y=1.35;own(t,e);SC(t,ex,ez,.2,0,.52);}}
+function probeDrone(x,y,z){const t=T({name:'Probe drone',value:28000,fragile:true,breakV:3,mat:'metal',cat:'ulice'});t.vs=.03;own(t,mesh(new THREE.SphereGeometry(.22,14,10),MT.chrome,x,y,z),mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:0xff3a3a,toneMapped:false}),x,y,z+.2,world,false),cy(.005,.02,.45,MT.chrome,x,y-.35,z));SC(t,x,z,.24,y-.6,y+.24);}
+function teleporter(x,z){const t=T({name:'Teleporter pad',value:150000,tough:1200,mat:'metal',cat:'ulice'});t.vs=.05;t.boom={E:6,r:3.2,pow:10};own(t,cy(1,1.1,.25,MT.chrome,x,.12,z),cy(.85,.85,.03,mat({color:0x5affc0,emissive:0x2affa0,emissiveIntensity:1.3}),x,.26,z));SC(t,x,z,1.1,0,.28);
+ const beam=cy(.8,.8,5.8,new THREE.MeshBasicMaterial({color:0x5affc0,transparent:true,opacity:.12,toneMapped:false,depthWrite:false}),x,3.1,z);beam.userData.noVox=1;}
+function holoTable(x,z){const t=T({name:'Star-map hologram',value:65000,fragile:true,breakV:3.5,mat:'glass',cat:'ulice'});t.vs=.04;own(t,cy(.6,.7,.9,mat({color:0x3a424c,metalness:.7,roughness:.3}),x,.45,z));SC(t,x,z,.7,0,.9);
+ const h=mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshBasicMaterial({color:0x5ad8ff,wireframe:true,transparent:true,opacity:.5,toneMapped:false}),x,1.6,z,world,false);h.userData.noVox=1;own(t,h);}
+function dissectTray(x,z){const t=T({name:'Dissection tray',value:6000,tough:200,mat:'metal',cat:'ulice'});t.vs=.03;own(t,bx(1.2,.05,.6,MT.chrome,x,.9,z),cy(.04,.04,.88,MT.chrome,x,.44,z));for(let k=0;k<6;k++)own(t,bx(.03,.02,.22,MT.chrome,x-.4+k*.16,.94,z));own(t,mesh(new THREE.SphereGeometry(.1,10,8),mat({color:0xa01818,roughness:.4}),x+.35,.97,z+.1));SB(t,x,.9,z,1.2,.1,.6);}
+
+function lairMore(){// the side of the cave that used to be behind you
+ cobbler(-2.6,-6.4);treasureChest(2.4,-6.8,.2);treasureChest(6.2,-5.6,-.5);harp(-6.4,-5.8,.7);for(const[x,z]of[[-1.2,-8.2],[.4,-8.4],[4.2,-8.6],[-4.4,-8.8]])cloverPot(x,z);
+ poitin(7.4,-7.6);poitin(-8.6,-6.2);goldHeap(9.2,-3.4,1);goldHeap(-9.4,1.6,1.1);potOfGold('Pot of gold',.2,0,-10.4,1.6);
+ for(const[x,z,s,c]of[[-5.6,-9.6,1.1,0x3affb0],[8.6,-8.2,1.2,0xff5ad8],[-10.2,-3.4,1,0x5ab0ff]])mushroom(x,z,s,c);
+ ringCrew(['Paddy Óg','Fergal','Niamh','Cathal','Mairéad','Dónal','Brendan','Siobhán','Ruairí','Orla','Tadhg','Eoin','Conor','Aoife','Dara','Clodagh'],4.8,6.4,8,(n,x,z)=>creature('Leprechaun '+n,x,0,z));}
+function glenMore(){// behind you: the hillside the lair is cut into – more of the wee folk coming out of it
+ stoneWall(-5.6,-5.4,.15,6);stoneWall(5.8,-5.6,-.2,5);haystack(-9.6,-2.2);haystack(10.2,1.2);well(7.6,-2.6);celticCross(-7.8,-.8,.4);
+ for(const[x,z]of[[-3,-7],[3.4,-7.4],[0,-6.2]])poitin(x,z);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;mushroom(-3+Math.cos(a)*1.1,3.2+Math.sin(a)*1.1,.55,0xff5ad8);}
+ treasureChest(-4.4,-2.8,.6);cloverPot(4,-3);cloverPot(4.6,-3.4);
+ ringCrew(['Cillian','Gráinne','Fiadh','Oisín','Rónán','Saoirse','Darragh','Méabh'],5,6.2,190,(n,x,z)=>creature('Leprechaun '+n,x,0,z));}
+function ufoMore(){// the saucer's deck all round your table
+ cryoPod(-7.4,-5.6,.9,'Frozen farmer Joe');cryoPod(7.4,-5.6,-.9,'Frozen milkmaid Peg');alienEggs(-4.2,-7.6);alienEggs(4.6,-7.4);teleporter(0,-8.2);holoTable(-7.8,1.4);dissectTray(7.6,1.6);
+ probeDrone(-3.2,2.4,-4.2);probeDrone(3.6,2.2,-3.8);probeDrone(-4.4,2.6,3.2);probeDrone(4.2,2.8,3.4);
+ ringCrew(['Zib','Zab','Glorp','Blip','Krang','Vleep','Snorx','Quib','Murk','Zot','Flarn','Yix','Pleeb','Grotz'],4.6,6.2,15,(n,x,z)=>creature('Space leprechaun '+n,x,0,z,{alien:true}));
+ creature('Probe Master Zorg',-2.6,0,4.2,{alien:true,sc:.75,bigHead:1.7,hat:0x8a1ad8});
+ frozenShots(18,0x6aff4a);}
 
 if(!PUB)buildOutdoor();
 for(const t of targets)for(const o of t.objs){o.userData.p0=o.position.clone();}
@@ -1209,7 +1338,7 @@ function contact(s,p){
  const qx=inR?p.x:s.cx+dx/d*s.r,qz=inR?p.z:s.cz+dz/d*s.r,qy=clamp(p.y,s.y0,s.y1);const ex=p.x-qx,ey=p.y-qy,ez=p.z-qz,d2=ex*ex+ey*ey+ez*ez;if(d2>R*R)return null;const dd=Math.sqrt(d2)||1e-9;return[ex/dd,ey/dd,ez/dd,R-dd];}
 function fric(b,dv){const hs=Math.hypot(b.vx,b.vz);if(hs<=dv){b.vx=0;b.vz=0;}else{const k=(hs-dv)/hs;b.vx*=k;b.vz*=k;}}
 const OUT_TOP=5;// height of the outdoor walls – the upper edge of the playable outside
-const POCKETS=PUB?[[-TW,-TD],[0,-TD],[TW,-TD],[-TW,TD],[0,TD],[TW,TD]]:[],PR=.058,DRAG=.0022,PDEP=TD/10*3;
+const POCKETS=[[-TW,-TD],[0,-TD],[TW,-TD],[-TW,TD],[0,TD],[TW,TD]],PR=.058,DRAG=.0022,PDEP=TD/10*3;
 // a ball whose centre rolls out over the cut-out hole loses the cloth under it and drops (corner holes are a little wider than the middle ones)
 function pocketOf(x,z){for(let k=0;k<POCKETS.length;k++){const[px,pz]=POCKETS[k];if(px?Math.hypot(x-px,z-pz)<.096:Math.abs(x)<.06&&Math.abs(z-pz)<.064)return k;}return -1;}
 const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px?.15:.12))return true;return false;};
@@ -1403,7 +1532,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
   let s=t.vs||(t.person?.0175:Math.max(D.x,D.y,D.z)<.32?.03:Math.max(D.x,D.y,D.z)<1.1?.05:.07);
   let est=bxs.reduce((a,b)=>{const z=b.getSize(V3a);return a+z.x*z.y*z.z;},0)*.6/(s*s*s);const cap=t.vcap||(t.person?60000:Math.max(D.x,D.y,D.z)>2.5?6000:2600);s*=VXQ;est/=VXQ**3;while(est>cap){s*=1.15;est/=1.52;}
   // surfaces land exactly on cube boundaries: the pool table's cloth & cushions on TOP / ±TW / ±TD, everything else top & bottom
-  if(t===TABLE){s=PUB?TD/20:TD/8;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
+  if(t===TABLE){s=TD/20;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
   else if(!t.shell){const n=Math.max(1,Math.round(D.y/s));s=D.y/n;}
   const nx=Math.max(1,Math.ceil(D.x/s-1e-6)),ny=Math.max(1,Math.ceil(D.y/s-1e-6)),nz=Math.max(1,Math.ceil(D.z/s-1e-6));
   if(nx>250||ny>250||nz>250)continue;
@@ -1432,7 +1561,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
   // lift
   let lift=0;for(let q=0;q<n;q++){if(r.cells[q*4+1]!==0)continue;const[x,y,z]=wc(r,q);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const L=H.get(hk(x+dx*HC,y+dy*HC,z+dz*HC));if(!L)continue;
     for(const o of L){const h=(r.s+o.s)/2-1e-4;if(Math.abs(o.x-x)<h&&Math.abs(o.z-z)<h&&o.y<y-r.s*.3&&Math.abs(o.y-y)<h){const need=o.y+o.s/2-(y-r.s/2);if(need>lift&&need<r.s*.95)lift=need;}}}}
-  if(lift>0&&lift<.09)r.O.y+=lift+.0005;
+  if(lift>0&&lift<.09&&r.t!==TABLE)r.O.y+=lift+.0005;// the pool table never moves: its cloth must stay exactly at TOP or the balls sink into it
   for(let q=0;q<n;q++){const[x,y,z]=wc(r,q);if(!r.t.shell&&inStatic(x,y,z)){keep[q]=0;continue;}let bad=false;
    for(let dx=-1;dx<=1&&!bad;dx++)for(let dy=-1;dy<=1&&!bad;dy++)for(let dz=-1;dz<=1&&!bad;dz++){const L=H.get(hk(x+dx*HC,y+dy*HC,z+dz*HC));if(!L)continue;for(const o of L){const h=(r.s+o.s)/2-.002;if(Math.abs(o.x-x)<h&&Math.abs(o.y-y)<h&&Math.abs(o.z-z)<h){bad=true;break;}}}
    if(bad)keep[q]=0;}
@@ -2040,13 +2169,15 @@ const troops=()=>(typeof OUT!=='undefined'?OUT.cops:[]).map(p=>p.t);
 const boomOf=(r,re)=>r.ev.some(e=>e.kind==='boom'&&re.test(targets[e.ti].name));
 SLV_PUB.push({n:15,t:'Nobody survives',d:'Absolute mayhem: every last soul in the pub has to go down. Counts across shots – keep going until the place is empty.',ck:()=>false,acc:r=>killed(r,pubSouls()).map(t=>t.id),need:()=>pubSouls().length,fin:'police',rw:{pow:25}});
 const SLV_POL=[
- {n:3,t:'Put the megaphone down',d:'Outside, the whole street is blue lights. Hit Sergeant Hale – the one with the megaphone.',ck:r=>hitBy(r,byName('Sergeant Hale'),-1),rw:{pow:20}},
+ {n:3,t:'Put the megaphone down',d:'They opened fire – and the cue stopped time and conjured a table. It wants a task done before it gives you more: hit Sergeant Hale, the one with the megaphone.',ck:r=>hitBy(r,byName('Sergeant Hale'),-1),rw:{pow:20}},
  {n:4,t:'Blues and twos',d:'Smash the lightbar on a police car.',ck:r=>anyBrk(r,byName('Police lightbar'))||r.ev.some(e=>e.kind==='hit'&&/^Police lightbar/.test(targets[e.ti].name)&&e.v>3),rw:{ball:1}},
  {n:5,t:'Officer down',d:'Take down two officers in one shot.',ck:r=>killed(r,troops()).length>=2,rw:{pow:20}},
  {n:6,t:'Lights out',d:'Knock out two street lamps in one shot.',ck:r=>byName('Street lamp').filter(t=>r.br[t.id]).length>=2,rw:{ball:1}},
  {n:7,t:'Panda smash',d:'Break the windows of two police cars in one shot.',ck:r=>targets.filter(t=>/^Police car \d windows/.test(t.name)&&(r.br[t.id]||r.E[t.id]>0)).length>=2,rw:{pow:20}},
  {n:8,t:'Up in flames',d:'Blow up a police car.',ck:r=>boomOf(r,/^Police car/),rw:{ball:1}},
  {n:9,t:'Riot van',d:'Blow up the riot van – or the generator next to it.',ck:r=>boomOf(r,/^(Police riot van|Generator)/),rw:{pow:25}},
+ {n:9,t:'Kebab shop closed',d:'Blow up the kebab van – its gas bottle will help.',ck:r=>boomOf(r,/^(Kebab van|Gas bottle)/),rw:{pow:20}},
+ {n:9,t:'Breaking news',d:'Smash the live news crew\'s TV camera or the satellite dish on their van.',ck:r=>byName('TV camera').concat(byName('Satellite dish')).some(t=>r.br[t.id]||r.E[t.id]>0),rw:{pow:20}},
  {n:10,t:'Break the cordon',d:'Take down every officer in the street. Counts across shots.',ck:()=>false,acc:r=>killed(r,troops()).map(t=>t.id),need:()=>troops().length,fin:'army',rw:{ball:1,pow:25}}];
 const SLV_ARMY=[
  {n:6,t:'They sent the army',d:'Hit a soldier.',ck:r=>killed(r,troops()).length>=1||troops().some(t=>r.E[t.id]>0),rw:{pow:20}},
@@ -2056,6 +2187,7 @@ const SLV_ARMY=[
  {n:10,t:'Jeep jam',d:'Blow up both army jeeps in one shot.',ck:r=>['Army jeep 1','Army jeep 2'].every(n=>r.ev.some(e=>e.kind==='boom'&&targets[e.ti].name===n)),rw:{pow:25}},
  {n:11,t:'Fireteam',d:'Take down four soldiers in one shot.',ck:r=>killed(r,troops()).length>=4,rw:{ball:1}},
  {n:12,t:'Tank buster',d:'Blow up the battle tank.',ck:r=>boomOf(r,/^Battle tank/),rw:{pow:30}},
+ {n:12,t:'Radio silence',d:'Smash the field radio in the command tent.',ck:r=>byName('Field radio').some(t=>r.br[t.id]||r.E[t.id]>0),rw:{pow:20}},
  {n:13,t:'Last stand',d:'Take down every soldier. Counts across shots.',ck:()=>false,acc:r=>killed(r,troops()).map(t=>t.id),need:()=>troops().length,fin:'lair',rw:{ball:1,pow:30}}];
 const BPARTS=[['head','Head'],['torso','Torso'],['armL','Left arm'],['armR','Right arm'],['legs','Legs']];
 function partOf(p,x,y,z){const sc=p.g.scale.y,fy=(y-p.g.position.y)/(1.8*sc),dx=x-p.hx,dz=z-p.hz,r=p.rot0,lx=dx*Math.cos(r)-dz*Math.sin(r);if(fy>.84)return'head';if(fy<.45)return'legs';if(Math.abs(lx)>.2*sc)return lx>0?'armL':'armR';return'torso';}
@@ -2069,6 +2201,7 @@ const SLV_LAIR=[
  {n:9,t:'Moonshine',d:'Blow up the poitín still or a barrel of poitín.',ck:r=>boomOf(r,/^(Poitín still|Barrel of poitín)/),rw:{ball:1}},
  {n:10,t:'Wee army',d:'Take down four leprechauns in one shot.',ck:r=>killed(r,troops()).length>=4,rw:{pow:25}},
  {n:11,t:"The King's ransom",d:'Take down Leprechaun King Fionn on his golden throne.',ck:r=>killed(r,byName('Leprechaun King')).length>=1,rw:{ball:1}},
+ {n:11,t:'Cobbled',d:"Scatter the pile of tiny shoes off the cobbler's bench.",ck:r=>byName('Pile of tiny shoes').some(t=>r.br[t.id]||r.E[t.id]>0),rw:{pow:20}},
  {n:12,t:'Out of the lair',d:'Take down every leprechaun in the cave. Counts across shots.',ck:()=>false,acc:r=>killed(r,troops()).map(t=>t.id),need:()=>troops().length,fin:'giant',rw:{pow:30}}];
 const SLV_GIANT=[
  {n:8,t:'Fee-fi-fo-fum',d:'Outside the lair something huge gets up off the grass. Hit the giant leprechaun anywhere.',ck:r=>{const G=G_();return!!G&&r.E[G.t.id]>0;},rw:{pow:20}},
@@ -2084,6 +2217,8 @@ const SLV_UFO=[
  {n:12,t:'Abort mission',d:'Smash three alien consoles in one shot.',ck:r=>byName('Alien console').filter(t=>r.br[t.id]||r.E[t.id]>0).length>=3,rw:{pow:25}},
  {n:13,t:'Probe the prober',d:'Take down Probe Master Zorg.',ck:r=>killed(r,byName('Probe Master')).length>=1,rw:{ball:1}},
  {n:14,t:'Warp core breach',d:'Blow up the reactor core.',ck:r=>boomOf(r,/^Reactor core/),rw:{pow:30}},
+ {n:14,t:'Thaw',d:'Crack open a cryo pod.',ck:r=>byName('Cryo pod').some(t=>r.br[t.id]||r.E[t.id]>0),rw:{pow:20}},
+ {n:14,t:'Egg hunt',d:'Smash three alien eggs in one shot.',ck:r=>byName('Alien egg').filter(t=>r.br[t.id]||r.E[t.id]>0).length>=3,rw:{pow:20}},
  {n:15,t:'Abducted no more',d:'Take down every space leprechaun aboard. Counts across shots.',ck:()=>false,acc:r=>killed(r,troops()).map(t=>t.id),need:()=>troops().length,fin:'end',rw:{pow:40,ball:1}}];
 const SLV={pub:SLV_PUB,police:SLV_POL,army:SLV_ARMY,lair:SLV_LAIR,giant:SLV_GIANT,ufo:SLV_UFO}[SCENE],SKEY=PUB?'story':'story_'+SCENE;
 const CHAPS=[['pub','1 · The pub',SLV_PUB,'story'],['police','2 · Police cordon',SLV_POL,'story_police'],['army','3 · The army',SLV_ARMY,'story_army'],['lair','4 · Leprechaun lair',SLV_LAIR,'story_lair'],['giant','5 · The giant',SLV_GIANT,'story_giant'],['ufo','6 · The flying saucer',SLV_UFO,'story_ufo']];
@@ -2130,7 +2265,7 @@ function openColl(){if(!thumbsDone){const st=phase;makeThumbs();}const s=stats()
 
 /* ---------- game state ---------- */
 let phase='intro',pos=[],saved=null,RES=null,BILL=null,CONS=null,P=null,shake=0,NBALL=1,MAXP=120,STEADY=1,needSim=false,tally=0,disp=0;
-const aim={ang:PUB?0:90,elev:0,cueE:0,minE:0,vo:0,dx:0,dy:0,hx:0,hy:0,ja:0};
+const aim={ang:0,elev:0,cueE:0,minE:0,vo:0,dx:0,dy:0,hx:0,hy:0,ja:0};
 const V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3();
 const order=[1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
 // TESTING BUILD: sandbox open, all 15 balls, max power set by a slider (switch TEST_UNLOCK off to restore progression)
@@ -2174,8 +2309,9 @@ const stickR={x:0,y:0,on:false};{const el=$('#stickR'),kn=el.querySelector('.kno
 /* ---------- aiming: laser dot, cue, tremble ---------- */
 const laser=mesh(new THREE.SphereGeometry(.0026,10,8),new THREE.MeshBasicMaterial({color:0xff1a1a,toneMapped:false}),0,0,0,scene,false);
 const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,1)]),new THREE.LineBasicMaterial({color:0xff3030,transparent:true,opacity:.4,toneMapped:false}));beam.frustumCulled=false;scene.add(beam);
-const dotJit=t=>{const a=(.022+.06*stroke.pull)*STEADY;return[a*(Math.sin(t*11.3)*.6+Math.sin(t*17.9+2)*.4),a*(Math.sin(t*9.7+1)*.6+Math.sin(t*21.1)*.4)];};
-const angJit=t=>{const pl=stroke.pull,a=(.025+.5*pl*pl*pl)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
+const NO_SWAY=true;// the cue no longer trembles while you draw back
+const dotJit=t=>{if(NO_SWAY)return[0,0];const a=(.022+.06*stroke.pull)*STEADY;return[a*(Math.sin(t*11.3)*.6+Math.sin(t*17.9+2)*.4),a*(Math.sin(t*9.7+1)*.6+Math.sin(t*21.1)*.4)];};
+const angJit=t=>{if(NO_SWAY)return 0;const pl=stroke.pull,a=(.025+.5*pl*pl*pl)*STEADY*(.4+MAXP/400);return a*(Math.sin(t*13.7)*.55+Math.sin(t*7.1+1.3)*.3+Math.sin(t*23.3+.4)*.15);};
 const keys={};
 // the player really holds the enchanted cue: back hand near the butt, front hand as the bridge
 const _ikA=new THREE.Vector3(),_ikB=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikD=new THREE.Vector3(0,-1,0);
@@ -2502,7 +2638,7 @@ function resetWorld(){debris.length=0;gone.clear();clearGore();gushF=-1;for(cons
 /* ---------- replay viewer: free camera, play / pause / reverse / fast ---------- */
 const VW={t:0,dir:1,si:3,playing:true,follow:-1,last:null,st:0};const VSTEP=[1,3,5,10];
 const fineEnd=()=>RES.ff?(RES.ff.length-1)/FINE_HZ:0;
-function vStepBy(d){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*VSTEP[VW.st]/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.1,.25,.5,1,2,4];
+function vStepBy(d,n){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*(n||VSTEP[VW.st])/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.1,.25,.5,1,2,4];
 function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').setAttribute('aria-label',VW.playing?'Pause':'Play');$('#vRev').classList.toggle('on',VW.playing&&VW.dir<0);$('#vFwd').classList.toggle('on',VW.playing&&VW.dir>0);
  $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
@@ -2519,11 +2655,11 @@ function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.du
  vSync(VW.t);setBallsAt(VW.t);
  if(VW.follow>=0&&VW.t>goneT(VW.follow)){VW.last=null;}else if(VW.follow>=0){const p=vBall(VW.follow,VW.t);if(VW.last){const d=V3.copy(p).sub(VW.last);camera.position.add(d);controls.target.add(d);}else controls.target.copy(p);VW.last=(VW.last||new THREE.Vector3()).copy(p);}
  const cp=camera.position;cp.x=clamp(cp.x,-7.1,10.7);cp.y=clamp(cp.y,.06,6);cp.z=clamp(cp.z,-16,15);const tg=controls.target;tg.x=clamp(tg.x,-7.1,10.7);tg.y=clamp(tg.y,0,6);tg.z=clamp(tg.z,-16,15);}
-$('#vBill').onclick=closeViewer;$('#vStart').onclick=()=>{VW.t=0;VW.dir=1;VW.playing=true;vUI();};$('#vPlay').onclick=()=>{if(!VW.playing&&VW.dir>0&&VW.t>=RES.dur-.01)VW.t=0;if(!VW.playing&&VW.dir<0&&VW.t<=.01)VW.t=RES.dur;VW.playing=!VW.playing;vUI();};
+$('#vBill').onclick=closeViewer;$('#vStart').onclick=()=>{VW.t=0;VW.dir=1;VW.playing=true;vUI();};$('#vPlay').onclick=()=>{if(!VW.playing){VW.dir=1;if(VW.t>=RES.dur-.01)VW.t=0;}VW.playing=!VW.playing;vUI();};// play always runs forwards; ⏪ runs backwards
 // ▶ / ◀ : start that direction; pressing again while running goes faster
 const vDir=d=>{if(VW.playing&&VW.dir===d)VW.si=Math.min(VSP.length-1,Math.max(3,VW.si+1));else{VW.dir=d;VW.si=Math.min(VW.si,3);VW.playing=true;if(d>0&&VW.t>=RES.dur-.01)VW.t=0;if(d<0&&VW.t<=.01)VW.t=RES.dur;}vUI();};
 $('#vSlow').onclick=()=>{VW.si=VSP[VW.si]<1?3:1;if(!VW.playing){VW.playing=true;if(VW.dir>0&&VW.t>=RES.dur-.01)VW.t=0;}vUI();};$('#vStep').onclick=()=>{VW.st=(VW.st+1)%VSTEP.length;vUI();};$('#vBack').onclick=()=>vStepBy(-1);$('#vNext').onclick=()=>vStepBy(1);
-$('#vFwd').onclick=()=>vDir(1);$('#vRev').onclick=()=>vDir(-1);$('#vSpd').onclick=()=>{VW.si=(VW.si+1)%VSP.length;vUI();};
+document.querySelectorAll('#viewer [data-fs]').forEach(b=>b.onclick=()=>{const n=+b.dataset.fs;vStepBy(Math.sign(n),Math.abs(n));});$('#vFwd').onclick=()=>vDir(1);$('#vRev').onclick=()=>vDir(-1);$('#vSpd').onclick=()=>{VW.si=(VW.si+1)%VSP.length;vUI();};
 /* thin fixed lines showing the whole path every ball took (toggle) */
 function showPaths(on){VW.paths=on;$('#vPaths').classList.toggle('on',on);if(!on){overG.visible=false;return;}const F=RES.frames;
  for(let i=0;i<16;i++){const ok=i<RES.N;ovL[i].visible=ok;ovP[i].visible=false;if(!ok)continue;const a=ovL[i].geometry.attributes.position,n=Math.min(F.length,OVF,Math.floor(goneT(i)*60)+1);
@@ -2605,7 +2741,7 @@ $('#box').addEventListener('click',e=>{e.stopPropagation();return;const b=e.targ
  if(!b){if(sel>=0&&!pos[sel].off)back();return;}const n=+b.dataset.b;if(sel>=0&&!pos[sel].off&&(sel===n||!pos[n].off)){back();return;}sel=sel===n?-1:n;renderBox();});
 $('#boxUI').addEventListener('click',e=>{return;if(sel>=0&&!pos[sel].off){pos[sel]=OFF(sel);sel=-1;placeBalls();renderBox();}});
 // moving the cue ball: point the cue at the nearest ball on the table (or the middle), so the player walks round the table and stands behind it
-function aimFromCue(){const c=pos[0];if(!c||c.off)return;let best=null,bd=9;pos.forEach((o,j)=>{if(!j||!o||o.off)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<bd){bd=d;best=o;}});if(!PUB&&(!best||best.z<c.z+.02)){aim.ang=90;return;}const t=best||{x:0,z:0};if(Math.hypot(t.x-c.x,t.z-c.z)<1e-3)return;aim.ang=(Math.atan2(t.z-c.z,t.x-c.x)*180/Math.PI+360)%360;}
+function aimFromCue(){const c=pos[0];if(!c||c.off)return;let best=null,bd=9;pos.forEach((o,j)=>{if(!j||!o||o.off)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<bd){bd=d;best=o;}});const t=best||{x:0,z:0};if(Math.hypot(t.x-c.x,t.z-c.z)<1e-3)return;aim.ang=(Math.atan2(t.z-c.z,t.x-c.x)*180/Math.PI+360)%360;}
 function placeAt(i,x,z){const mg=i===0?3*R:R*1.05,p={x:clamp(x,-TW+mg,TW-mg),z:clamp(z,-TD+mg,TD-mg)};for(let it=0;it<6;it++)pos.forEach((o,j)=>{if(j===i||!o||o.off)return;const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<2*R*1.01){const k=(2*R*1.01)/(d||1e-6);p.x=o.x+dx*k;p.z=o.z+dz*k;}});
  pos[i]={x:clamp(p.x,-TW+mg,TW-mg),z:clamp(p.z,-TD+mg,TD-mg)};aim.set=false;if(i===0)aimFromCue();placeBalls();}/* only moving the cue ball turns the player round */
 /* ---------- pointer on the scene ---------- */
@@ -2710,11 +2846,11 @@ $('#load').remove();
 window.__bm={say2:(t,p)=>say(t,p),voBusy:()=>voBusy(),voN:()=>voSrcs.length,annF:(t,b)=>annFiles(t,b),numP:n=>numPieces(n),sayTxt:(t,b)=>sayTxt(t,b),HYPE,get ROOFDBG(){return [ROOFG&&ROOFG.visible,TRUSS&&TRUSS.vhide,camera.position.toArray().map(v=>+v.toFixed(2)),phase,aim.top]},shootAgain:()=>shootAgain(),camOK:()=>clearView(controls.target,camera.position),get camK(){return P&&P.camK},get GOT(){return Object.keys(prog.got).length},get VST(){const f=Math.round(vxT*60);let vb=0,vd=0;if(VREC)for(const e of VREC.ents){if(e.sh&&e.b>0&&!e.init)vb++;}return {t:+VW.t.toFixed(3),gone:gone.size,fall:people.filter(p=>p.fall).length,hit:people.filter(p=>p.hitT>=0).length,fight:people.filter(p=>p.fight).length,flick:lights.filter(l=>l.userData.flick).length,deb:debris.length,spawnedShown:vb,aq:AQ.broken,sq:SQ?!!SQ.vhide:null}},get ST(){return [NBALL,MAXP,getComputedStyle(document.getElementById("testPow")).display,STORY.i]},startLevel:i=>startLevel(i),get PPL(){return people.map(p=>+p.arms[0].rotation.x.toFixed(3)).join(",")},get VW(){return VW},get pos(){return pos},get MAXP(){return MAXP},VMATL:v=>VMAT[VX.mat[v]].liq,get AQB(){return [AQ.broken,puddle.visible,RES&&RES.aqT]},aim,startLevel,place:(x,z,i=0)=>{pos[i]={x,z};placeBalls();},targets,VX,ROOTS,ATT,ME,get VXI(){return VXI},setVoxAt,setT:t=>{resetWorld();setBallsAt(t);},get RESV(){return RES},get REC0(){return REC0},get VREC(){return VREC},rack:()=>{applyStats();const sl=[];for(let r=0;r<5;r++)for(let j=0;j<=r;j++)sl.push({x:.64+r*Math.sqrt(3)*R*1.01,z:(j-r/2)*2*R*1.01});pos=[{x:-.64,z:0}];order.filter(n=>n<=NBALL).forEach((n,i)=>pos[n]=sl[i]);for(let i=1;i<=NBALL;i++)if(!pos[i])pos[i]=OFF(i);placeBalls();},shapes,contact,startPlay,SHOTS,DIV,simulate,strike,skipAll,toShot,toSetup,openColl,get res(){return RES},get bill(){return BILL},get phase(){return phase},aim,prog,ACH,get P(){return P},cam:(a,b)=>{camera.position.set(...a);controls.target.set(...b);}};
 
 {if(!PUB){const it=document.querySelector('#intro .card2');const TX={
-  police:['Chapter 2 · The police cordon',"Blue lights everywhere. You stumble out of O'Malley's and the whole street is police – cars nose to nose, a riot van, a sergeant with a megaphone, every gun pointed at you. You put the balls on the garden wall, grip the cue, and realise there's only one way out: <b>shoot your way through the cordon</b>.",'Police cars, the riot van and the generator <b>explode</b> when you hit them hard enough. The officers keep firing while you line up – ignore it.','The wall is your table now: put the balls on its top, then take the shot.'],
-  army:['Chapter 3 · The army',"The street went quiet. Then the ground started shaking. A tank rolls round the corner, jeeps behind it, sandbags going up across the square – they've sent in the army for a man with a snooker cue. Balls on the wall again. Same plan. Bigger targets.",'Fuel drums, ammo crates, jeeps and the tank all <b>explode</b> when hit hard enough – and take everything near them along.','The wall is your table now: put the balls on its top, then take the shot.'],
-  lair:['Chapter 4 · The leprechaun lair',"The last soldier falls – and everything goes green. You wake up in a cave stuffed with gold, chained, enchanted… and surrounded by leprechauns. Idiots: they left you the cue. Balls on the old standing stone. Time to <b>shoot your way out</b>.",'Barrels of poitín and the still <b>explode</b>. Stalactites come down if you hit them. The King sits on his throne at the back.','The standing stone is your table: put the balls on top, then take the shot.'],
-  giant:['Chapter 5 · The giant',"Daylight, at last. Then the hill stands up. A leprechaun six metres tall, with a shillelagh the size of a tree, and his little cousins round his feet. Shoot him apart <b>piece by piece</b> – head, torso, arms, legs. Every part has its own health, and it carries over between shots.",'Barrels of poitín at his feet <b>explode</b>. He is much tougher than anyone you have met – slow balls just bounce off.','The fairy altar stone is your table: put the balls on top, then take the shot.'],
-  ufo:['Chapter 6 · The flying saucer',"The giant hits the grass – and a green beam pulls you into the sky. Space leprechauns. An alien lab, specimen tubes with captured leprechauns floating in goo, an examination table… with you on it. They left you the cue. Of course they did.",'The reactor core <b>explodes</b> – very big. Break the glass round it first.','The examination table is your table: put the balls on top, then take the shot.']}[SCENE];
+  police:['Chapter 2 · The police cordon',"Blue lights everywhere. You stumble out of O'Malley's into the square – and they have you surrounded: cars nose to tail on every side, a riot van, a sergeant with a megaphone. Then they open fire. And the cue <b>stops time</b>. The bullets hang in the air like fireflies – and a pool table <b>materialises</b> right in front of you, out of thin air, with a ring of runes burnt into the tarmac round it.",'The cue is hungry. It only has the strength for a ball or two – <b>complete its tasks</b> and it charges up: more power, more balls, until it can conjure the whole rack. And after every shot it <b>turns time back</b>, so you can try again. Police cars, the riot van, the kebab van and the generator <b>explode</b> when hit hard.','Put the balls on the conjured table, then take the shot. They are all round you – shoot in any direction.'],
+  army:['Chapter 3 · The army',"The square went quiet. Then the ground started shaking. A tank, jeeps, trucks, sandbags in a ring round you and razor wire round the lot – they've sent in the army for a man with a snooker cue. They open fire. The cue stops time again, and the table is already waiting.",'The cue keeps what it learnt: every task you complete charges it further. After each shot it turns time back to the frozen moment. Fuel drums, ammo crates, jeeps, trucks and the tank <b>explode</b> – and take everything near them along.','Put the balls on the conjured table, then take the shot. Soldiers on every side.'],
+  lair:['Chapter 4 · The leprechaun lair',"The last soldier falls – and everything goes green. You wake up in a cave stuffed with gold, chained, enchanted… and surrounded by leprechauns. Idiots: they left you the cue. It hums, time stops, and the pool table rises out of the cave floor in a ring of runes.",'Barrels of poitín and the still <b>explode</b>. Stalactites come down if you hit them. The King sits on his throne by the cave mouth. Every task charges the cue; every shot it rewinds.','Put the balls on the conjured table, then take the shot. Leprechauns all round you.'],
+  giant:['Chapter 5 · The giant',"Daylight, at last. Then the hill stands up. A leprechaun six metres tall, with a shillelagh the size of a tree – and his little cousins pouring out of the lair behind you. The cue freezes the moment and conjures your table on the grass. Shoot him apart <b>piece by piece</b> – head, torso, arms, legs. Every part has its own health, and it carries over between shots.",'Barrels of poitín <b>explode</b>. He is much tougher than anyone you have met – slow balls just bounce off. The cue charges with every task you finish.','Put the balls on the conjured table, then take the shot.'],
+  ufo:['Chapter 6 · The flying saucer',"The giant hits the grass – and a green beam pulls you into the sky. Space leprechauns. An alien lab, specimen tubes, cryo pods, eggs… and they open fire with ray guns. The cue doesn't care what planet it is on: time stops, the green bolts freeze in mid-air, and your pool table appears in the middle of the deck.",'The reactor core <b>explodes</b> – very big. Break the glass round it first. The teleporter pad goes up too.','Put the balls on the conjured table, then take the shot. Aliens on every side.']}[SCENE];
   if(it&&TX){it.querySelector('h2').textContent=TX[0];const ps=it.querySelectorAll('p');if(ps[0])ps[0].innerHTML=TX[1];if(ps[1])ps[1].innerHTML=TX[2];if(ps[2])ps[2].textContent=TX[3];}}
  try{if(sessionStorage.getItem('bm_open')==='story'){sessionStorage.removeItem('bm_open');setTimeout(()=>{$('#intro').hidden=true;openStory();},60);}}catch(e){}}
 // DEVELOP bar: jump straight to any chapter
