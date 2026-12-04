@@ -1233,14 +1233,14 @@ function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647
  if(shot.raw){Object.assign(c,shot.raw);c.jp=true;c.sl=false;}
  const WH=[],TH=[];let tChip=0;if(!simulate.tagged){tagWalls();simulate.tagged=true;}
  const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[],ff=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
- const VS=RAPIER&&VREC?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
+ const VS=RAPIER&&VREC&&!shot.preview?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
  const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);fineRec();};
  // the first 0.75 s are also sampled 8× finer (480 Hz) so the break can be watched frame by frame
  const FN=FINE_HZ*.75|0,fineRec=()=>{while(ff.length<FN&&ff.length/FINE_HZ<=t+1e-9){const f=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;}ff.push(f);}};
  const scare=(an,tt)=>{if(scared.has(an))return;scared.add(an);ev.push({t:tt,kind:'scare',ti:an.t.id});};
  const onCloth=b=>Math.abs(b.x)<=TW&&Math.abs(b.z)<=TD;
  let still=0;rec();const LS={N,B,ev,frames,spins,ff,E,br,tp,maxV,mh,hb,VS,get t(){return t;}};yield LS;
- for(let f=0;f<SIMF;f++){let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
+ for(let f=0;f<SIMF;f++){if(shot.preview&&t>shot.preview)break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
   if(vm===0||f>=SIMF-60){if(!VS||f>=SIMF-4||++still>240)break;/* live: at most 4 s of settling after the last ball stops */if(VS.calm()){if(!vibeDone&&VT&&!br[VT.id]&&f<560&&vibeOK(br)){vibeDone=true;if(VS.push(VT,f))vibeT=t;else break;}else break;}t+=1/60;VS.step(f,t);rec();yield LS;continue;}
   if(VS)VS.cands(B);const n=Math.min(180,Math.max(3,Math.ceil(2*vm/60/R))),h=1/60/n;
   for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=h;
@@ -1402,7 +1402,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
   let s=t.vs||(t.person?.0175:Math.max(D.x,D.y,D.z)<.32?.03:Math.max(D.x,D.y,D.z)<1.1?.05:.07);
   let est=bxs.reduce((a,b)=>{const z=b.getSize(V3a);return a+z.x*z.y*z.z;},0)*.6/(s*s*s);const cap=t.vcap||(t.person?60000:Math.max(D.x,D.y,D.z)>2.5?6000:2600);s*=VXQ;est/=VXQ**3;while(est>cap){s*=1.15;est/=1.52;}
   // surfaces land exactly on cube boundaries: the pool table's cloth & cushions on TOP / ±TW / ±TD, everything else top & bottom
-  if(t===TABLE){s=PUB?TD/10:TD/4;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
+  if(t===TABLE){s=PUB?TD/20:TD/4;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
   else if(!t.shell){const n=Math.max(1,Math.round(D.y/s));s=D.y/n;}
   const nx=Math.max(1,Math.ceil(D.x/s-1e-6)),ny=Math.max(1,Math.ceil(D.y/s-1e-6)),nz=Math.max(1,Math.ceil(D.z/s-1e-6));
   if(nx>250||ny>250||nz>250)continue;
@@ -1446,7 +1446,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
    const nb=(v,f)=>{for(const[a,b,c]of N6){const ii=VX.i[v]+a,jj=VX.j[v]+b,kk=VX.k[v]+c;f(ii<0||jj<0||kk<0?undefined:key.get(VKEY(ii,jj,kk)));}};
    let Q=[],j0=1e9,j1=-1e9;for(const v of ids){if(VX.j[v]<j0)j0=VX.j[v];if(VX.j[v]>j1)j1=VX.j[v];let out=false;nb(v,w=>{if(w===undefined)out=true;});if(out){dep.set(v,1);Q.push(v);}}
    for(let h=0;h<Q.length;h++){const v=Q[h],d=dep.get(v);nb(v,w=>{if(w!==undefined&&!dep.has(w)){dep.set(w,d+1);Q.push(w);}});}
-   const C={meat:[0x8a1010,0xa8201a,0x6e0a0a],bone:[0xeee4cc,0xdcd0b0,0xf6efdc],brain:[0xd88a8a,0xc47070,0xe6a0a0],blood:[0x5a0000,0x6a0404,0x4a0000],guts:[0xd9888a,0xc8706a,0xe8a0a0],heart:[0x7a0010,0x8a0818,0x660008],lung:[0xe89aa8,0xd88898,0xf0b0bc],liver:[0x5a1810,0x6a2016,0x4a120c]};
+   const C={meat:[0x8a1010,0xa8201a,0x6e0a0a],bone:[0xfbf8f0,0xf2ede0,0xffffff],brain:[0xf2a0b8,0xe890aa,0xf8b4c8],blood:[0x5a0000,0x6a0404,0x4a0000],guts:[0xd9888a,0xc8706a,0xe8a0a0],heart:[0x7a0010,0x8a0818,0x660008],lung:[0xe89aa8,0xd88898,0xf0b0bc],liver:[0x5a1810,0x6a2016,0x4a120c]};
    const inv=r.vm.map(m=>m.matrixWorld.clone().invert()),LP=new THREE.Vector3(),s0=r.s;
    // everything under the first layer of skin & clothes is the inside of a body: limb bones in meat, a skull round the brain, spine, ribs, pelvis,
    // heart, lungs, liver and a belly full of guts – with pockets of blood that spill out when they're opened
@@ -1454,12 +1454,12 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
     const h=((VX.i[v]*73856093)^(VX.j[v]*19349663)^(VX.k[v]*83492791))>>>0,mi=VX.mesh[v],me=r.vm[mi],G=me.geometry,pr=G.parameters||{};
     LP.set(r.O.x+(VX.i[v]+.5)*s0,r.O.y+(VX.j[v]+.5)*s0,r.O.z+(VX.k[v]+.5)*s0).applyMatrix4(inv[mi]);let m='meat';
     if(G.type==='CapsuleGeometry'&&pr.radius>.15){const x=LP.x/pr.radius,y=LP.y/((pr.height||pr.length||0)/2+pr.radius),z=LP.z/pr.radius;// torso
-     if(Math.abs(x)<.13&&z<-.4)m='bone';else if(y>.0&&y<.7&&d<=3&&VX.j[v]%3===0)m='bone';else if(y<-.62&&d<=3)m='bone';
+     if(Math.abs(x)<.16&&z<-.35)m='bone';else if(y>-.05&&y<.72&&d<=3&&VX.j[v]%3!==1)m='bone';else if(y>=.72&&d<=3)m='bone';else if(Math.abs(x)<.1&&z>.55&&y>.05)m='bone';else if(y<-.6&&d<=4)m='bone';
      else if(Math.hypot(x+.14,(y-.3)*1.2,z-.12)<.27)m='heart';else if(Math.hypot(Math.abs(x)-.4,(y-.33)*.75,z)<.36)m='lung';else if(Math.hypot(x-.34,(y+.02)*1.3,z)<.3)m='liver';
      else if(y<.02)m=h%5===0?'blood':'guts';else m=h%4===0?'blood':'meat';}
-    else if(G.type==='CapsuleGeometry'){const rad=Math.hypot(LP.x,LP.z)/pr.radius;m=rad<.36?'bone':h%5===0?'blood':'meat';}// arms & legs: a bone down the middle
-    else if(G.type==='SphereGeometry'&&pr.radius>.09&&pr.radius<.11&&(pr.thetaLength||Math.PI)>3){const rad=LP.length()/pr.radius;m=rad>.7?'bone':'brain';}// head: skull & brain
-    else if(G.type==='CylinderGeometry'&&pr.radiusTop<.06&&pr.height<.1){m=Math.hypot(LP.x,LP.z)<.018?'bone':'meat';}// neck & spine
+    else if(G.type==='CapsuleGeometry'){const rad=Math.hypot(LP.x,LP.z)/pr.radius;m=rad<.5?'bone':h%5===0?'blood':'meat';}// arms & legs: a bone down the middle
+    else if(G.type==='SphereGeometry'&&pr.radius>.09&&pr.radius<.11&&(pr.thetaLength||Math.PI)>3){const rad=LP.length()/pr.radius;m=rad>.6?'bone':'brain';}// head: skull & brain
+    else if(G.type==='CylinderGeometry'&&pr.radiusTop<.06&&pr.height<.1){m=Math.hypot(LP.x,LP.z)<.026?'bone':'meat';}else if(G.type==='SphereGeometry'&&pr.radius<.05&&pr.radius>.04){m=LP.length()/pr.radius<.55?'bone':'meat';}// neck & spine
     else m=d===2?'meat':h%3===0?'blood':'meat';
     const gm=r.t.giant&&m!=='blood'?'g'+(m==='bone'||m==='brain'?m:'meat'):m;VX.mat[v]=VM[gm];VX.col[v]=new THREE.Color(C[m][h%3]);}}
   // hide the smooth meshes – the cubes take over; decals ride along with the cubes
@@ -2455,6 +2455,15 @@ function updAimLine(){const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,ux=Math.cos(
  const gx=c.x+ux*L,gz=c.z+uz*L;ghost.position.set(gx,TOP+.003,gz);ghost.visible=!(hb&&L===best);ghost.material.opacity=.35;
  const op=objLine.geometry.attributes.position;if(hb&&L===best){const o=pos[hi],nx=(o.x-gx)/(2*R),nz=(o.z-gz)/(2*R);hitDot.visible=true;{const ph=0,ch=Math.cos(ph)*R*1.02,sh=Math.sin(ph)*R*1.02;hitDot.position.set(o.x-nx*ch,TOP+R+sh,o.z-nz*ch);hitDot.lookAt(o.x+(hitDot.position.x-o.x)*40,TOP+R+sh*40,o.z+(hitDot.position.z-o.z)*40);}const pl=1+.25*Math.sin(performance.now()/120);hitDot.userData.rg2.scale.setScalar(pl);hitDot.scale.setScalar(clamp(camera.position.distanceTo(hitDot.position)*1.2,.5,2.6));
   op.setXYZ(0,o.x+nx*R,TOP+.004,o.z+nz*R);op.setXYZ(1,o.x+nx*.4,TOP+.004,o.z+nz*.4);op.needsUpdate=true;objLine.computeLineDistances();objLine.visible=true;updArc(o,nx,nz,ux,uz);}else{hitDot.visible=false;objLine.visible=false;arcLine.visible=false;$('#arcLab').dataset.t='';}}
+// where every ball will go: a quick balls-only run of the real physics (no cubes), redrawn whenever the aim, the spin, the power or the layout changes
+const PRED=[];for(let i=0;i<16;i++){const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(200*3),3)),new THREE.LineDashedMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],dashSize:.05,gapSize:.03,transparent:true,opacity:.9,toneMapped:false}));l.frustumCulled=false;l.visible=false;l.renderOrder=6;scene.add(l);PRED.push(l);}
+let predKey='',predT=0;
+function updPredict(now){const on=phase==='shot'&&!FREE;if(!on){if(PRED[0].visible||PRED.some(l=>l.visible))PRED.forEach(l=>l.visible=false);return;}
+ const pw=stroke.pull>.02?powOf(stroke.pull):Math.max(20,MAXP*.45);const key=[aim.ang.toFixed(1),(aim.ja||0).toFixed(2),(aim.elev||0).toFixed(1),(aim.hx||0).toFixed(2),(aim.hy||0).toFixed(2),Math.round(pw/4),pos.map(p=>p.off?'o':p.x.toFixed(3)+','+p.z.toFixed(3)).join(';')].join('|');
+ if(key===predKey||now-predT<90)return;predKey=key;predT=now;let r;try{r=simulate(pos,{ang:(aim.ang+(aim.ja||0)+360)%360,pow:pw,elev:Math.max(aim.elev||0,(aim.minE||0)*.4),vo:0,hx:aim.hx||0,hy:aim.hy||0,preview:1.6});}catch(e){return;}
+ const F=r.frames;for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0;const f0=F[0];
+  for(let f=0;f<F.length&&n<200;f+=2){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
+  l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}}
 const debris=[],gone=new Set();
 const topOf=s=>s.type==='b'?s.b[1]:s.y1,inFoot=(s,x,z)=>s.type==='b'?(x>=s.a[0]&&x<=s.b[0]&&z>=s.a[2]&&z<=s.b[2]):Math.hypot(x-s.cx,z-s.cz)<=s.r;
 function supportY(x,z,y,skip){let best=0;for(const s of shapes){const tp=topOf(s);if(tp>=y||tp>2.9||s.t===skip||gone.has(s.t)||s.t.kind==='person'||s.t.kind==='animal')continue;if(tp>best&&inFoot(s,x,z))best=tp;}return best;}
@@ -2677,7 +2686,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const dt=Math
  if(phase==='shot'){if(!FREE)updShot(dt,ts);}else if(phase==='play')updPlay(dt,ts);else if(phase==='viewer')updViewer(dt);else if(phase==='intro'){const a=ts*.05;camera.position.set(Math.cos(a)*4.6,2.4,Math.sin(a)*3.4);controls.target.set(0,.9,0);}
  if(phase==='setup')standMe(aim.ang);if(phase!=='shot'&&ME.pc&&!ME.pc.visible)meHold();{const hide=phase==='shot'&&aim.top;if(!!LT.vhide!==hide){LT.vhide=hide;vxDirty=true;setVoxAt(vxT);}LT.chains.forEach(o=>o.visible=!hide);LT.objs.forEach(o=>{if(hide)o.visible=false;else if(!gone.has(LT))o.visible=true;});}
  laser.visible=beam.visible=aimLine.visible=phase==='shot';if(phase==='shot')updAimLine();else{ghost.visible=hitDot.visible=objLine.visible=arcLine.visible=false;$('#arcLab').dataset.t='';}
- {const lab=$('#arcLab'),tx=lab.dataset.t||'';if(!tx||phase!=='shot'){lab.hidden=true;}else{const v=V3.copy(arcV).project(camera);lab.hidden=v.z>1;lab.textContent=tx;lab.style.left=((v.x+1)/2*innerWidth)+'px';lab.style.top=((1-v.y)/2*innerHeight)+'px';}}updPreview(now);updFires(dt,ts);if(phase==='shot'&&aim.top===2){if(scene.fog.far!==80)setFog(30,80);}else if(phase!=='setup'&&scene.fog.far!==32&&phase!=='bill'&&!(P&&P.stage==='over'))setFog(13,32);
+ {const lab=$('#arcLab'),tx=lab.dataset.t||'';if(!tx||phase!=='shot'){lab.hidden=true;}else{const v=V3.copy(arcV).project(camera);lab.hidden=v.z>1;lab.textContent=tx;lab.style.left=((v.x+1)/2*innerWidth)+'px';lab.style.top=((1-v.y)/2*innerHeight)+'px';}}updPreview(now);updPredict(now);updFires(dt,ts);if(phase==='shot'&&aim.top===2){if(scene.fog.far!==80)setFog(30,80);}else if(phase!=='setup'&&scene.fog.far!==32&&phase!=='bill'&&!(P&&P.stage==='over'))setFog(13,32);
  {let r=1,v=.2;if(phase==='play'&&P){r=(P.stage==='over'||P.stage==='seg')?.3+.7*Math.sqrt(P.rate||1):1;v=.24;}else if(phase==='bill'){r=.92;v=.14;}else if(phase==='intro')v=.14;setMusic(r,v);}
  if(phase==='play'&&P){while(P.dc<DMG_CALLS.length&&tally>=DMG_CALLS[P.dc]){const v=DMG_CALLS[P.dc++];if(P.dc===DMG_CALLS.length||tally<(DMG_CALLS[P.dc]||1e9))callPounds(v);}}
  flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}gushTick();updGore(dt);outTick(dt);updParts(dt);updPeople(rdt,rts);updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
