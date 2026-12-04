@@ -53,6 +53,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 #vBalls{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;background:rgba(20,12,8,.7);border:1px solid rgba(224,173,75,.35);border-radius:12px;padding:6px;max-height:80vh;overflow-y:auto}#vBalls:empty{display:none}#viewer #vBalls .vb{width:32px;height:32px;min-width:0;border-radius:50%;border:2px solid #2a1a10;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}#viewer #vBalls .vb i{font:700 11px Barlow,sans-serif;font-style:normal;background:#fff;color:#111;border-radius:50%;width:16px;height:16px;line-height:16px;display:block;pointer-events:none}#viewer #vBalls .vb i:empty{display:none}#viewer #vBalls .vb.on{border-color:#ffd166;box-shadow:0 0 0 3px #ffd166}
 .billWrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-height:calc(100vh - 24px);overflow:auto;padding:4px}.nextBox{background:rgba(20,12,8,.94);border:1px solid #e0ad4b;border-radius:14px;padding:10px 16px 12px;max-width:min(980px,100%);box-shadow:0 10px 40px #000}.nextBox .bb{margin-top:0}.nextBox .bb button{background:#f3dcb4;color:#1d1a16;border-color:#f3dcb4}.nextBox .bb button.alt{background:#3a2a1c;color:#f3dcb4;border-color:#6a4a2a}.strips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;width:100%}.receipt.strip{width:300px;max-height:none;overflow:visible;padding:16px 16px 14px;font-size:14px}
 #rotTable{position:fixed;right:14px;top:84px;z-index:9;font:700 14px Barlow,sans-serif;color:#f4e6c8;background:rgba(60,10,70,.92);border:1px solid #c060ff;border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:0 0 14px rgba(170,60,255,.5)}#rotTable[hidden]{display:none}
+#viewer #vSeek{order:-1;flex:1 1 100%;width:100%;height:22px;margin:0 2px 4px;accent-color:#e0ad4b}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:8}
 h1{margin:0;font:400 clamp(18px,2.6vw,28px)/1.05 'Alfa Slab One',serif;color:#f6e7c8;text-shadow:0 2px 0 #000,0 0 18px rgba(60,200,120,.35)}
 h1 b{color:var(--brass);font-weight:400}
@@ -235,7 +236,7 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
 <div id="bill" hidden><div id="rc" class="billWrap"></div></div>
 <section id="viewer" hidden><div id="vBalls"></div><div class="vtop"><button id="vBill">◂ Bill</button><span id="vHint">Drag to orbit · pinch or wheel to zoom · two fingers or right-drag to move · W A S D walk · ← → step frames</span></div>
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards" title="Play backwards">⏪</button><button id="vPlay" aria-label="Pause" title="Play / pause">❚❚</button><button id="vFwd" hidden aria-label="Play forwards">▶</button>
-<input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><span class="vfr"><button data-fs="-10" title="10 frames back">−10</button><button data-fs="-5" title="5 frames back">−5</button><button data-fs="-1" title="1 frame back">−1</button><b>frames</b><button data-fs="1" title="1 frame forward">+1</button><button data-fs="5" title="5 frames forward">+5</button><button data-fs="10" title="10 frames forward">+10</button></span><button id="vBack" hidden>◁|</button><button id="vStep" hidden>1 f</button><button id="vNext" hidden>|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button><button id="vPaths" aria-label="Show ball paths">Paths</button><button id="vXray" class="on" title="See-through window in front of the camera (X)">X-ray</button></div></section>
+<input type="range" id="vSeek" min="0" max="10000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><span class="vfr"><button data-fs="-10" title="10 frames back">−10</button><button data-fs="-5" title="5 frames back">−5</button><button data-fs="-1" title="1 frame back">−1</button><b>frames</b><button data-fs="1" title="1 frame forward">+1</button><button data-fs="5" title="5 frames forward">+5</button><button data-fs="10" title="10 frames forward">+10</button></span><button id="vBack" hidden>◁|</button><button id="vStep" hidden>1 f</button><button id="vNext" hidden>|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button><button id="vPaths" aria-label="Show ball paths">Paths</button><button id="vXray" class="on" title="See-through window in front of the camera (X)">X-ray</button></div></section>
 <div id="coll" hidden><div class="cbox"><div class="chead"><h2>Collection</h2><span id="collSum"></span><button id="collClose">Close</button></div><div class="grid" id="collGrid"></div><div class="cfoot"><span>Progress is saved in this browser.</span><button id="resetBtn">Reset player</button><button id="resetProg" hidden>Reset progress</button></div></div></div>
 <div id="intro"><div class="card2"><h2>Cue of Destruction</h2><div class="tag">Pub Billiards Mayhem · <b style="color:#ff3030">GORE EDITION 18+</b></div>
 <p>Deep in your noble mansion you find a secret room – and in it, a dusty old box marked <i>“Cue of Destruction”</i>, carved all over with weird runes. You don't believe a word of such nonsense. But the moment you touch it, you feel an instant, overwhelming urge to visit the plebs' pub down the road and give it a try.</p>
@@ -995,7 +996,7 @@ const RG=(deg,r)=>{const a=deg*Math.PI/180;return[Math.cos(a)*r,Math.sin(a)*r];}
 const tang=deg=>Math.PI/2-deg*Math.PI/180;// yaw that lays a thing built along x across the radius (side-on to the table)
 // run a builder written for another spot and slide everything it made: meshes, lights, colliders, people
 // turn the whole table: the table's physics is fixed to the axes, so the world is turned round it instead – in quarter turns
-const TROT=(()=>{try{return(+localStorage.getItem('cod_rot_'+SCENE)||0)%4;}catch(e){return 0;}})();
+const TROT=SCENE==='ufo'?0:(()=>{try{return(+localStorage.getItem('cod_rot_'+SCENE)||0)%4;}catch(e){return 0;}})();
 function rotBuild(fn,k){const w0=world.children.length,s0=scene.children.length,h0=shapes.length,p0=people.length,sl0=OUT.sl.length;fn();if(!k)return;
  const ang=k*Math.PI/2,c=Math.round(Math.cos(ang)),sn=Math.round(Math.sin(ang)),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ang);
  const rx=(x,z)=>x*c+z*sn,rz=(x,z)=>-x*sn+z*c;
@@ -1486,27 +1487,43 @@ function ufoLab(r2,ST){
  for(let k=0;k<(LOW?2:4);k++)plight(0x6affd8,1.2,12,-6+k*4,H-.6,4);
  // behind you: the operating table you just woke up on
  {const t=labBox('Operating table',2.2,.14,.9,0xd8dde2,0,.95,-3.4,{value:45000,tough:1200});own(t,cy(.12,.2,.88,MT.chrome,0,.44,-3.4));for(const zz of[-3.65,-3.15])own(t,bx(.08,.04,.95,mat({color:0x3a2a1a}),-.5,1.04,zz),bx(.08,.04,.95,mat({color:0x3a2a1a}),.6,1.04,zz));}
- surgLamp(0,-3.4);trolley(-2.2,-3.6);trolley(2.2,-3.6);labBox('Heart monitor',.5,.4,.3,0x2a3038,3.6,1.4,-4.8,{fragile:true,value:9000,em:0x2aff6a});labBox('IV stand',.08,1.8,.08,0xd8dde2,-3.5,.9,-4.4,{value:300,tough:100});
- // the reactor at the far end
- const RZ=9.5;{const t=T({name:'Reactor containment glass',value:60000,fragile:true,breakV:5,mat:'glass',cat:'ulice'});t.vs=.06;const gm=mat({color:0x9affd8,transparent:true,opacity:.25,roughness:.05});for(let q=0;q<14;q++){const b=q/14*Math.PI*2,pn=bx(.45,4,.06,gm,Math.cos(b)*.95,2.2,RZ+Math.sin(b)*.95);pn.rotation.y=-b+Math.PI/2;own(t,pn);}SC(t,0,RZ,.95,.2,4.3);}
- {const t=T({name:'Reactor core',value:900000,tough:2000,mat:'metal',cat:'ulice'});t.boom={E:12,r:7,pow:14};t.vs=.08;own(t,cy(.5,.5,3.2,mat({color:0x5aff7a,emissive:0x2aff4a,emissiveIntensity:1.4}),0,2.2,RZ),cy(1.2,1.2,.4,mat({color:0x3a4048,metalness:.8,roughness:.3}),0,.2,RZ),cy(1.2,1.2,.4,mat({color:0x3a4048,metalness:.8,roughness:.3}),0,4.3,RZ));SC(t,0,RZ,.55,.4,4.2);const rl=plight(0x4aff6a,3,12,0,2.5,RZ);OUT.fl.push(rl);}
- // specimen tubes along the right wall, consoles along the left
- for(let k=0;k<5;k++){const x=X1-1.3,z=-2+k*2.8;const t=T({name:'Specimen tube',value:24000,fragile:true,breakV:4,mat:'glass',cat:'ulice'});t.vs=.05;const gm=mat({color:0xd8fff0,transparent:true,opacity:.22,roughness:.05});for(let q=0;q<10;q++){const b=q/10*Math.PI*2,pn=bx(.32,2.3,.05,gm,x+Math.cos(b)*.5,1.45,z+Math.sin(b)*.5);pn.rotation.y=-b+Math.PI/2;own(t,pn);}own(t,cy(.3,.3,.05,MT.chrome,x,2.62,z));const gl=cy(.46,.46,2.1,mat({color:0x4aff6a,transparent:true,opacity:.45,emissive:0x1a6a2a}),x,1.4,z);gl.userData.noVox=1;SC(t,x,z,.5,.3,2.6);
+ surgLamp(0,-3.4);trolley(-2.2,-3.6);trolley(2.2,-3.6);labBox('Heart monitor',.5,.4,.3,0x2a3038,3.4,1.4,-4.8,{fragile:true,value:9000,em:0x2aff6a});labBox('IV stand',.08,1.8,.08,0xd8dde2,-3.4,.9,-4.4,{value:300,tough:100});
+ // ---- the saucer is split into rooms: the operating theatre in the middle, the specimen store on the left, the engine room on the right, the bridge in front behind glass
+ const PW=(name,w,h,d,x,y,z)=>{const t=T({name:name||'Bulkhead',value:0,tough:30000,mat:'metal',cat:'ulice'});t.vs=.14;t.vcap=12000;const o=bx(w,h,d,panel,x,y,z);o.userData.vm='metal';own(t,o);SB(t,x,y,z,w,h,d);return t;};
+ // side bulkheads with two doorways each
+ for(const sx of[-1,1]){const x=sx*5.4;PW('Bulkhead',.25,H,4.6,x,H/2,-4.3);PW('Bulkhead',.25,H,3.2,x,H/2,2.6);PW('Bulkhead',.25,H,1.6,x,H/2,7.6);PW('Bulkhead',.25,1.4,1.6,x,H-.7,-1.2);PW('Bulkhead',.25,1.4,1.2,x,H-.7,5.4);
+  const sg=mesh(new THREE.PlaneGeometry(1.4,.3),new THREE.MeshBasicMaterial({map:signTex([sx<0?'SPECIMENS':'ENGINES'],'#0a1a14','#5affc0',256,56,'bold 34px Arial'),toneMapped:false}),x-sx*.14,H-.25,-1.2,world,false);sg.rotation.y=sx*-Math.PI/2;sg.userData.noVox=1;}
+ // the bridge bulkhead in front: a big window with the cockpit right behind it
+ PW('Bridge bulkhead',10.8,1,.25,0,.5,8.4);PW('Bridge bulkhead',10.8,1.1,.25,0,H-.55,8.4);for(const x of[-4.6,4.6])PW('Bridge bulkhead',1.6,H-2.1,.25,x,1+(H-2.1)/2,8.4);
+ {const t=T({name:'Bridge window',value:80000,fragile:true,breakV:5,mat:'glass',cat:'ulice'});t.vs=.08;own(t,bx(7.6,H-2.1,.05,mat({color:0x9adfff,transparent:true,opacity:.14,roughness:.02}),0,1+(H-2.1)/2,8.4));SB(t,0,1+(H-2.1)/2,8.4,7.6,H-2.1,.1);}
+ for(const sx of[-1,1])PW('Bridge bulkhead',.25,H,4,sx*5.4,H/2,10.4);
+ // ---- the bridge: a curved cockpit desk full of screens, two pilots in their seats, the captain's chair, a star map
+ for(let k=0;k<6;k++){const a=-.9+k*.36,x=Math.sin(a)*3.6,z=12.4+Math.cos(a)*1.4-1.4;const t=T({name:'Alien console',value:16000,fragile:true,breakV:4,mat:'glass',cat:'ulice'});t.vs=.04;
+  const b=bx(1.2,.9,.6,mat({color:0x3a424c,metalness:.7,roughness:.3}),x,.45,z+1.2),sc=bx(1.1,.55,.05,mat({color:[0x2aff9a,0x2ad8ff,0xff4ad8][k%3],emissive:[0x1aaa5a,0x1a8aaa,0xaa1a8a][k%3],emissiveIntensity:1.2,transparent:true,opacity:.75}),x,1.2,z+1.45);b.rotation.y=sc.rotation.y=a;own(t,b,sc);SB(t,x,.7,z+1.3,1.2,1.4,.8);}
+ const seat=(x,z,nm)=>{const t=labBox('Pilot seat',.8,.12,.8,0x2a3038,x,.55,z,{value:6000,tough:800});own(t,bx(.8,1,.12,mat({color:0x2a3038}),x,1.05,z+.4),cy(.08,.12,.5,MT.chrome,x,.25,z));
+  const p=creature(nm,x,0,z,{alien:true,pose:'sit',seatH:.62,rot:0,hat:0x2a8a3a,look:{shirt:0x3a4a8a,pants:0x2a3a6a}});return p;};
+ seat(-1.3,11.8,'Pilot Zix');seat(1.3,11.8,'Co-pilot Vrek');
+ {const t=labBox('Flight yoke',.5,.08,.08,0x8a96a2,-1.3,1.05,12.5,{value:12000,tough:300});own(t,cy(.03,.03,.4,MT.chrome,-1.3,.85,12.5));const t2=labBox('Flight yoke',.5,.08,.08,0x8a96a2,1.3,1.05,12.5,{value:12000,tough:300});own(t2,cy(.03,.03,.4,MT.chrome,1.3,.85,12.5));}
+ seat(0,9.8,'Captain Blorx');holoTable(-3.8,10.6);
+ // ---- specimen store (left): tubes, shelves of jars, cryo pods, eggs
+ for(let k=0;k<5;k++){const x=-9.6+(k%2)*1.5,z=-3+k*2.3;const t=T({name:'Specimen tube',value:24000,fragile:true,breakV:4,mat:'glass',cat:'ulice'});t.vs=.05;const gm=mat({color:0xd8fff0,transparent:true,opacity:.22,roughness:.05});for(let q=0;q<10;q++){const b=q/10*Math.PI*2,pn=bx(.32,2.3,.05,gm,x+Math.cos(b)*.5,1.45,z+Math.sin(b)*.5);pn.rotation.y=-b+Math.PI/2;own(t,pn);}own(t,cy(.3,.3,.05,MT.chrome,x,2.62,z));const gl=cy(.46,.46,2.1,mat({color:0x4aff6a,transparent:true,opacity:.45,emissive:0x1a6a2a}),x,1.4,z);gl.userData.noVox=1;SC(t,x,z,.5,.3,2.6);
   labBox('Tube base',1.1,.3,1.1,0x8a96a2,x,.15,z,{value:800,tough:3000});creature('Specimen '+['Ciarán','Deirdre','Malachy','Úna','Pádraig'][k],x,.45,z,{sc:.5,base:-.05,notEnemy:true,noClub:true});}
- for(let k=0;k<6;k++){const x=X0+1.1,z=-2.4+k*2.4;const t=T({name:'Alien console',value:16000,fragile:true,breakV:4,mat:'glass',cat:'ulice'});t.vs=.04;own(t,bx(.6,.9,1.2,mat({color:0x3a424c,metalness:.7,roughness:.3}),x,.45,z),bx(.05,.6,1.1,mat({color:[0x2aff9a,0x2ad8ff,0xff4ad8][k%3],emissive:[0x1aaa5a,0x1a8aaa,0xaa1a8a][k%3],emissiveIntensity:1.2,transparent:true,opacity:.75}),x+.2,1.2,z));SB(t,x,.7,z,.6,1.4,1.2);}
- // the rest of the lab: racks, benches, jars, pods, eggs, the teleporter, bottles of oxygen
- for(const z of[-4.6,-3.6])serverRack(-8.4,z);serverRack(8.4,-4.6);serverRack(8.4,12.6);serverRack(-8.4,12.6);
- microscope(-4.6,12.4);microscope(4.6,12.4);jarShelf(-5.8,-5.5,0);jarShelf(5.8,-5.5,0);cowTable(-5.4,5.6);dissectTray(5.6,5.4);holoTable(-5.6,9.6);teleporter(5.6,9.6);
- cryoPod(-3.2,12.6,Math.PI,'Frozen farmer Joe');cryoPod(3.2,12.6,Math.PI,'Frozen milkmaid Peg');alienEggs(-6.8,2.2);alienEggs(6.8,1.6);
- for(const x of[-9.5,-9.1])for(const z of[6.2,6.6,7])oxyBottle(x,z,(x*10+z*10)|0);for(const z of[3.4,3.8,4.2])oxyBottle(9.4,z,z*10|0);oxyBottle(-1.6,-4.9,1);oxyBottle(1.6,-4.9,2);
- for(const[x,z]of[[-7.6,-1.2],[7.4,-1],[-7.4,10.6],[7.6,10.8]])locker(x,z),locker(x+.62,z);
- probeDrone(-3.2,2.4,3.2);probeDrone(3.6,2.2,3.8);probeDrone(-2.4,2.8,7.4);probeDrone(2.6,2.6,7.6);
- // the crew: surgeons by the table, troops round the lab, Zorg, and the mech
+ jarShelf(-7.2,-5.2,0);jarShelf(-7.2,9.2,Math.PI);jarShelf(-6.1,4.4,Math.PI/2);jarShelf(-6.1,-1.6,Math.PI/2);cryoPod(-8.4,7.6,Math.PI/2,'Frozen farmer Joe');alienEggs(-8.6,2.2);
+ // ---- engine room (right): the reactor, racks, oxygen, the teleporter, lockers
+ const RX=9.2,RZ=4.2;{const t=T({name:'Reactor containment glass',value:60000,fragile:true,breakV:5,mat:'glass',cat:'ulice'});t.vs=.06;const gm=mat({color:0x9affd8,transparent:true,opacity:.25,roughness:.05});for(let q=0;q<14;q++){const b=q/14*Math.PI*2,pn=bx(.45,4,.06,gm,RX+Math.cos(b)*.95,2.2,RZ+Math.sin(b)*.95);pn.rotation.y=-b+Math.PI/2;own(t,pn);}SC(t,RX,RZ,.95,.2,4.3);}
+ {const t=T({name:'Reactor core',value:900000,tough:2000,mat:'metal',cat:'ulice'});t.boom={E:12,r:7,pow:14};t.vs=.08;own(t,cy(.5,.5,3.2,mat({color:0x5aff7a,emissive:0x2aff4a,emissiveIntensity:1.4}),RX,2.2,RZ),cy(1.2,1.2,.4,mat({color:0x3a4048,metalness:.8,roughness:.3}),RX,.2,RZ),cy(1.2,1.2,.4,mat({color:0x3a4048,metalness:.8,roughness:.3}),RX,4.3,RZ));SC(t,RX,RZ,.55,.4,4.2);const rl=plight(0x4aff6a,3,12,RX,2.5,RZ);OUT.fl.push(rl);}
+ for(const z of[-3.6,-2.6,-1.6])serverRack(9.4,z);serverRack(6.4,-5.2);for(const z of[7.4,8.2])serverRack(9.6,z);
+ for(const x of[6.2,6.6,7])for(const z of[.4,.9])oxyBottle(x,z,(x*10+z*10)|0);for(const z of[6.4,6.9])oxyBottle(11.4,z,z*10|0);oxyBottle(-1.6,-4.9,1);oxyBottle(1.6,-4.9,2);
+ teleporter(7.4,-2.4);for(const z of[9.4])locker(6.4,z),locker(7.02,z);microscope(7.6,10.6);
+ // ---- the theatre itself: autopsy table with the cow, dissection tray, specimen shelves along the bulkheads, a cryo pod, eggs, drones
+ cowTable(-3.2,3.6);dissectTray(3.4,3.4);jarShelf(-4.9,-5.4,0);jarShelf(4.9,-5.4,0);jarShelf(-5.0,6.6,Math.PI/2);jarShelf(5.0,6.6,-Math.PI/2);cryoPod(4,6.8,-Math.PI/2,'Frozen milkmaid Peg');alienEggs(-4.2,.2);microscope(3.6,-1.6);
+ probeDrone(-2.2,2.4,1.2);probeDrone(2.6,2.2,1.4);probeDrone(-1.6,2.8,6.4);probeDrone(1.8,2.6,6.6);
+ // the crew: surgeons by the table, troops in every room, Zorg on the bridge, the mech in the theatre
  const SURG={shirt:0xe8f4f4,pants:0xb0d8d0};
- [['Dr Flarn',-2.6,-1.8],['Dr Yix',2.8,-1.6],['Nurse Pleeb',-3.6,1.6],['Dr Grotz',3.8,1.8]].forEach(([n,x,z])=>creature('Surgeon '+n,x,0,z,{alien:true,look:SURG,hat:0xe8f4f4}));
- [['Zib',-6,3.6],['Zab',6.2,3.4],['Glorp',-6.6,8],['Blip',6.4,7.8],['Krang',-2.4,5.4],['Vleep',2.6,5.6],['Snorx',-3.6,10.6],['Quib',3.6,10.8],['Murk',-7.4,12.2],['Zot',7.6,12]].forEach(([n,x,z])=>creature('Space leprechaun '+n,x,0,z,{alien:true,hat:0x1a1a1a,look:{shirt:0x2a3a2a,pants:0x1a2a1a}}));
- creature('Probe Master Zorg',-1.6,0,7.6,{alien:true,sc:.75,bigHead:1.7,hat:0x8a1ad8});
- mech('Battle mech Grimbol',2.4,8.2);
+ [['Dr Flarn',-2.4,-1.8],['Dr Yix',2.6,-1.6],['Nurse Pleeb',-3.4,1.8],['Dr Grotz',3.2,1.6]].forEach(([n,x,z])=>creature('Surgeon '+n,x,0,z,{alien:true,look:SURG,hat:0xe8f4f4}));
+ [['Zib',-7.8,-.2],['Zab',7.8,1.8],['Glorp',-7.6,5],['Blip',8,-.6],['Krang',-1.4,6.6],['Vleep',1.6,6.4],['Snorx',-9,-2.4],['Quib',9.6,9.6],['Murk',-3.4,12.6],['Zot',3.4,12.8]].forEach(([n,x,z])=>creature('Space leprechaun '+n,x,0,z,{alien:true,hat:0x1a1a1a,look:{shirt:0x2a3a2a,pants:0x1a2a1a}}));
+ creature('Probe Master Zorg',2.6,0,10.4,{alien:true,sc:.75,bigHead:1.7,hat:0x8a1ad8});
+ mech('Battle mech Grimbol',-2.8,6.6);
  frozenShots(18,0x6aff4a);}
 
 /* ---- a shotgun in somebody's hands: hit him and it goes off – straight into whoever stands nearest ---- */
@@ -1606,7 +1623,7 @@ function fricT(b,nx,ny,nz,jmax){if(jmax<=0)return;const cx=b.wy*nz-b.wz*ny,cy=b.
  let ux=b.vx-R*cx,uy=b.vy-R*cy,uz=b.vz-R*cz;const un=ux*nx+uy*ny+uz*nz;ux-=un*nx;uy-=un*ny;uz-=un*nz;const us=Math.hypot(ux,uy,uz);if(us<1e-9)return;
  const j=Math.min(jmax,us/3.5),tx=-ux/us*j,ty=-uy/us*j,tz=-uz/us*j;b.vx+=tx;b.vy+=ty;b.vz+=tz;const k=-2.5/R;b.wx+=k*(ny*tz-nz*ty);b.wy+=k*(nz*tx-nx*tz);b.wz+=k*(nx*ty-ny*tx);}
 function kick(b,nx,ny,nz,e,mu,lim){const vn=b.vx*nx+b.vy*ny+b.vz*nz;if(vn>=0)return 0;const vy0=b.vy;const Jn=-(1+(-vn<lim?0:e))*vn;b.vx+=Jn*nx;b.vy+=Jn*ny;b.vz+=Jn*nz;fricT(b,nx,ny,nz,mu*Jn);
- if(b.vy>Math.abs(vy0)+1.5)b.vy=Math.abs(vy0)+1.5;// a fast ball clipping an edge must not be fired into the sky: bounces up only as fast as it came down (+ a little)
+ if(b.vy>Math.abs(vy0)+.3)b.vy=Math.abs(vy0)+.3;// a fast ball clipping an edge must not be fired into the sky: bounces up only as fast as it came down (+ a little)
  return -vn;}
 function roll(b,nx,ny,nz,mu,mur,h){fricT(b,nx,ny,nz,mu*G*h);fric(b,mur*G*h);const wn=b.wx*nx+b.wy*ny+b.wz*nz,d=Math.sign(wn)*Math.min(Math.abs(wn),9*h);b.wx-=d*nx;b.wy-=d*ny;b.wz-=d*nz;}
 function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -1704,9 +1721,9 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
     // no ball-on-ball knock may throw a ball up steeper than the launch angle set on the cue ball
     {const TL=launchTan(shot.hy||0);for(const o of[p,q]){if(o===B[0])continue;const hz=Math.hypot(o.vx,o.vz);if(o.vy>hz*TL)o.vy=hz*TL;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
-    if(i===0){if(rel>4){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
+    if(i===0){if(rel>.3){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
-      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;{const hz=Math.hypot(o.vx,o.vz);o.vy=Math.max(o.vy,Math.min(hz*launchTan(shot.hy||0),rel*(.04+rnd2()*.14)));}o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const TL=launchTan(shot.hy||0),l=.154*(rel-4);for(const o of[p,q]){const lim=Math.hypot(o.vx,o.vz)*TL,v=Math.min(o.vy+l,lim);if(v>o.vy){o.vy=v;o.y+=.002;}}}/* ball-on-ball in the rack: lifted no steeper than the launch angle */p.sl=false;q.sl=false;}}}
+      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;{const hz=Math.hypot(o.vx,o.vz);o.vy=hz*launchTan(shot.hy||0);}o.y+=.003;o.sl=false;}}}else if(i>0&&rel>.3){const TL=launchTan(shot.hy||0);for(const o of[p,q]){const v=Math.hypot(o.vx,o.vz)*TL;if(v>o.vy){o.vy=v;o.y+=.002;}else o.vy=v;}}/* ball-on-ball in the rack: lifted no steeper than the launch angle */p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
   if(VS)VS.step(f,t);rec();yield LS;}
  for(const e of ev)if(e.t>t)e.t=t; ev.sort((a,b)=>a.t-b.t);
@@ -2662,7 +2679,7 @@ let CALC_MS=1600;
 /* ---------- REAL-TIME: no more 'calculating the chaos' – the physics runs frame by frame while you watch ---------- */
 let LIVE=null;
 function startLive(s,dev){if(!RAPIER){RAPIER_P.then(()=>startLive(s,dev));return;}saved=pos.map(p=>({...p}));VSHOT={ang:s.ang,elev:s.elev||0,hx:s.hx||0,hy:s.hy||0,x:pos[0].x,z:pos[0].z};if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}standMe(s.ang,false);
- const gen=simGen(pos,s),st=gen.next().value;LIVE={gen,st,s,dev,done:false,res:null,rate:.25,cost:4,force:0,rt:0,td:0,skip:false};if(st.VS)vxUse({ents:st.VS.ents,nF:1});
+ const gen=simGen(pos,s),st=gen.next().value;LIVE={gen,st,s,dev,done:false,res:null,rate:.01,cost:4,force:0,rt:0,td:0,skip:false};if(st.VS)vxUse({ents:st.VS.ents,nF:1});
  RES=st;CONS=[];BILL=null;liveMult=0;phase='play';P={live:true,dc:0,dset:new Set(),sc:0,bp:0,combo:0,stage:'strike',clock:0,t:0,ei:0,segs:[],si:-1,cd:new THREE.Vector3(1,0,0),gap:cueShaft.position.x,pre:1,camT:new THREE.Vector3(),camP:camera.position.clone()};
  tally=0;disp=0;tV.textContent=kc(0);setMult(1);mV.style.display=STORY.cur?'':'none';$('#shotUI').hidden=true;$('#cineUI').hidden=true;document.body.classList.add('cine');$('#cap').innerHTML='';stroke.pull=0;$('#pullKmh').textContent='';
  for(let i=0;i<16;i++)balls[i].userData.lt=undefined;}
@@ -2673,7 +2690,7 @@ function startLive(s,dev){if(!RAPIER){RAPIER_P.then(()=>startLive(s,dev));return
 function liveSim(budget){const L=LIVE;const t0=performance.now();while(!L.done&&performance.now()-t0<budget&&(L.skip||L.st.t<L.td+3)){const a=performance.now(),r=L.gen.next();L.cost+=(performance.now()-a-L.cost)*.2;if(r.done){L.done=true;L.res=r.value;}}}
 function liveTick(dt){const L=LIVE;if(!L)return;
  liveSim(L.skip?40:14);const st=L.st,ahead=st.t-L.td;
- const sched=.25,buf=clamp(ahead/.35,.15,1),want=L.skip?8:L.force?1:Math.min(sched,L.done?1:buf);// the live shot always runs at quarter speed – real time is for the replay (S = full speed)
+ const sched=L.rt<3?.01+.24*Math.pow(L.rt/3,2):.25,buf=clamp(ahead/.35,.15,1),want=L.skip?8:L.force?1:Math.min(sched,L.done?1:buf);// the live shot always runs at quarter speed – real time is for the replay (S = full speed)
  L.rate+=(want-L.rate)*Math.min(1,dt*(want<L.rate?10:3));P.rate=Math.min(1,L.rate);L.rt+=dt;
  L.td=Math.min(L.td+dt*L.rate,L.done?L.res.dur:st.t);const td=L.td;
  setBallsAt(td);for(let i=0;i<st.N;i++)if(st.B[i].gone&&goneAt(i)<=td)balls[i].visible=false;
@@ -2814,7 +2831,7 @@ function updPlay(dt,ts){{const sg=P.segs&&P.segs[P.si];const hideMe=P.hold||(P.s
   else{const k=Math.min(1,P.clock/P.pre),kk=k*k;cueShaft.position.x=P.gap*(1-kk)+(-(R+.002))*kk;}if(P.clock<P.pre)return;
   sfx('clack',1);if(P.live){P.stage='livesim';P.t=0;P.ftT=0;}else if(BILL.total<1)startSeg(0);else startOver();cue.visible=true;P.cueHide=P.live?0:.12;const c=balls[0].position;burst('magic',c.x,c.y,c.z,36,1.4,.08);flash.position.copy(c);flash.intensity=9;shake=.35;
   {const S=P.live?LIVE.s:RES.shot,J=P.live?LIVE.dev:RES.jit;say(S.pow>=300?'What a strike!':S.pow>=150?'Good hit!':'Gently does it',S.pow>=300?3:1);label(`<em>${S.pow} km/h</em>${Math.abs(J)>.02?`cue twitched ${J>0?'+':'−'}${Math.abs(J).toFixed(2)}°`:'clean strike'}`,c.x,c.y+.12,c.z,'ev');}return;}
- if(P.stage==='livesim'){P.ftT=(P.ftT||0)+dt*.25;if(P.ftT<.75){standMe(VSHOT.ang,true,{x:VSHOT.x,z:VSHOT.z});poseCueAt(P.ftT);MEHOLD=true;meHold();}else if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}liveTick(dt);return;}
+ if(P.stage==='livesim'){P.ftT=(P.ftT||0)+dt*(LIVE?LIVE.rate:.25);if(P.ftT<.75){standMe(VSHOT.ang,true,{x:VSHOT.x,z:VSHOT.z});poseCueAt(P.ftT);MEHOLD=true;meHold();}else if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}liveTick(dt);return;}
  if(P.stage==='live'){P.t+=dt*.6;setBallsAt(P.t);while(P.ei<RES.ev.length&&RES.ev[P.ei].t<=P.t)fire(RES.ev[P.ei++]);
   const c=saved[0],a=RES.shot.ang*Math.PI/180;V3.set(c.x-Math.cos(a)*1.5,TOP+.75,c.z-Math.sin(a)*1.5);camera.position.lerp(V3,1-Math.exp(-dt*2));controls.target.lerp(tmpV.set(c.x+Math.cos(a),TOP,c.z+Math.sin(a)),1-Math.exp(-dt*2));
   if(P.t>.45){if(P.segs.length)startSeg(0);else startFinal();}return;}
@@ -2871,7 +2888,7 @@ const objLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',
 const arcLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*120),3)),new THREE.LineDashedMaterial({color:0x7fe3ff,dashSize:.05,gapSize:.035,transparent:true,opacity:.95,toneMapped:false,depthTest:false}));arcLine.frustumCulled=false;arcLine.renderOrder=5;arcLine.visible=false;scene.add(arcLine);
 const arcV=new THREE.Vector3();
 function updArc(o,nx,nz,ux,uz){const v0=(stroke.pull>.02?powOf(stroke.pull):MAXP)/3.6,cs=Math.max(0,nx*ux+nz*uz),rel=v0*cs,J=.97*rel,vo=0;
- const lv=rel>4?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
+ const lv=rel>.3?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
  if(lv<.05){arcLine.visible=false;arcV.set(o.x,TOP+R+.12,o.z);lab.dataset.t=rel<.5?'':'stays on the table';return;}
  let x=o.x,y=TOP+R,z=o.z,vx=nx*J,vy=lv,vz=nz*J,top=y,tx=x,tz=z;const ap=arcLine.geometry.attributes.position;let n=0;ap.setXYZ(n++,x,y,z);
  for(let k=0;k<119;k++){for(let q=0;q<3;q++){const v=Math.hypot(vx,vy,vz),kd=1-.0043*v/180;vx*=kd;vy*=kd;vz*=kd;vy-=G/180;x+=vx/180;y+=vy/180;z+=vz/180;}
@@ -2944,13 +2961,13 @@ function resetWorld(){debris.length=0;gone.clear();clearGore();gushF=-1;for(cons
 
 /* ---------- bill ---------- */
 /* ---------- replay viewer: free camera, play / pause / reverse / fast ---------- */
-const VW={t:0,dir:1,si:3,playing:true,follow:-1,last:null,st:0};const VSTEP=[1,3,5,10];
+const VW={t:0,dir:1,si:6,playing:true,follow:-1,last:null,st:0};const VSTEP=[1,3,5,10];
 const fineEnd=()=>RES.ff?(RES.ff.length-1)/FINE_HZ:0;
-function vStepBy(d,n){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*(n||VSTEP[VW.st])/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.1,.25,.5,1,2,4];
+function vStepBy(d,n){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*(n||VSTEP[VW.st])/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.01,.025,.05,.1,.25,.5,1,2,4],V1X=6;
 function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').setAttribute('aria-label',VW.playing?'Pause':'Play');$('#vRev').classList.toggle('on',VW.playing&&VW.dir<0);$('#vFwd').classList.toggle('on',VW.playing&&VW.dir>0);
- $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
+ $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').textContent=VSP[VW.si]<1?'🐢 '+VSP[VW.si]+'×':'🐢 Slow-mo';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*10000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;if(RES)RES.goneT=null;setTimeout(vBallsUI,0);$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
- overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{paths:false,t:Math.min(RES.dur,4),dir:-1,si:3,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});/* opens 4 s in and rewinds to frame 0 at full speed, then waits for play */
+ overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{paths:false,t:Math.min(RES.dur,4),dir:-1,si:V1X,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});/* opens 4 s in and rewinds to frame 0 at full speed, then waits for play */
  controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(VW.t);$('#vPaths').classList.remove('on');vUI();}
 function closeViewer(){if(MEHOLD){MEHOLD=false;cue.visible=false;meHold();}vSync(RES.dur);overG.visible=false;$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);aqSync(RES.dur+9);phase='bill';$('#bill').hidden=false;}
 function vBall(i,t){return ballAt(i,t,V2);}
@@ -2959,7 +2976,7 @@ function vSync(t){const E=RES.ev;if(VW.ei===undefined||(VW.ei>0&&E[VW.ei-1].t>t+
  while(VW.ei<E.length&&E[VW.ei].t<=t+1e-6){const e=E[VW.ei++];fire(e,true,true);const ago=Math.max(0,t-e.t),tg=e.ti!==undefined?targets[e.ti]:null;
   if(tg&&tg.person&&e.kind==='hit'){const p=tg.person;p.hitT=ago;if(p.fall)p.fall.t=Math.min(p.fall.t,ago);}if(tg&&tg.animal&&e.kind==='scare')tg.animal.flee=ago;}
  if(!VW.fz&&t>=RES.dur-1e-3&&CONS){VW.fz=true;for(const c of CONS)if(c.kind==='fight'&&c.a&&c.b){c.a.fight=c.b;c.b.fight=c.a;}}}// brawls start once the balls have stopped
-function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=3;}vUI();}
+function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=V1X;}vUI();}
  vSync(VW.t);setBallsAt(VW.t);
  {const src=saved||pos;for(let i=0;i<RES.N;i++)balls[i].visible=!!(src[i]&&!src[i].off)&&VW.t<goneT(i);}// balls that flew off the map during the live shot come back for the replay
  if(VSHOT&&VW.t<.75){ME.g.visible=true;standMe(VSHOT.ang,true,{x:VSHOT.x,z:VSHOT.z});poseCueAt(VW.t);MEHOLD=true;meHold();}else{if(MEHOLD){MEHOLD=false;meHold();}cue.visible=false;}
@@ -2967,8 +2984,8 @@ function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.du
  {const cp=camera.position,tg=controls.target,X0=PUB?-7.1:MB[0]-4,X1=PUB?10.7:MB[1]+4,Z0=PUB?-16:MB[2]-4,Z1=PUB?15:MB[3]+4,YM=PUB?6:MB[4]+4;cp.x=clamp(cp.x,X0,X1);cp.y=clamp(cp.y,.06,YM);cp.z=clamp(cp.z,Z0,Z1);tg.x=clamp(tg.x,X0,X1);tg.y=clamp(tg.y,0,YM);tg.z=clamp(tg.z,Z0,Z1);}}
 $('#vBill').onclick=closeViewer;$('#vStart').onclick=()=>{VW.t=0;VW.dir=1;VW.playing=true;vUI();};$('#vPlay').onclick=()=>{if(!VW.playing){VW.dir=1;if(VW.t>=RES.dur-.01)VW.t=0;}VW.playing=!VW.playing;vUI();};// play always runs forwards; ⏪ runs backwards
 // ▶ / ◀ : start that direction; pressing again while running goes faster
-const vDir=d=>{if(VW.playing&&VW.dir===d)VW.si=Math.min(VSP.length-1,Math.max(3,VW.si+1));else{VW.dir=d;VW.si=Math.min(VW.si,3);VW.playing=true;if(d>0&&VW.t>=RES.dur-.01)VW.t=0;if(d<0&&VW.t<=.01)VW.t=RES.dur;}vUI();};
-$('#vSlow').onclick=()=>{VW.si=VSP[VW.si]<1?3:1;if(!VW.playing){VW.playing=true;if(VW.dir>0&&VW.t>=RES.dur-.01)VW.t=0;}vUI();};$('#vStep').onclick=()=>{VW.st=(VW.st+1)%VSTEP.length;vUI();};$('#vBack').onclick=()=>vStepBy(-1);$('#vNext').onclick=()=>vStepBy(1);
+const vDir=d=>{if(VW.playing&&VW.dir===d)VW.si=Math.min(VSP.length-1,Math.max(V1X,VW.si+1));else{VW.dir=d;VW.si=Math.min(VW.si,V1X);VW.playing=true;if(d>0&&VW.t>=RES.dur-.01)VW.t=0;if(d<0&&VW.t<=.01)VW.t=RES.dur;}vUI();};
+$('#vSlow').onclick=()=>{VW.si=VSP[VW.si]>=1?4:VW.si>0?VW.si-1:V1X;if(!VW.playing){VW.playing=true;if(VW.dir>0&&VW.t>=RES.dur-.01)VW.t=0;}vUI();};$('#vStep').onclick=()=>{VW.st=(VW.st+1)%VSTEP.length;vUI();};$('#vBack').onclick=()=>vStepBy(-1);$('#vNext').onclick=()=>vStepBy(1);
 document.querySelectorAll('#viewer [data-fs]').forEach(b=>b.onclick=()=>{const n=+b.dataset.fs;vStepBy(Math.sign(n),Math.abs(n));});$('#vFwd').onclick=()=>vDir(1);$('#vRev').onclick=()=>vDir(-1);$('#vSpd').onclick=()=>{VW.si=(VW.si+1)%VSP.length;vUI();};
 /* thin fixed lines showing the whole path every ball took (toggle) */
 function showPaths(on){VW.paths=on;$('#vPaths').classList.toggle('on',on);if(!on){overG.visible=false;return;}const F=RES.frames;
@@ -2987,7 +3004,7 @@ let XRAY=true,XRT_ON=false;const XRT=new THREE.Vector3();const setXray=v=>{XRAY=
 // the balls that were in play: click one and the camera follows it
 function vBallsUI(){const el=$('#vBalls');if(!el)return;el.innerHTML='';const src=saved||pos;for(let i=0;i<RES.N;i++){if(!src[i]||src[i].off)continue;const b=document.createElement('button');b.className='vb'+(VW.follow===i?' on':'');const c=i===0?'#f4f1e6':i===8?'#151515':'#'+new THREE.Color(BC[i]).getHexString();
   b.style.background=i>8?`linear-gradient(#f4f1e6 0 28%,${c} 28% 72%,#f4f1e6 72%)`:c;b.innerHTML=`<i>${i===0?'':i}</i>`;b.title=i===0?'Cue ball':'Ball '+i;b.onclick=ev=>{ev.stopPropagation();VW.follow=VW.follow===i?-1:i;VW.last=null;if(VW.follow>=0){const p=vBall(i,VW.t);controls.target.copy(p);camera.position.copy(p).add(V3.set(.9,.6,.9));}vUI();vBallsUI();};el.appendChild(b);}}
-$('#vSeek').oninput=e=>{VW.t=e.target.value/1000*RES.dur;VW.playing=false;vUI();};
+$('#vSeek').oninput=e=>{VW.t=e.target.value/10000*RES.dur;VW.playing=false;vUI();};
 $('#vFollow').onclick=()=>{VW.follow=VW.follow+1>=RES.N?-1:VW.follow+1;VW.last=null;setTimeout(vBallsUI,0);if(VW.follow>=0){const p=vBall(VW.follow,VW.t);controls.target.copy(p);camera.position.copy(p).add(V3.set(.9,.6,.9));}vUI();};
 addEventListener('keydown',e=>{if(phase!=='viewer')return;if(e.code==='Space'){e.preventDefault();$('#vPlay').onclick();}else if(e.code==='ArrowRight'||e.key===','||e.key==='.'){if(e.key===','){vStepBy(-1);return;}if(e.shiftKey){VW.playing=false;VW.t=Math.min(RES.dur,VW.t+.5);vUI();}else vStepBy(1);}else if(e.code==='ArrowLeft'){if(e.shiftKey){VW.playing=false;VW.t=Math.max(0,VW.t-.5);vUI();}else vStepBy(-1);}else if(e.key==='l'||e.key==='L')vDir(1);else if(e.key==='j'||e.key==='J')vDir(-1);else if(e.key==='k'||e.key==='K'){VW.playing=false;vUI();}else if(e.code==='Escape')closeViewer();});
 function showBill(){phase='bill';tally=BILL.total;setMult(BILL.mult);$('#cineUI').hidden=true;$('#cap').innerHTML='';const b=BILL;
@@ -3100,7 +3117,7 @@ canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();
 // outdoors: turn the conjured table a quarter turn (the scene is rebuilt round it)
 {const rb=document.createElement('button');rb.id='rotTable';rb.textContent='⟳ Rotate table 90°';rb.hidden=true;rb.title='Turn the whole table a quarter turn';document.body.appendChild(rb);
  rb.onclick=()=>{try{localStorage.setItem('cod_rot_'+SCENE,String((TROT+1)%4));if(STORY.cur)sessionStorage.setItem('bm_open','story');}catch(e){}location.reload();};
- setInterval(()=>{rb.hidden=PUB||phase!=='setup';},250);}
+ setInterval(()=>{rb.hidden=PUB||SCENE==='ufo'||phase!=='setup';},250);}
 const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
 function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
 const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
