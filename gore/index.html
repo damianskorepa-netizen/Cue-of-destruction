@@ -504,10 +504,11 @@ function person(o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
   else{P(legG,pants,s*.1,hip/2,0);P(new THREE.BoxGeometry(.1,.07,.24),shoe,s*.1,.035,.05);}}
  if(sit&&!o.noChair){const cm=MT.mid,ch=T({name:'Chair',value:2400,tough:150,mat:'wood',vs:.065}),cp=[P(new THREE.BoxGeometry(.44,.04,.44),cm,0,sh-.02,.04),P(new THREE.BoxGeometry(.44,.5,.04),cm,0,sh+.25,-.18)];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])cp.push(P(new THREE.BoxGeometry(.035,sh-.04,.035),cm,a*.19,(sh-.04)/2,.04+b*.19));cp.forEach(m=>{m.userData.chair=true;own(ch,m);});}
  const torso=new THREE.Group();torso.position.y=hip;g.add(torso);
+ {const pel=P(new THREE.CylinderGeometry(.165,.15,.13,16),pants,0,-.005,0,torso);pel.scale.z=.74;}// hips: joins the legs to the torso so the body is one piece until something tears it
  const body=P(new THREE.CapsuleGeometry(.17,.34,6,14),shirt,0,.3,0,torso);body.scale.z=.72;
  const head=new THREE.Group();head.position.y=.72;torso.add(head);P(new THREE.SphereGeometry(.105,20,16),skin,0,0,0,head);P(new THREE.CylinderGeometry(.045,.05,.08,10),skin,0,-.1,0,head);
  const hm=P(new THREE.SphereGeometry(.112,20,12,0,Math.PI*2,0,Math.PI*.55),hair,0,.012,-.01,head);hm.rotation.x=-.25;
- P(new THREE.SphereGeometry(.018,8,8),skin,0,-.005,.105,head);const face=new THREE.Mesh(new THREE.PlaneGeometry(.17,.17),vxCutMat(new THREE.MeshBasicMaterial({map:FACES.neutral,transparent:true,alphaTest:.3,depthWrite:false})));face.position.set(0,.005,.098);face.renderOrder=3;head.add(face);
+ P(new THREE.SphereGeometry(.018,8,8),skin,0,-.005,.105,head);const face=new THREE.Mesh(new THREE.PlaneGeometry(.17,.17),new THREE.MeshBasicMaterial({map:FACES.neutral,transparent:true,alphaTest:.3,depthWrite:false}));face.position.set(0,.005,.098);face.renderOrder=3;head.add(face);
  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.23,.53,0);torso.add(a);P(new THREE.CapsuleGeometry(.048,.4,4,10),shirt,0,-.24,0,a);P(new THREE.SphereGeometry(.045,10,8),skin,0,-.5,0,a);arms.push(a);}
  const base=sit?-1.05:-.08;arms.forEach(a=>a.rotation.x=base);if(o.scarf){const sc=P(new THREE.TorusGeometry(.085,.03,8,18),mat({color:o.scarf,roughness:.9}),0,.62,0,torso);sc.rotation.x=Math.PI/2;}
  const t=T({name:o.name,kind:'person',cat:'hoste',value:o.fan?45000:30000,tough:90,mat:'none',e:.3});SC(t,o.x,o.z,.27,0,sit?1.36:1.8);
@@ -1523,8 +1524,8 @@ const ROOTS=[],ATT=[];let SSH=shapes;
    so a beam, a brick wall or a shelf right in front of the lens opens a round window instead of blocking the view */
 const VXCUT={uCam:{value:new THREE.Vector3()},uTgt:{value:new THREE.Vector3()},uCut:{value:0}};
 function vxCutMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,VXCUT);
- sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvWPos=(modelMatrix*wp).xyz;}');
- sh.fragmentShader='uniform vec3 uCam;uniform vec3 uTgt;uniform float uCut;varying vec3 vWPos;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCut>0.5&&vWPos.y>0.03){vec3 d=uTgt-uCam;float L=length(d);vec3 n=d/max(L,1e-4);float s=dot(vWPos-uCam,n);float E=L-0.35;if(s>-0.25&&s<E){float r=0.12+0.42*(1.0-s/max(E,0.01));if(length(vWPos-uCam-n*s)<r)discard;}}');};
+ sh.vertexShader='attribute float aNoCut;varying float vNoCut;varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvNoCut=aNoCut;{vec4 wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvWPos=(modelMatrix*wp).xyz;}');
+ sh.fragmentShader='uniform vec3 uCam;uniform vec3 uTgt;uniform float uCut;varying float vNoCut;varying vec3 vWPos;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCut>0.5&&vNoCut<0.5&&vWPos.y>0.03){vec3 d=uTgt-uCam;float L=length(d);vec3 n=d/max(L,1e-4);float s=dot(vWPos-uCam,n);float E=L-0.35;if(s>-0.25&&s<E){float r=0.12+0.42*(1.0-s/max(E,0.01));if(length(vWPos-uCam-n*s)<r)discard;}}');};
  m.customProgramCacheKey=()=>'vxcut';return m;}
 function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.fish.forEach(f=>f.g.traverse(o=>o.userData.noVox=1));AQ.bub.forEach(b=>(b.g||b.m||b).traverse&&(b.g||b.m||b).traverse(o=>o.userData.noVox=1));const V3a=new THREE.Vector3();
  const offs=[[0,0,0],[.31,0,0],[-.31,0,0],[0,.31,0],[0,-.31,0],[0,0,.31],[0,0,-.31]];
@@ -1636,6 +1637,7 @@ function vxRenderInit(){const geo=new THREE.BoxGeometry(1,1,1);let ns=0,ng=0;
  const mats=[tm({}),tm({transparent:true,opacity:.38,depthWrite:false}),tm({transparent:true,opacity:.13,depthWrite:false},false),tm({transparent:true,opacity:.3,depthWrite:false},false)];
  VXI=mats.map((m,k)=>new THREE.InstancedMesh(geo,m,Math.max(1,cnt[k])));VXI[3].renderOrder=1;VXI[2].renderOrder=2;VXI[1].renderOrder=2;VHI=[0,0,0,0];
  VXI.forEach(I=>{I.instanceMatrix.setUsage(THREE.DynamicDrawUsage);I.frustumCulled=false;I.castShadow=false;I.receiveShadow=true;I.instanceMatrix.array.fill(0);scene.add(I);});VXI[1].castShadow=false;
+ {const NC=VXI.map(I=>new Float32Array(I.count));for(let v=0;v<VX.n;v++){const t=targets[VX.tgt[v]];if(t&&(t.person||t.kind==='person'||t.giant))NC[VX.inst[v]][VX.slot[v]]=1;}VXI.forEach((I,k)=>I.geometry=I.geometry.clone().setAttribute('aNoCut',new THREE.InstancedBufferAttribute(NC[k],1)));}// the X-ray window cuts walls & furniture, never bodies
  VXA=VXI.map(I=>I.instanceMatrix.array);for(let v=0;v<VX.n;v++)VXI[VX.inst[v]].setColorAt(VX.slot[v],VX.col[v]);VXI.forEach(I=>{if(I.instanceColor)I.instanceColor.needsUpdate=true;});}
 // ---- entities: a rigid lump of voxels living from frame b to frame d ----
 function vxMakeEnt(t,s,vids,f,p,q){const key=new Map();let cx=0,cy=0,cz=0,mass=0,nBr=0,nNon=0,soft=false;const meshes=new Set();
