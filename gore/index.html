@@ -1605,7 +1605,9 @@ const eCush=v=>clamp(.92-.045*v,.68,.92),muBB=v=>.00995+.108*Math.exp(-1.088*v);
 function fricT(b,nx,ny,nz,jmax){if(jmax<=0)return;const cx=b.wy*nz-b.wz*ny,cy=b.wz*nx-b.wx*nz,cz=b.wx*ny-b.wy*nx;
  let ux=b.vx-R*cx,uy=b.vy-R*cy,uz=b.vz-R*cz;const un=ux*nx+uy*ny+uz*nz;ux-=un*nx;uy-=un*ny;uz-=un*nz;const us=Math.hypot(ux,uy,uz);if(us<1e-9)return;
  const j=Math.min(jmax,us/3.5),tx=-ux/us*j,ty=-uy/us*j,tz=-uz/us*j;b.vx+=tx;b.vy+=ty;b.vz+=tz;const k=-2.5/R;b.wx+=k*(ny*tz-nz*ty);b.wy+=k*(nz*tx-nx*tz);b.wz+=k*(nx*ty-ny*tx);}
-function kick(b,nx,ny,nz,e,mu,lim){const vn=b.vx*nx+b.vy*ny+b.vz*nz;if(vn>=0)return 0;const Jn=-(1+(-vn<lim?0:e))*vn;b.vx+=Jn*nx;b.vy+=Jn*ny;b.vz+=Jn*nz;fricT(b,nx,ny,nz,mu*Jn);return -vn;}
+function kick(b,nx,ny,nz,e,mu,lim){const vn=b.vx*nx+b.vy*ny+b.vz*nz;if(vn>=0)return 0;const vy0=b.vy;const Jn=-(1+(-vn<lim?0:e))*vn;b.vx+=Jn*nx;b.vy+=Jn*ny;b.vz+=Jn*nz;fricT(b,nx,ny,nz,mu*Jn);
+ if(b.vy>Math.abs(vy0)+1.5)b.vy=Math.abs(vy0)+1.5;// a fast ball clipping an edge must not be fired into the sky: bounces up only as fast as it came down (+ a little)
+ return -vn;}
 function roll(b,nx,ny,nz,mu,mur,h){fricT(b,nx,ny,nz,mu*G*h);fric(b,mur*G*h);const wn=b.wx*nx+b.wy*ny+b.wz*nz,d=Math.sign(wn)*Math.min(Math.abs(wn),9*h);b.wx-=d*nx;b.wy-=d*ny;b.wz-=d*nz;}
 function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const N=pos.length,B=pos.map(p=>({x:p.x,y:TOP+R,z:p.z,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,sl:true,gr:false,pk:false}));
@@ -1633,7 +1635,7 @@ function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647
     b.vy-=G*h;
     if(air){const v=Math.hypot(b.vx,b.vy,b.vz),k=1-CD*v*h;b.vx*=k;b.vy*=k;b.vz*=k;
      // Magnus: a = Cm·(ω × v)
-     b.vx+=CM*(b.wy*b.vz-b.wz*b.vy)*h;b.vy+=CM*(b.wz*b.vx-b.wx*b.vz)*h;b.vz+=CM*(b.wx*b.vy-b.wy*b.vx)*h;const dk=1-.04*h;b.wx*=dk;b.wy*=dk;b.wz*=dk;}
+     {const ay=CM*(b.wz*b.vx-b.wx*b.vz),cap=G*.6;b.vx+=CM*(b.wy*b.vz-b.wz*b.vy)*h;b.vy+=clamp(ay,-cap,cap)*h;b.vz+=CM*(b.wx*b.vy-b.wy*b.vx)*h;}/* Magnus lift never more than 0.6 g – at 600 km/h it used to fling balls into the rafters */const dk=1-.04*h;b.wx*=dk;b.wy*=dk;b.wz*=dk;}
     b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
     // the outdoor walls stand OUT_TOP high: a ball above them sails over, and once past the edge of the map it's gone for good
     if(!b.gone&&(b.x<MB[0]||b.x>MB[1]||b.z>MB[3]||b.z<MB[2]||b.y>MB[4])){b.gone=true;b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;ev.push({t,kind:'gone',b:i,x:b.x,y:b.y,z:b.z});b.y=-60;continue;}
@@ -1665,7 +1667,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
       if(v0>16){const r=R+Math.min(.32,v0*.009);VS.chipVis(sh.wall,px,py,pz,r,f,{x:b.vx*.25,y:1.2,z:b.vz*.25});WH.push({w:sh.wall,x:px,y:py,z:pz,r});const k=Math.max(.35,1-9/v0);b.vx*=k;b.vy*=k;b.vz*=k;ev.push({t,kind:'wallhole',b:i,x:px,y:py,z:pz,v:v0});continue;}
       if(v0>8){VS.chipVis(sh.wall,px,py,pz,R*.9,f,{x:nx*2,y:1,z:nz*2});ev.push({t,kind:'walldent',b:i,x:px,y:py,z:pz,v:v0});}}
      // 50 km/h and up: the cushion and its rail burst apart and the ball flies straight on through them
-     if(sh.rail&&ny<.5){const sp=Math.hypot(b.vx,b.vy,b.vz);const px=b.x-nx*R,pz=b.z-nz*R;
+     if(sh.rail){const sp=Math.hypot(b.vx,b.vy,b.vz);const px=b.x-nx*R,pz=b.z-nz*R;
       if(RHL.some(q=>(px-q.x)**2+(pz-q.z)**2<q.r*q.r))continue;
       if(sp>=50/3.6&&-(b.vx*nx+b.vz*nz)>0){const r=R+.05+Math.min(.1,sp*.0015);RHL.push({x:px,z:pz,r:r+.01});if(VS){VS.chipVis(TABLE,px,TOP+.02,pz,r,f,{x:b.vx*.3,y:1.6,z:b.vz*.3});VS.chipVis(TABLE,px-nx*.08,TOP-.02,pz-nz*.08,r*.9,f,{x:b.vx*.25,y:1.2,z:b.vz*.25});}ev.push({t,kind:'railbreak',b:i,x:px,y:TOP+.02,z:pz,v:sp,bvx:b.vx,bvy:b.vy,bvz:b.vz});continue;}}
      b.x+=nx*dep;b.y+=ny*dep;b.z+=nz*dep;
@@ -1704,7 +1706,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
     if(i===0){if(rel>4){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
-      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;{const hz=Math.hypot(o.vx,o.vz);o.vy=Math.max(o.vy,Math.min(hz*launchTan(shot.hy||0),rel*(.04+rnd2()*.14)));}o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
+      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;{const hz=Math.hypot(o.vx,o.vz);o.vy=Math.max(o.vy,Math.min(hz*launchTan(shot.hy||0),rel*(.04+rnd2()*.14)));}o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const TL=launchTan(shot.hy||0),l=.154*(rel-4);for(const o of[p,q]){const lim=Math.hypot(o.vx,o.vz)*TL,v=Math.min(o.vy+l,lim);if(v>o.vy){o.vy=v;o.y+=.002;}}}/* ball-on-ball in the rack: lifted no steeper than the launch angle */p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
   if(VS)VS.step(f,t);rec();yield LS;}
  for(const e of ev)if(e.t>t)e.t=t; ev.sort((a,b)=>a.t-b.t);
