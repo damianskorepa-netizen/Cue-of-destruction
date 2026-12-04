@@ -1346,9 +1346,9 @@ const POCKETS=[[-TW,-TD],[0,-TD],[TW,-TD],[-TW,TD],[0,TD],[TW,TD]],PR=.058,DRAG=
 function pocketOf(x,z){for(let k=0;k<POCKETS.length;k++){const[px,pz]=POCKETS[k];if(px?Math.hypot(x-px,z-pz)<.096:Math.abs(x)<.06&&Math.abs(z-pz)<.064)return k;}return -1;}
 const nearPocket=(x,z)=>{for(const[px,pz]of POCKETS)if(Math.hypot(x-px,z-pz)<(px?.15:.12))return true;return false;};
 // real ball physics: linear + angular velocity, sliding/rolling friction, restitution, Magnus & drag in the air
-const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.175;
+const MU_S=.2,MU_B=.06,CM=2.6e-4,CD=.0043,E_CL=.5,E_FL=.62,E_CU=.8,RIDE=3.5,RIDE_C=40,CUEM=1.15,LIFT=.07;
 // the enchanted cue's lift on a struck ball (70 % of the old launch); the aiming arc uses the same rule
-const liftOf=(rel,vo)=>rel>4?.224*(rel-4)*(1-.85*vo)+(vo<0?-vo*.154*rel:0):0;
+const liftOf=(rel,vo)=>rel>4?Math.min(3.2,.07*(rel-4))*(1-.85*vo)+(vo<0?Math.min(2,-vo*.05*rel):0):0;// lower flights: a third of the old lift, capped
 // measured pool values: cushion restitution drops with impact speed (≈.9 slow → ≈.7 hard); ball–ball friction is higher for slow cuts (Alciatore)
 const eCush=v=>clamp(.92-.045*v,.68,.92),muBB=v=>.00995+.108*Math.exp(-1.088*v);
 function fricT(b,nx,ny,nz,jmax){if(jmax<=0)return;const cx=b.wy*nz-b.wz*ny,cy=b.wz*nx-b.wx*nz,cz=b.wx*ny-b.wy*nx;
@@ -1423,7 +1423,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      // cushion: hit it hard enough and the ball rides up and over (same rule for every ball); otherwise a rubber rebound with spin
      // the cue ball that didn't ride the cushion rolls back off its top onto the cloth
      
-     if(sh.rail&&ny<.5){if(imp>=RIDE){if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.max(b.vy,0)+LIFT*imp+.35;b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
+     if(sh.rail&&ny<.5){if(imp>=RIDE){if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.max(b.vy,0)+Math.min(2.4,LIFT*imp)+.25;b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
       {const vy0=b.vy;kick(b,nx,ny,nz,eCush(imp),.2,0);if(b.vy>vy0)b.vy=vy0;}continue;} // the cushion nose sits above the ball's centre: it never throws a ball upwards
      if(tg.kind!=='static'&&imp>.5){const before=kcOf(tg,E[tg.id],br[tg.id]);E[tg.id]+=.5*MASS*imp*imp;if(imp>maxV[tg.id]){maxV[tg.id]=imp;mh[tg.id]=b.y;}(hb[tg.id]||(hb[tg.id]=new Set())).add(i);
       let brk=false,top=false,dropF=null;if(tg.fragile&&!br[tg.id]&&(imp>=tg.breakV||E[tg.id]>=tg.tough)){br[tg.id]=1;brk=true;}
@@ -2373,7 +2373,7 @@ function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.a
  stroke.pull=stroke.key?stroke.keyPull:Math.max(0,-stickR.y);if(aim.top&&stroke.pull>.04){aim.top=false;const tb=$('#topBtn');tb.textContent='Top view';tb.classList.remove('on');}$('#pullBar i').style.height=(stroke.pull*100)+'%';{const pk=$('#pullKmh');pk.textContent=stroke.pull>.02?Math.round(powOf(stroke.pull))+' km/h':'';}
  const tq=Math.floor(ts/.07)*.07;const[jx,jy]=dotJit(tq);aim.hx=clamp(aim.dx+jx,-.88,.88);aim.hy=clamp(aim.dy+jy,-.88,.88);aim.ja=angJit(tq);hudDot.style.left=(50+aim.hx*50)+'%';hudDot.style.top=(50-aim.hy*50)+'%';
  const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),sq=Math.sqrt(Math.max(0,1-aim.hx*aim.hx-aim.hy*aim.hy));
- cue.visible=true;setCueOpacity(.42);cue.position.set(c.x,TOP+R,c.z);cue.rotation.y=-a;cueTilt.rotation.z=-(aim.cueE+3)*Math.PI/180;cueShaft.position.set(-(sq*R+.006+stroke.pull*.27),aim.hy*R,aim.hx*R);
+ cue.visible=!!aim.top;setCueOpacity(.42);cue.position.set(c.x,TOP+R,c.z);// aiming view: no cue in front of the lens (still shown from the top)cue.rotation.y=-a;cueTilt.rotation.z=-(aim.cueE+3)*Math.PI/180;cueShaft.position.set(-(sq*R+.006+stroke.pull*.27),aim.hy*R,aim.hx*R);
  meHold();
  const lp=V1.set(c.x+R*1.004*(-dx*sq-dz*aim.hx),TOP+R+R*1.004*aim.hy,c.z+R*1.004*(-dz*sq+dx*aim.hx));laser.position.copy(lp);
  const bp=beam.geometry.attributes.position;bp.setXYZ(0,lp.x,lp.y,lp.z);bp.setXYZ(1,lp.x-dx*.5,lp.y+.5*Math.tan((aim.cueE+3)*Math.PI/180),lp.z-dz*.5);bp.needsUpdate=true;
@@ -2553,7 +2553,7 @@ function startFinal(){trail.visible=trail2.visible=false;P.stage='final';P.ft=0;
  animals.forEach(a=>{if(a.flee>=0)a.flee=9;});$('#cap').innerHTML=`The aftermath<small>${P.pend.length?'counting the rest of the damage…':'what the landlord sees'}</small>`;$('#nextSeg').hidden=true;
  const v=VIEWS.pub;camera.position.set(...v[0]);controls.target.set(...v[1]);P.pt=0;P.vibeT=RES.vibe?0:-1;}
 function updPlay(dt,ts){{const sg=P.segs&&P.segs[P.si];const hideMe=P.hold||(P.stage==='seg'&&sg&&sg.cue&&P.t<.8);if(ME.g.visible===hideMe)ME.g.visible=!hideMe;}if(P.hold)return;
- if(P.stage==='strike'){setCueOpacity(1);P.clock+=dt;if(P.live){liveSim(12);const c=P.clock;if(c<.62){const u=c/.62;cueShaft.position.x=P.gap+.3*(1-(1-u)*(1-u));}else{const u=Math.min(1,(c-.62)/.38),uu=u*u*u;cueShaft.position.x=(P.gap+.3)*(1-uu)+(-(R+.002))*uu;}MEHOLD=true;meHold();}
+ if(P.stage==='strike'){cue.visible=true;setCueOpacity(1);P.clock+=dt;if(P.live){liveSim(12);const c=P.clock;if(c<.62){const u=c/.62;cueShaft.position.x=P.gap+.3*(1-(1-u)*(1-u));}else{const u=Math.min(1,(c-.62)/.38),uu=u*u*u;cueShaft.position.x=(P.gap+.3)*(1-uu)+(-(R+.002))*uu;}MEHOLD=true;meHold();}
   else{const k=Math.min(1,P.clock/P.pre),kk=k*k;cueShaft.position.x=P.gap*(1-kk)+(-(R+.002))*kk;}if(P.clock<P.pre)return;
   sfx('clack',1);if(P.live){P.stage='livesim';P.t=0;P.ftT=0;}else if(BILL.total<1)startSeg(0);else startOver();cue.visible=true;P.cueHide=P.live?0:.12;const c=balls[0].position;burst('magic',c.x,c.y,c.z,36,1.4,.08);flash.position.copy(c);flash.intensity=9;shake=.35;
   {const S=P.live?LIVE.s:RES.shot,J=P.live?LIVE.dev:RES.jit;say(S.pow>=300?'What a strike!':S.pow>=150?'Good hit!':'Gently does it',S.pow>=300?3:1);label(`<em>${S.pow} km/h</em>${Math.abs(J)>.02?`cue twitched ${J>0?'+':'−'}${Math.abs(J).toFixed(2)}°`:'clean strike'}`,c.x,c.y+.12,c.z,'ev');}return;}
