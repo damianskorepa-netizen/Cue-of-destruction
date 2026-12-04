@@ -1044,9 +1044,9 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      if(us>1e-9){const jj=Math.min(muBB(us)*J,us/7),tx=ux/us*jj,ty=uy/us*jj,tz=uz/us*jj;p.vx-=tx;p.vy-=ty;p.vz-=tz;q.vx+=tx;q.vy+=ty;q.vz+=tz;
       const k=-2.5/R,wx=k*(ny*tz-nz*ty),wy=k*(nz*tx-nx*tz),wz=k*(nx*ty-ny*tx);p.wx+=wx;p.wy+=wy;p.wz+=wz;q.wx+=wx;q.wy+=wy;q.wz+=wz;}}
     // the enchanted cue only lifts balls it hits hard – a soft touch keeps them on the cloth
-    if(i===0){if(rel>4){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
+    if(i===0){if(rel>.3){const hz=Math.hypot(q.vx,q.vz),tg=hz*launchTan(shot.hy||0);if(tg>q.vy){q.vy=tg;q.y+=.002;launched++;}if(q.vy>tg)q.vy=tg;}/* where you hit the cue ball sets how high the struck ball flies: top → flat, bottom → up to 50° */
      if(!c.boom&&shot.pow>=Math.max(150,MAXP*.85)&&rel>20){c.boom=true;const bx0=(p.x+q.x)/2,bz0=(p.z+q.z)/2;if(VS){const rr=Math.min(.26,.1+rel*.003);VS.chipVis(TABLE,bx0,TOP-.06,bz0,rr,f,{x:dx*3,y:2.5,z:dz*3});VS.chipVis(TABLE,bx0,TOP-.06-rr*1.3,bz0,rr*.85,f,{x:dx*2,y:-1,z:dz*2});TH.push({x:bx0,z:bz0,r:rr});for(let k=0;k<5;k++){const a2=rnd2()*Math.PI*2,d2=rr+.05+rnd2()*.25,cx2=bx0+Math.cos(a2)*d2,cz2=bz0+Math.sin(a2)*d2;if(Math.abs(cx2)<TW&&Math.abs(cz2)<TD)VS.chipVis(TABLE,cx2,TOP-.01,cz2,.03+rnd2()*.04,f,{x:Math.cos(a2)*2,y:1.5,z:Math.sin(a2)*2});}ev.push({t,kind:'tablehole',b:0,x:bx0,y:TOP,z:bz0,v:rel,big:true});}// MAX POWER: the rack explodes – every ball near the impact scatters its own way
-      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;o.vy+=rel*(.04+rnd2()*.14);o.y+=.003;o.sl=false;}}}else if(i>0&&rel>4){const l=.154*(rel-4);p.vy+=l;q.vy+=l;p.y+=.002;q.y+=.002;}p.sl=false;q.sl=false;}}}
+      for(let k=1;k<N;k++){const o=B[k];if(o.pk||o.gone)continue;const ddx=o.x-bx0,ddz=o.z-bz0,dd=Math.hypot(ddx,ddz);if(dd>.5)continue;const a=Math.atan2(ddz,ddx)+(rnd2()-.5)*1.4,v=rel*(.35+rnd2()*.5);o.vx+=Math.cos(a)*v;o.vz+=Math.sin(a)*v;{const hz=Math.hypot(o.vx,o.vz);o.vy=hz*launchTan(shot.hy||0);}o.y+=.003;o.sl=false;}}}else if(i>0&&rel>.3){const TL=launchTan(shot.hy||0);for(const o of[p,q]){const v=Math.hypot(o.vx,o.vz)*TL;if(v>o.vy){o.vy=v;o.y+=.002;}else o.vy=v;}}/* ball-on-ball in the rack: lifted no steeper than the launch angle */p.sl=false;q.sl=false;}}}
   for(const b of B)if(!b.sl&&b.gr&&Math.hypot(b.vx,b.vy,b.vz)<.05){b.sl=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;}
   if(VS)VS.step(f,t);rec();}
  for(const e of ev)if(e.t>t)e.t=t; ev.sort((a,b)=>a.t-b.t);
@@ -1877,7 +1877,7 @@ const objLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',
 const arcLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*120),3)),new THREE.LineDashedMaterial({color:0x7fe3ff,dashSize:.05,gapSize:.035,transparent:true,opacity:.95,toneMapped:false,depthTest:false}));arcLine.frustumCulled=false;arcLine.renderOrder=5;arcLine.visible=false;scene.add(arcLine);
 const arcV=new THREE.Vector3();
 function updArc(o,nx,nz,ux,uz){const v0=(stroke.pull>.02?powOf(stroke.pull):MAXP)/3.6,cs=Math.max(0,nx*ux+nz*uz),rel=v0*cs,J=.97*rel,vo=0;
- const lv=rel>4?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
+ const lv=rel>.3?J*launchTan(aim.hy||0):0;const lab=$('#arcLab');
  if(lv<.05){arcLine.visible=false;arcV.set(o.x,TOP+R+.12,o.z);lab.dataset.t=rel<.5?'':'stays on the table';return;}
  let x=o.x,y=TOP+R,z=o.z,vx=nx*J,vy=lv,vz=nz*J,top=y,tx=x,tz=z;const ap=arcLine.geometry.attributes.position;let n=0;ap.setXYZ(n++,x,y,z);
  for(let k=0;k<119;k++){for(let q=0;q<3;q++){const v=Math.hypot(vx,vy,vz),kd=1-.0043*v/180;vx*=kd;vy*=kd;vz*=kd;vy-=G/180;x+=vx/180;y+=vy/180;z+=vz/180;}
