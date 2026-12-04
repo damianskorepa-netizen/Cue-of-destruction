@@ -2360,6 +2360,7 @@ function cueClear(){const c=balls[0].position,a=aim.ang*Math.PI/180,bx=-Math.cos
  const tx=bx>1e-6?(TW-c.x)/bx:bx<-1e-6?(-TW-c.x)/bx:9,tz=bz>1e-6?(TD-c.z)/bz:bz<-1e-6?(-TD-c.z)/bz:9,d=Math.max(.01,Math.min(tx,tz));
  const rise=(TD/10)+.017-R+Math.max(0,-(aim.hy||0))*R;// voxel cushion top + cue butt thickness above the ball centre
  aim.minE=Math.max(0,Math.atan2(rise,d)*180/Math.PI-3);aim.cueE=Math.max(aim.elev,aim.minE);}
+const _meC=new THREE.Vector3();
 function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.ang+L.x*Math.abs(L.x)*(stroke.pull>.02?12:40)*dt+360)%360;aim.vo=clamp(aim.vo+L.y*Math.abs(L.y)*1.1*dt,0,1);
  const fs=keys.Shift?.15:1;{const pf=stroke.pull>.02?.3:1;if(keys.ArrowLeft||keys.a)aim.ang-=dt*18*fs*pf;if(keys.ArrowRight||keys.d)aim.ang+=dt*18*fs*pf;}/* drawn back: turning is 3× finer */if(keys.ArrowUp||keys.w)aim.vo=Math.min(1,aim.vo+dt*.7*fs);if(keys.ArrowDown||keys.s)aim.vo=Math.max(0,aim.vo-dt*.7*fs);aim.elev=aim.vo*35;cueClear();
  if(keys.j)aim.dx-=dt*.8;if(keys.l)aim.dx+=dt*.8;if(keys.i)aim.dy+=dt*.8;if(keys.k)aim.dy-=dt*.8;{const d=Math.hypot(aim.dx,aim.dy);if(d>.85){aim.dx*=.85/d;aim.dy*=.85/d;}}
@@ -2375,7 +2376,8 @@ function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.a
  const ca=aim.ang*Math.PI/180,cdx=Math.cos(ca),cdz=Math.sin(ca),h=.13+aim.elev*.004;
  if(aim.top===2){const vf=camera.fov*Math.PI/360,por=camera.aspect<1,hx=9.4,hz=10.6,need=(por?Math.max(hz/(Math.tan(vf)*camera.aspect),hx/Math.tan(vf)):Math.max(hx/(Math.tan(vf)*camera.aspect),hz/Math.tan(vf)))+.5;V2.set(1.75,need,5+.001);V3.set(1.75,0,5);}
  else if(aim.top){const vf=camera.fov*Math.PI/360,por=camera.aspect<1,need=por?Math.max(.7/(Math.tan(vf)*camera.aspect),1.34/Math.tan(vf))+.3:Math.max(1.34/(Math.tan(vf)*camera.aspect),.7/Math.tan(vf))+.3;let y=TOP+need;if(y>RH-.3)y=Math.max(y,RH+.12);V2.set(0,y,.001);V3.set(0,TOP,0);}
- else{V2.set(c.x-cdx*.36,TOP+R+h,c.z-cdz*.36);V3.set(c.x+cdx*.12,TOP+R+.01,c.z+cdz*.12);}camera.position.lerp(V2,.3);controls.target.lerp(V3,.3);
+ else{V2.set(c.x-cdx*.62,TOP+.36+aim.elev*.006,c.z-cdz*.62);V3.set(c.x+cdx*.6,TOP,c.z+cdz*.6);}camera.position.lerp(V2,.3);controls.target.lerp(V3,.3);// aiming view: higher & further back, looking down the line – the cue ball sits low and the table ahead fills the screen
+ if(!aim.top&&ME.g.visible){_meC.copy(ME.g.position);_meC.y+=1.15;if(camera.position.distanceTo(_meC)<.55){ME.g.visible=false;}}
  cue.userData.fx(ts,stroke.pull);const ml=cue.userData.ml;ml.intensity=.4+.6*stroke.pull+.15*Math.sin(ts*9);cue.userData.rune.color.setHSL(.74+.04*Math.sin(ts*3),.9,.6+.15*stroke.pull);
  if(Math.random()<dt*(3+stroke.pull*20)){const v=cueShaft.localToWorld(tmpV.set(-.02-Math.random()*.14,0,0));burst("magic",v.x,v.y,v.z,1,.2,.03);}}
 // pull → speed: a steep curve so the first third of the pull is fine control for gentle pots (3 km/h up), the rest ramps to full power
