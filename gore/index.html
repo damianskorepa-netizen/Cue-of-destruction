@@ -268,7 +268,10 @@ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const GFX=(()=>{const u=new URLSearchParams(location.search).get('gfx');if(u)return u;try{return localStorage.getItem('bm_gfx')||'auto';}catch(e){return 'auto';}})();
 // QUAL 0 = Low (phones, 4 GB Chromebooks), 1 = Medium, 2 = High. Auto picks Low on touch devices, otherwise High with adaptive resolution
 const QUAL=GFX==='low'?0:GFX==='fast'?1:GFX==='pretty'?2:(mobile?0:2);const LOW=QUAL<=1;
-const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[560,720,720][QUAL];const FCAP=[120,700,1e9][QUAL];// past this many flying bits a shot's new debris comes off in 2 bigger lumps (Low/Medium budget)
+const VXQ=[1.45,1.12,1][QUAL];window.PHYS_IT=[2,2,3][QUAL];const SIMF=[728,888,888][QUAL];
+// HIGH-SPEED CAMERA: the first 0.4 s after the shot is simulated at 480 Hz (8 recorded frames per 1/60 s), the rest at 60 Hz.
+// Recorded frames stay 1/60 apart on the clock, so playback runs 8× faster through that stretch to stay real-time – and slow-mo shows every one of them.
+const HI_F=192,HI_K=8,HI_T=HI_F/60,physT=t=>t<HI_T?t/HI_K:HI_F/(60*HI_K)+(t-HI_T),physRate=t=>t<HI_T?HI_K:1,fDT=f=>f<HI_F?1/(60*HI_K):1/60;const FCAP=[120,700,1e9][QUAL];// past this many flying bits a shot's new debris comes off in 2 bigger lumps (Low/Medium budget)
 const FINE_HZ=480;// low: the after-shot settle is cut a little shorter
 let showFps=false;try{showFps=localStorage.getItem('bm_fps')==='1';}catch(e){}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1643,10 +1646,10 @@ function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647
  const scare=(an,tt)=>{if(scared.has(an))return;scared.add(an);ev.push({t:tt,kind:'scare',ti:an.t.id});};
  const onCloth=b=>Math.abs(b.x)<=TW&&Math.abs(b.z)<=TD;
  let still=0;rec();const LS={N,B,ev,frames,spins,ff,E,br,tp,maxV,mh,hb,VS,get t(){return t;}};yield LS;
- for(let f=0;f<SIMF;f++){if(shot.preview&&t>shot.preview)break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
+ for(let f=0;f<SIMF;f++){if(shot.preview&&physT(t)>shot.preview)break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
   if(vm===0||f>=SIMF-60){if(!VS||f>=SIMF-4||++still>240)break;/* live: at most 4 s of settling after the last ball stops */if(VS.calm()){if(!vibeDone&&VT&&!br[VT.id]&&f<560&&vibeOK(br)){vibeDone=true;if(VS.push(VT,f))vibeT=t;else break;}else break;}t+=1/60;VS.step(f,t);rec();yield LS;continue;}
-  if(VS)VS.cands(B);const n=Math.min(180,Math.max(3,Math.ceil(2*vm/60/R))),h=1/60/n;
-  for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=h;
+  if(VS)VS.cands(B);const FD=fDT(f),n=Math.min(180,Math.max(3,Math.ceil(2*vm*FD/R))),h=FD/n,hc=1/60/n;
+  for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=hc;
    for(let i=0;i<N;i++){const b=B[i];if(b.sl)continue;
     const cloth=onCloth(b)&&!b.pk&&b.y<=TOP+R+.004,air=!cloth&&b.y>R+.004;
     b.vy-=G*h;
@@ -2126,9 +2129,9 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
      const dm=mats.reduce((a,m)=>a+m.e,0)/mats.length,df=mats.reduce((a,m)=>a+m.f,0)/mats.length;bounce(T.bumper?1.2:dm,df*.5);if(rm.size)rebuild(e,f,rm,fv,false);}
     else{const dm=mats.reduce((a,m)=>a+m.e,0)/mats.length,df=mats.reduce((a,m)=>a+m.f,0)/mats.length;bounce(T.bumper?1.2:dm,df*.5);}
     hitEv(e,i,b,t,sp,Math.max(0,KE-relKE())+chipped,false,b.x,b.y,b.z);}},
-  step(f,t){W.step(EQ);for(let k=BQ.length-1;k>=0;k--)if(t>=BQ[k].at){const q=BQ.splice(k,1)[0];boomAt(f,t,q.T);}for(const[G,g]of GSM)if(g.next>=0&&t>=g.next){blast(f,t,G);g.n++;g.next=g.n<2?t+.38:-2;}
+  step(f,t){W.timestep=fDT(f);W.step(EQ);for(let k=BQ.length-1;k>=0;k--)if(t>=BQ[k].at){const q=BQ.splice(k,1)[0];boomAt(f,t,q.T);}for(const[G,g]of GSM)if(g.next>=0&&t>=g.next){blast(f,t,G);g.n++;g.next=g.n<2?t+.38:-2;}
    // sudden change of velocity = an impact: brittle things shatter, glued furniture comes apart
-   for(const e of ents){if(e.d>=0||e.anch||e.frag||!e.rb)continue;const rb=e.rb;if(rb.isSleeping()){e.lv=null;continue;}const l=rb.linvel();if(e.lv){const dv=Math.hypot(l.x-e.lv[0],l.y-e.lv[1]-(-9.81/60),l.z-e.lv[2]);if(e.brit&&dv>1.7/FRAGV)pend.add(e);else if(e.glued&&dv>3.2/FRAGV)pendG.add(e);else if((e.soft?dv>(e.t.giant?6:1.8):dv>3.2/FRAGV)&&e.v.length>6&&!pendC.has(e))pendC.set(e,[l.x-e.lv[0],l.y-e.lv[1],l.z-e.lv[2],dv]);}e.lv=[l.x,l.y,l.z];}
+   for(const e of ents){if(e.d>=0||e.anch||e.frag||!e.rb)continue;const rb=e.rb;if(rb.isSleeping()){e.lv=null;continue;}const l=rb.linvel();if(e.lv){const dv=Math.hypot(l.x-e.lv[0],l.y-e.lv[1]+9.81*fDT(f),l.z-e.lv[2]);if(e.brit&&dv>1.7/FRAGV)pend.add(e);else if(e.glued&&dv>3.2/FRAGV)pendG.add(e);else if((e.soft?dv>(e.t.giant?6:1.8):dv>3.2/FRAGV)&&e.v.length>6&&!pendC.has(e))pendC.set(e,[l.x-e.lv[0],l.y-e.lv[1],l.z-e.lv[2],dv]);}e.lv=[l.x,l.y,l.z];}
    for(const e of pend){if(e.d>=0||!e.rb)continue;const p=e.rb.translation(),l=e.rb.linvel();shatter(e,f,{x:l.x*.6,y:Math.abs(l.y)*.3+.5,z:l.z*.6});hitEv(e,-1,null,t,Math.hypot(l.x,l.y,l.z)+2,e.t.tough<1e8?e.t.tough:5,true,p.x,p.y,p.z);}pend.clear();
    for(const[e,d]of pendC){if(e.d>=0||!e.rb)continue;const Q=e.rb.rotation(),iq={x:-Q.x,y:-Q.y,z:-Q.z,w:Q.w};
     // impact came from the side opposite to the velocity change
@@ -2692,7 +2695,7 @@ function liveTick(dt){const L=LIVE;if(!L)return;
  liveSim(L.skip?40:14);const st=L.st,ahead=st.t-L.td;
  const sched=L.rt<3?.01+.24*Math.pow(L.rt/3,2):.25,buf=clamp(ahead/.35,.15,1),want=L.skip?8:L.force?1:Math.min(sched,L.done?1:buf);// the live shot always runs at quarter speed – real time is for the replay (S = full speed)
  L.rate+=(want-L.rate)*Math.min(1,dt*(want<L.rate?10:3));P.rate=Math.min(1,L.rate);L.rt+=dt;
- L.td=Math.min(L.td+dt*L.rate,L.done?L.res.dur:st.t);const td=L.td;
+ L.td=Math.min(L.td+dt*L.rate*physRate(L.td),L.done?L.res.dur:st.t);const td=L.td;
  setBallsAt(td);for(let i=0;i<st.N;i++)if(st.B[i].gone&&goneAt(i)<=td)balls[i].visible=false;
  if(VREC)setVoxAt(td);
  for(let k=P.ei;k<st.ev.length;k++){const e=st.ev[k];if(e.fired)continue;if(e.t<=td){e.fired=true;fire(e);}}while(P.ei<st.ev.length&&st.ev[P.ei].fired)P.ei++;
@@ -2780,7 +2783,7 @@ function fire(e,quiet,nocount){if(e.kind==='gone')return;
  if(!e.brk&&!quiet){t.shake=Math.min(.35,(t.shake||0)+e.v*.02);if(e.dk>=1)label(`<em>−${kc(e.dk)}</em>${t.name}`,e.x,e.y+.15,e.z);sfx(t.mat==='metal'?'metal':'thud',Math.min(1,e.v/12));}}finally{label=_lab;}}
 const TRN=44,trail=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRN*3),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85,toneMapped:false})),trail2=trail.clone();trail2.material=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6,toneMapped:false});trail2.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRN*3),3));[trail,trail2].forEach(l=>{l.frustumCulled=false;l.visible=false;scene.add(l);});
 function drawTrail(L,i,t,t0){const a=L.geometry.attributes.position;for(let k=0;k<TRN;k++){ballAt(i,Math.max(t0,t-k*.018),V2);a.setXYZ(k,V2.x,V2.y,V2.z);}a.needsUpdate=true;L.material.color.set(i===0?'#ffffff':i===8?'#999999':BC[i]);L.visible=true;}
-const OVF=661,overG=new THREE.Group();overG.visible=false;scene.add(overG);const ovL=[],ovP=[];
+const OVF=900,overG=new THREE.Group();overG.visible=false;scene.add(overG);const ovL=[],ovP=[];
 for(let i=0;i<16;i++){const col=new THREE.Color(i===0?'#ffffff':i===8?'#bbbbbb':BC[i]);
  const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(OVF*3),3)),new THREE.LineBasicMaterial({color:col,toneMapped:false,depthTest:false,transparent:true,opacity:.95}));
  const pt=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(OVF*3),3)),new THREE.PointsMaterial({color:col,size:.075,sizeAttenuation:true,toneMapped:false,depthTest:false,transparent:true}));
@@ -2965,7 +2968,7 @@ const VW={t:0,dir:1,si:6,playing:true,follow:-1,last:null,st:0};const VSTEP=[1,3
 const fineEnd=()=>RES.ff?(RES.ff.length-1)/FINE_HZ:0;
 function vStepBy(d,n){VW.playing=false;const fe=fineEnd(),inF=d>0?VW.t<fe-1e-6:VW.t<=fe+1e-6;VW.t=clamp(VW.t+d*(n||VSTEP[VW.st])/(inF?FINE_HZ:60),0,RES.dur);if(inF)VW.t=Math.round(VW.t*FINE_HZ)/FINE_HZ;vUI();}const VSP=[.01,.025,.05,.1,.25,.5,1,2,4],V1X=6;
 function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').setAttribute('aria-label',VW.playing?'Pause':'Play');$('#vRev').classList.toggle('on',VW.playing&&VW.dir<0);$('#vFwd').classList.toggle('on',VW.playing&&VW.dir>0);
- $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').textContent=VSP[VW.si]<1?'🐢 '+VSP[VW.si]+'×':'🐢 Slow-mo';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*10000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
+ $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').textContent=VSP[VW.si]<1?'🐢 '+VSP[VW.si]+'×':'🐢 Slow-mo';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*10000);$('#vTime').textContent=VW.t<HI_T?physT(VW.t).toFixed(3)+' s · 480 Hz':physT(VW.t).toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;if(RES)RES.goneT=null;setTimeout(vBallsUI,0);$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
  overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{paths:false,t:Math.min(RES.dur,4),dir:-1,si:V1X,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});/* opens 4 s in and rewinds to frame 0 at full speed, then waits for play */
  controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(VW.t);$('#vPaths').classList.remove('on');vUI();}
@@ -2976,7 +2979,7 @@ function vSync(t){const E=RES.ev;if(VW.ei===undefined||(VW.ei>0&&E[VW.ei-1].t>t+
  while(VW.ei<E.length&&E[VW.ei].t<=t+1e-6){const e=E[VW.ei++];fire(e,true,true);const ago=Math.max(0,t-e.t),tg=e.ti!==undefined?targets[e.ti]:null;
   if(tg&&tg.person&&e.kind==='hit'){const p=tg.person;p.hitT=ago;if(p.fall)p.fall.t=Math.min(p.fall.t,ago);}if(tg&&tg.animal&&e.kind==='scare')tg.animal.flee=ago;}
  if(!VW.fz&&t>=RES.dur-1e-3&&CONS){VW.fz=true;for(const c of CONS)if(c.kind==='fight'&&c.a&&c.b){c.a.fight=c.b;c.b.fight=c.a;}}}// brawls start once the balls have stopped
-function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=V1X;}vUI();}
+function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir*physRate(VW.t);if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=V1X;}vUI();}
  vSync(VW.t);setBallsAt(VW.t);
  {const src=saved||pos;for(let i=0;i<RES.N;i++)balls[i].visible=!!(src[i]&&!src[i].off)&&VW.t<goneT(i);}// balls that flew off the map during the live shot come back for the replay
  if(VSHOT&&VW.t<.75){ME.g.visible=true;standMe(VSHOT.ang,true,{x:VSHOT.x,z:VSHOT.z});poseCueAt(VW.t);MEHOLD=true;meHold();}else{if(MEHOLD){MEHOLD=false;meHold();}cue.visible=false;}
