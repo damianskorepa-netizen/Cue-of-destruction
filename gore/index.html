@@ -1626,7 +1626,7 @@ function fricT(b,nx,ny,nz,jmax){if(jmax<=0)return;const cx=b.wy*nz-b.wz*ny,cy=b.
  let ux=b.vx-R*cx,uy=b.vy-R*cy,uz=b.vz-R*cz;const un=ux*nx+uy*ny+uz*nz;ux-=un*nx;uy-=un*ny;uz-=un*nz;const us=Math.hypot(ux,uy,uz);if(us<1e-9)return;
  const j=Math.min(jmax,us/3.5),tx=-ux/us*j,ty=-uy/us*j,tz=-uz/us*j;b.vx+=tx;b.vy+=ty;b.vz+=tz;const k=-2.5/R;b.wx+=k*(ny*tz-nz*ty);b.wy+=k*(nz*tx-nx*tz);b.wz+=k*(nx*ty-ny*tx);}
 function kick(b,nx,ny,nz,e,mu,lim){const vn=b.vx*nx+b.vy*ny+b.vz*nz;if(vn>=0)return 0;const vy0=b.vy;const Jn=-(1+(-vn<lim?0:e))*vn;b.vx+=Jn*nx;b.vy+=Jn*ny;b.vz+=Jn*nz;fricT(b,nx,ny,nz,mu*Jn);
- if(b.vy>Math.abs(vy0)+.3)b.vy=Math.abs(vy0)+.3;// a fast ball clipping an edge must not be fired into the sky: bounces up only as fast as it came down (+ a little)
+ if(b.vy>Math.abs(vy0)+.02)b.vy=Math.abs(vy0)+.02;// a fast ball clipping an edge must not be fired into the sky: bounces up only as fast as it came down (+ a little)
  return -vn;}
 function roll(b,nx,ny,nz,mu,mur,h){fricT(b,nx,ny,nz,mu*G*h);fric(b,mur*G*h);const wn=b.wx*nx+b.wy*ny+b.wz*nz,d=Math.sign(wn)*Math.min(Math.abs(wn),9*h);b.wx-=d*nx;b.wy-=d*ny;b.wz-=d*nz;}
 function* simGen(pos,shot){let sd=12345;const rnd2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -1688,15 +1688,15 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
       if(v0>8){VS.chipVis(sh.wall,px,py,pz,R*.9,f,{x:nx*2,y:1,z:nz*2});ev.push({t,kind:'walldent',b:i,x:px,y:py,z:pz,v:v0});}}
      // 50 km/h and up: the cushion and its rail burst apart and the ball flies straight on through them
      if(sh.rail){const sp=Math.hypot(b.vx,b.vy,b.vz);const px=b.x-nx*R,pz=b.z-nz*R;
-      if(RHL.some(q=>(px-q.x)**2+(pz-q.z)**2<q.r*q.r))continue;
-      if(sp>=50/3.6&&-(b.vx*nx+b.vz*nz)>0){const r=R+.05+Math.min(.1,sp*.0015);RHL.push({x:px,z:pz,r:r+.01});if(VS){VS.chipVis(TABLE,px,TOP+.02,pz,r,f,{x:b.vx*.3,y:1.6,z:b.vz*.3});VS.chipVis(TABLE,px-nx*.08,TOP-.02,pz-nz*.08,r*.9,f,{x:b.vx*.25,y:1.2,z:b.vz*.25});}ev.push({t,kind:'railbreak',b:i,x:px,y:TOP+.02,z:pz,v:sp,bvx:b.vx,bvy:b.vy,bvz:b.vz});continue;}}
+      if(RHL.some(q=>(px-q.x)**2+(pz-q.z)**2<q.r*q.r)||(b.thru&&t-b.thru<.25))continue;// once through, the rest of the rail can't catch it
+      if(sp>=50/3.6&&-(b.vx*nx+b.vz*nz)>0){const r=R+.05+Math.min(.1,sp*.0015);RHL.push({x:px,z:pz,r:r+.01});b.thru=t;if(VS){VS.chipVis(TABLE,px,TOP+.02,pz,r,f,{x:b.vx*.3,y:1.6,z:b.vz*.3});VS.chipVis(TABLE,px-nx*.08,TOP-.02,pz-nz*.08,r*.9,f,{x:b.vx*.25,y:1.2,z:b.vz*.25});}ev.push({t,kind:'railbreak',b:i,x:px,y:TOP+.02,z:pz,v:sp,bvx:b.vx,bvy:b.vy,bvz:b.vz});continue;}}
      b.x+=nx*dep;b.y+=ny*dep;b.z+=nz*dep;
      const vn=b.vx*nx+b.vy*ny+b.vz*nz;if(vn>=0){if(ny>.7){b.gr=true;roll(b,nx,ny,nz,.3,.02,h);}continue;}const imp=-vn;
      if(VS&&tg===TABLE&&imp>4&&ny<.7)VS.chipVis(TABLE,b.x-nx*R,b.y-ny*R,b.z-nz*R,R+.02+Math.min(.06,imp*.003),f,{x:-nx*imp*.15,y:.8+imp*.04,z:-nz*imp*.15});
      // cushion: hit it hard enough and the ball rides up and over (same rule for every ball); otherwise a rubber rebound with spin
      // the cue ball that didn't ride the cushion rolls back off its top onto the cloth
      
-     if(sh.rail&&ny<.5){if(imp>=RIDE){if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.min(Math.max(b.vy,0)+Math.min(2.4,LIFT*imp)+.25,launchTan(shot.hy||0)*Math.hypot(b.vx,b.vz)+.25);b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
+     if(sh.rail&&ny<.5){if(imp>=RIDE&&!(b.jt!==undefined&&t-b.jt<.3)){b.jt=t;if(i===0)b.jp=true;b.vx+=nx*imp*.15;b.vz+=nz*imp*.15;b.vy=Math.min(Math.max(b.vy,0)+Math.min(2.4,LIFT*imp)+.25,launchTan(shot.hy||0)*Math.hypot(b.vx,b.vz)+.25);b.y=Math.max(b.y,TOP+.05+R);jumps++;ev.push({t,kind:'jump',b:i,x:b.x,y:b.y,z:b.z,v:imp});continue;}
       {const vy0=b.vy;kick(b,nx,ny,nz,eCush(imp),.2,0);if(b.vy>vy0)b.vy=vy0;}continue;} // the cushion nose sits above the ball's centre: it never throws a ball upwards
      if(tg.kind!=='static'&&imp>.5){const before=kcOf(tg,E[tg.id],br[tg.id]);E[tg.id]+=.5*MASS*imp*imp;if(imp>maxV[tg.id]){maxV[tg.id]=imp;mh[tg.id]=b.y;}(hb[tg.id]||(hb[tg.id]=new Set())).add(i);
       let brk=false,top=false,dropF=null;if(tg.fragile&&!br[tg.id]&&(imp>=tg.breakV||E[tg.id]>=tg.tough)){br[tg.id]=1;brk=true;}
