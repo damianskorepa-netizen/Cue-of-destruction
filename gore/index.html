@@ -52,6 +52,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 #selUI{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;background:rgba(20,12,8,.88);border:1px solid #ffd166;border-radius:10px;padding:5px 8px;font:700 13px Barlow,sans-serif;color:#ffd166}#selUI[hidden]{display:none}#selUI button{font:700 13px Barlow,sans-serif;color:#f4e6c8;background:#2a1a10;border:1px solid #6a4a2a;border-radius:7px;padding:4px 9px;cursor:pointer}
 #vBalls{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;background:rgba(20,12,8,.7);border:1px solid rgba(224,173,75,.35);border-radius:12px;padding:6px;max-height:80vh;overflow-y:auto}#vBalls:empty{display:none}#viewer #vBalls .vb{width:32px;height:32px;min-width:0;border-radius:50%;border:2px solid #2a1a10;padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}#viewer #vBalls .vb i{font:700 11px Barlow,sans-serif;font-style:normal;background:#fff;color:#111;border-radius:50%;width:16px;height:16px;line-height:16px;display:block;pointer-events:none}#viewer #vBalls .vb i:empty{display:none}#viewer #vBalls .vb.on{border-color:#ffd166;box-shadow:0 0 0 3px #ffd166}
 .billWrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-height:calc(100vh - 24px);overflow:auto;padding:4px}.nextBox{background:rgba(20,12,8,.94);border:1px solid #e0ad4b;border-radius:14px;padding:10px 16px 12px;max-width:min(980px,100%);box-shadow:0 10px 40px #000}.nextBox .bb{margin-top:0}.nextBox .bb button{background:#f3dcb4;color:#1d1a16;border-color:#f3dcb4}.nextBox .bb button.alt{background:#3a2a1c;color:#f3dcb4;border-color:#6a4a2a}.strips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;width:100%}.receipt.strip{width:300px;max-height:none;overflow:visible;padding:16px 16px 14px;font-size:14px}
+#rotTable{position:fixed;right:14px;top:84px;z-index:9;font:700 14px Barlow,sans-serif;color:#f4e6c8;background:rgba(60,10,70,.92);border:1px solid #c060ff;border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:0 0 14px rgba(170,60,255,.5)}#rotTable[hidden]{display:none}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:8}
 h1{margin:0;font:400 clamp(18px,2.6vw,28px)/1.05 'Alfa Slab One',serif;color:#f6e7c8;text-shadow:0 2px 0 #000,0 0 18px rgba(60,200,120,.35)}
 h1 b{color:var(--brass);font-weight:400}
@@ -255,7 +256,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load the 3D engine. Please refresh the page.</small>';throw new Error('no three');}
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
-const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-13.5,13.5,-13.5,13.5,9.6],giant:[-3,3,-5.5,34,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
+const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-6.3,6.3,-3.3,24,18],army:[-6.3,6.3,-3.3,24,18],lair:[-11,11,-11,11,6.2],giant:[-3,3,-3.3,34,28],ufo:[-11,11,-11,11,6.4]}[SCENE];
 const R=0.0286, MASS=0.17, TOP=0.80, TW=1.27, TD=0.635, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
@@ -918,8 +919,8 @@ function buildOutdoor(){const ARMY=SCENE==='army';
  let sd=777;const r2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  const ST=T({name:'street',kind:'static',e:.5});
  const W2=TW+.12,D2=TD+.1;
- if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
- else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){glenEnv2(r2,ST);}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}
+ rotBuild(()=>{if(SCENE==='police'||SCENE==='army'){streetEnv(r2,ST,ARMY); if(!ARMY)buildPolice(r2);else buildArmy(r2);}
+ else if(SCENE==='lair'){shiftBuild(()=>lairEnv(r2,ST,W2,D2),0,-8);lairMore();}else if(SCENE==='giant'){glenEnv2(r2,ST);}else{shiftBuild(()=>ufoEnv(r2,ST,W2,D2),0,-7);ufoMore();}},TROT);
  for(const t of targets)if(t.boom&&!t.off){const B=new THREE.Box3();t.objs.forEach(o=>B.expandByObject(o));const c=B.getCenter(new THREE.Vector3());t.bc=[c.x,c.y,c.z];}}
 // a uniformed officer or soldier, facing the wall, weapon up
 function trooper(name,x,z,o){const ARMY=SCENE==='army';const p=mk(name,x,z,face(x,z,0,0),'stand',Object.assign(ARMY?{shirt:0x4a5530,pants:0x3d4428,hair:0x2a1a10}:{shirt:0x14171f,pants:0x0f1218,hair:0x2a1a10},o||{}));
@@ -990,6 +991,17 @@ function armyTruck(x,z,ang){yawBuild(()=>{const t=T({name:'Army truck',value:150
 const RG=(deg,r)=>{const a=deg*Math.PI/180;return[Math.cos(a)*r,Math.sin(a)*r];};
 const tang=deg=>Math.PI/2-deg*Math.PI/180;// yaw that lays a thing built along x across the radius (side-on to the table)
 // run a builder written for another spot and slide everything it made: meshes, lights, colliders, people
+// turn the whole table: the table's physics is fixed to the axes, so the world is turned round it instead – in quarter turns
+const TROT=(()=>{try{return(+localStorage.getItem('cod_rot_'+SCENE)||0)%4;}catch(e){return 0;}})();
+function rotBuild(fn,k){const w0=world.children.length,s0=scene.children.length,h0=shapes.length,p0=people.length,sl0=OUT.sl.length;fn();if(!k)return;
+ const ang=k*Math.PI/2,c=Math.round(Math.cos(ang)),sn=Math.round(Math.sin(ang)),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ang);
+ const rx=(x,z)=>x*c+z*sn,rz=(x,z)=>-x*sn+z*c;
+ for(const o of world.children.slice(w0)){const x=o.position.x,z=o.position.z;o.position.x=rx(x,z);o.position.z=rz(x,z);o.quaternion.premultiply(q);}
+ for(const o of scene.children.slice(s0)){if(o===world)continue;const x=o.position.x,z=o.position.z;o.position.x=rx(x,z);o.position.z=rz(x,z);o.quaternion.premultiply(q);if(o.target&&o.target.parent!==scene){const tx=o.target.position.x,tz=o.target.position.z;o.target.position.x=rx(tx,tz);o.target.position.z=rz(tx,tz);}}
+ const add=shapes.splice(h0);for(const sh of add){if(sh.type==='b'){const xs=[rx(sh.a[0],sh.a[2]),rx(sh.b[0],sh.b[2])],zs=[rz(sh.a[0],sh.a[2]),rz(sh.b[0],sh.b[2])];sh.a[0]=Math.min(...xs);sh.b[0]=Math.max(...xs);sh.a[2]=Math.min(...zs);sh.b[2]=Math.max(...zs);}else{const x=sh.cx,z=sh.cz;sh.cx=rx(x,z);sh.cz=rz(x,z);}addShape(sh);}
+ for(const p of people.slice(p0)){p.hx=p.g.position.x;p.hz=p.g.position.z;p.rot0+=ang;}
+ for(const e of OUT.sl.slice(sl0)){const x=e.x,z=e.z;e.x=rx(x,z);e.z=rz(x,z);}
+ {const M=MB,xs=[rx(M[0],M[2]),rx(M[1],M[3])],zs=[rz(M[0],M[2]),rz(M[1],M[3])];M[0]=Math.min(...xs);M[1]=Math.max(...xs);M[2]=Math.min(...zs);M[3]=Math.max(...zs);}}
 function shiftBuild(fn,dx,dz){const w0=world.children.length,s0=scene.children.length,h0=shapes.length,p0=people.length,sl0=OUT.sl.length;fn();
  for(const o of world.children.slice(w0)){o.position.x+=dx;o.position.z+=dz;}
  for(const o of scene.children.slice(s0)){if(o===world)continue;o.position.x+=dx;o.position.z+=dz;if(o.isSpotLight&&o.target&&o.target.parent!==scene){o.target.position.x+=dx;o.target.position.z+=dz;}}
@@ -997,11 +1009,21 @@ function shiftBuild(fn,dx,dz){const w0=world.children.length,s0=scene.children.l
  for(const p of people.slice(p0)){p.hx=p.g.position.x;p.hz=p.g.position.z;}
  for(const e of OUT.sl.slice(sl0)){e.x+=dx;e.z+=dz;}}
 // the cue stops time and conjures the pool table: a ring of runes burnt into the ground, a violet haze on the rails
-function conjureFx(){const rt=ctex(512,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.translate(w/2,h/2);g.strokeStyle='rgba(190,120,255,.9)';g.lineWidth=6;g.beginPath();g.arc(0,0,236,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,206,0,7);g.stroke();
-  g.fillStyle='rgba(210,160,255,.95)';g.font='bold 26px serif';g.textAlign='center';const RU='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';for(let k=0;k<24;k++){g.save();g.rotate(k/24*Math.PI*2);g.fillText(RU[k],0,-214);g.restore();}
-  for(let k=0;k<6;k++){g.save();g.rotate(k/6*Math.PI*2);g.beginPath();g.moveTo(0,-200);g.lineTo(0,-120);g.stroke();g.restore();}});
- const ring=mesh(new THREE.PlaneGeometry(4.6,4.6),new THREE.MeshBasicMaterial({map:rt,color:0x7a48c0,transparent:true,opacity:.7,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),0,.012,0,world,false);ring.rotation.x=-Math.PI/2;ring.userData.noVox=1;OUT.rune=ring;
- const gl=plight(0xa060ff,1.2,5,0,.25,0);OUT.runeL=gl;}
+function conjureFx(){// the demonic rune table: a round pentagram burnt into the ground, the table itself dressed in purple and black
+ const pt=ctex(1024,1024,(g,w,h)=>{g.clearRect(0,0,w,h);g.translate(w/2,h/2);const R0=480;g.shadowColor='rgba(255,40,120,.9)';g.shadowBlur=18;g.strokeStyle='rgba(255,60,140,.95)';
+  g.lineWidth=14;g.beginPath();g.arc(0,0,R0,0,7);g.stroke();g.lineWidth=6;g.beginPath();g.arc(0,0,R0-56,0,7);g.stroke();g.beginPath();g.arc(0,0,R0-74,0,7);g.stroke();
+  g.lineWidth=12;g.beginPath();for(let k=0;k<=5;k++){const a=-Math.PI/2+k*4*Math.PI/5,r=R0-74;k?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.stroke();
+  g.fillStyle='rgba(255,90,170,.95)';g.font='bold 40px serif';g.textAlign='center';g.textBaseline='middle';const RU='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᚠᚢᚦᚨᚱᚲ';for(let k=0;k<30;k++){g.save();g.rotate(k/30*Math.PI*2);g.fillText(RU[k],0,-R0+28);g.restore();}
+  for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5,r=R0-74;g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,22,0,7);g.fill();}});
+ const ring=mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({map:pt,color:0xc040ff,transparent:true,opacity:.85,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),0,.012,0,world,false);ring.rotation.x=-Math.PI/2;ring.userData.noVox=1;OUT.rune=ring;
+ const gl=plight(0xa040ff,1.6,6,0,.3,0);OUT.runeL=gl;plight(0xff2a6a,.8,4,0,1.4,0);
+ // purple cloth, black lacquered frame with red runes, glowing sights
+ const runeT=ctex(512,64,(g,w,h)=>{g.fillStyle='#120812';g.fillRect(0,0,w,h);g.fillStyle='#c0186a';g.font='bold 40px serif';g.textBaseline='middle';const RU='ᛟᛞᛜᛚᛗᛖᛒᛏᛊᛉᛈᛇᛃᛁᚾᚺ';for(let k=0;k<16;k++)g.fillText(RU[k],8+k*32,h/2);});
+ const fM=mat({color:0x5a1aa8,roughness:.95}),dM=mat({map:runeT,roughness:.4,emissive:0x2a0018}),cM=mat({color:0xff2a8a,emissive:0xff2a8a});
+ for(const o of TABLE.objs){if(o.material===MT.felt)o.material=fM;else if(o.material===MT.dark)o.material=dM;else if(o.material===MT.cream)o.material=cM;}
+ // the outer glow: a soft violet shell round the rails
+ const sh=mesh(new THREE.BoxGeometry(TW*2+.62,.34,TD*2+.62),new THREE.MeshBasicMaterial({color:0xa030ff,transparent:true,opacity:.16,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),0,TOP-.1,0,world,false);sh.userData.noVox=1;
+ const sh2=mesh(new THREE.BoxGeometry(TW*2+.9,.5,TD*2+.9),new THREE.MeshBasicMaterial({color:0x7a20ff,transparent:true,opacity:.07,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),0,TOP-.1,0,world,false);sh2.userData.noVox=1;OUT.glow=[sh,sh2];}
 // bullets the officers fired, stopped dead in the air on their way to you
 function frozenShots(n,col){const L=OUT.cops.filter(p=>p.gun);if(!L.length)return;const bm=new THREE.MeshBasicMaterial({color:col||0xffd27a,toneMapped:false}),tm=new THREE.LineBasicMaterial({color:col||0xffc060,transparent:true,opacity:.45,toneMapped:false});OUT.frz=[];
  for(let i=0;i<n;i++){const p=L[(i*7)%L.length],sx=p.hx,sz=p.hz,sy=1.35*p.g.scale.y;const tx=(Math.random()-.5)*3.2,tz=(Math.random()-.5)*2.2,ty=.9+Math.random()*.8,f=.3+Math.random()*.5;
@@ -1177,14 +1199,21 @@ function lairEnv(r2,ST,W2,D2){
  const earth=ctex(512,512,(g,w,h)=>{g.fillStyle='#231a12';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'0,0,0':'120,100,70'},${.06+r2()*.1})`;g.beginPath();g.arc(r2()*w,r2()*h,1+r2()*3,0,7);g.fill();}},[10,10]);
  const gnd=mesh(new THREE.PlaneGeometry(50,50),mat({map:earth,roughness:1}),0,.001,8,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
  const RM=rockMats();
- for(let a=0;a<30;a++){const ang=a/30*Math.PI*2;if(Math.abs(ang-Math.PI/2)<.2)continue;const R0=14,x=Math.cos(ang)*R0,z=8+Math.sin(ang)*R0;const w=3.6+r2()*1.8,h=8+r2()*3,d=3.2+r2();
-  const m=bx(w,h,d,RM[a%3],x,h/2-.3,z);m.rotation.y=-ang+(r2()-.5)*.5;m.rotation.z=(r2()-.5)*.18;m.userData.noVox=1;SB(ST,x,h/2,z,w*.9+.8,h,w*.9+.8);}
- const ceil=mesh(new THREE.PlaneGeometry(44,44),RM[1],0,9.2,8,world,false);ceil.rotation.x=Math.PI/2;SB(ST,0,9.5,8,44,.6,44);
- for(let i=0;i<26;i++){const x=(r2()-.5)*22,z=8+(r2()-.5)*22;if(Math.hypot(x,z-8)>12)continue;const c=mesh(new THREE.ConeGeometry(.25+r2()*.4,1+r2()*1.6,7),RM[i%3],x,8.6,z,world,false);c.rotation.x=Math.PI;c.userData.noVox=1;}
+ // rugged walls of voxel stone: two rings of boulders, the inner ring jagged and uneven
+ for(let a=0;a<24;a++){const ang=a/24*Math.PI*2;if(Math.abs(ang-Math.PI/2)<.17)continue;const R0=12.4+r2()*.6,x=Math.cos(ang)*R0,z=8+Math.sin(ang)*R0;const w=3.4+r2()*.8,h=4.6+r2()*2.2,d=2.4+r2()*.6;
+  caveRock(w,h,d,RM[a%3],x,h/2-.2,z,-ang+Math.PI/2+(r2()-.5)*.4);if(a%2){const ia=ang+.13,x2=Math.cos(ia)*(R0-1.6),z2=8+Math.sin(ia)*(R0-1.6),h2=1.2+r2()*2.2;caveRock(1.6+r2(),h2,1.4,RM[(a+1)%3],x2,h2/2-.2,z2,-ia+(r2()-.5)*.6);}
+  const bk=bx(w+.6,10,2,RM[a%3],Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2));bk.rotation.y=-ang+Math.PI/2;bk.userData.noVox=1;SB(ST,Math.cos(ang)*(R0+2.2),4.8,8+Math.sin(ang)*(R0+2.2),w+.6,10,w+.6);}
+ // a low, lumpy ceiling
+ const ceil=mesh(new THREE.PlaneGeometry(44,44),RM[1],0,6.6,8,world,false);ceil.rotation.x=Math.PI/2;SB(ST,0,6.9,8,44,.6,44);
+ for(let i=0;i<40;i++){const x=(r2()-.5)*26,z=8+(r2()-.5)*26;if(Math.hypot(x,z-8)>13)continue;const b=mesh(new THREE.SphereGeometry(1+r2()*1.6,9,7),RM[i%3],x,6.9+r2()*.4,z,world,false);b.scale.y=.45;b.userData.noVox=1;}
+ for(let i=0;i<30;i++){const x=(r2()-.5)*22,z=8+(r2()-.5)*22;if(Math.hypot(x,z-8)>11.5)continue;const c=mesh(new THREE.ConeGeometry(.15+r2()*.25,.5+r2()*.9,7),RM[i%3],x,6.3,z,world,false);c.rotation.x=Math.PI;c.userData.noVox=1;}
  // daylight at the cave mouth (the way out)
- const mouth=mesh(new THREE.PlaneGeometry(5,6),new THREE.MeshBasicMaterial({color:0xd8f2c0,toneMapped:false}),0,3,21.8,world,false);mouth.rotation.y=Math.PI;const ml=plight(0xcff0b0,2.4,16,0,3,20);
+ const mouth=mesh(new THREE.PlaneGeometry(4,5),new THREE.MeshBasicMaterial({color:0xd8f2c0,toneMapped:false}),0,2.5,22.6,world,false);mouth.rotation.y=Math.PI;const ml=plight(0xcff0b0,2.4,16,0,3,20);
  // stalactites that come down when hit
- for(const[x,z]of[[-4,9],[3.5,10],[-1,13],[5.5,6.5],[-6.5,7]]){const t=T({name:'Stalactite',value:900,tough:400,mat:'wood',cat:'ulice'});t.vs=.08;const c=cy(.04,.38,2.2,RM[2],x,8.1,z);c.userData.vm='stone';own(t,c);SC(t,x,z,.38,7,9.2);}
+ // stalactites hang from the ceiling – hit one and it drops, crushing whoever stands beneath; stalagmites rise from the floor
+ const STC=[[-4,9],[3.5,10],[-1,13],[5.5,6.5],[-6.5,7]];for(let k=0;k<16;k++){const a=(8+k*22.5)*Math.PI/180,r=k%2?6.4:4.8;STC.push([Math.cos(a)*r,8+Math.sin(a)*r]);}
+ for(const[x,z]of STC){const L=1.6+r2()*1.4,rr=.28+r2()*.2;const t=T({name:'Stalactite',value:900,tough:260,mat:'wood',cat:'ulice'});t.vs=.07;const c=cy(.03,rr,L,RM[2],x,6.6-L/2,z);c.userData.vm='stone';own(t,c);SC(t,x,z,rr,6.6-L,6.6);}
+ for(const[x,z,h]of[[-7.6,12,1.6],[7.8,11.6,2],[-2.6,3.6,.9],[8.6,4.2,1.4],[-8.4,4,1.8],[-3,15.6,1.2],[4.6,15.4,1.5],[0,18.4,1.1],[-9.6,9.6,1.3],[9.8,9,1.1]]){const t=T({name:'Stalagmite',value:700,tough:500,mat:'wood',cat:'ulice'});t.vs=.07;const c=cy(.06,.32+h*.1,h,RM[0],x,h/2,z);c.userData.vm='stone';own(t,c);SC(t,x,z,.32+h*.1,0,h);}
  // the lair's treasure: gold heaps, pots of gold, a chest, rainbows; the poitín still & barrels; a cauldron on a fire
  goldHeap(-6.5,12.5,1.3);goldHeap(6.8,12.8,1.1);goldHeap(-2.8,17,1.5);goldHeap(3.2,17.4,1.2);
  potOfGold("Pot of gold",-4.6,0,9.6,1.6);potOfGold("Pot of gold",4.8,0,9.4,1.6);potOfGold("The King's pot of gold",1.6,.8,15.2,1.9,600000);
@@ -1201,8 +1230,8 @@ function lairEnv(r2,ST,W2,D2){
  {const t=T({name:'Golden throne',value:400000,tough:3000,mat:'metal',cat:'ulice'});t.vs=.06;own(t,bx(1.1,.5,.9,MT.gold,0,1.05,16.2),bx(1.1,1.8,.2,MT.gold,0,1.7,16.65),bx(.12,.5,.9,MT.gold,-.55,1.45,16.2),bx(.12,.5,.9,MT.gold,.55,1.45,16.2),mesh(new THREE.SphereGeometry(.14,12,10),mat({color:0x2aff6a,emissive:0x1aaa3a}),0,2.7,16.65));SB(t,0,1.5,16.4,1.2,1.9,1.1);}
  const kp=plight(0xffd060,1.6,6,0,3,15);
  // boulders with leprechauns on top
- for(const[x,z,h]of[[-9.6,14,1.3],[9.4,14.6,1.1],[-6.2,3.4,.7]]){bx(1.6,h,1.4,RM[2],x,h/2,z).userData.noVox=1;SB(ST,x,h/2,z,1.6,h,1.4);}
- [['Lookout Seán',-9.6,1.3,14],['Lookout Fiachra',9.4,1.1,14.6],['Wee Liam',-6.2,.7,3.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
+ for(const[x,z,h]of[[-8,13,1.3],[8,13.4,1.1],[-6.2,3.4,.7]])caveRock(1.6,h,1.4,RM[2],x,h/2-.1,z,0);
+ [['Lookout Seán',-8,1.3,13],['Lookout Fiachra',8,1.1,13.4],['Wee Liam',-6.2,.7,3.4]].forEach(([n,x,y,z])=>creature('Leprechaun '+n,x,y,z));
  creature('Leprechaun King Fionn',0,.8,16.2,{pose:'sit',seatH:.75,rot:Math.PI,sc:.75,hat:0xd8a628,beard:0xeaeae0,noClub:true});
  shackles();}
 function glenEnv(r2,ST,W2,D2){
@@ -1299,6 +1328,7 @@ function lepCottage(x,z,ang,k){yawBuild(()=>{const RM=rockMats();const t=T({name
  const door=bx(.42,.75,.06,mat({color:[0x1f7a3a,0xc41a1a,0x2a4ad8][k%3],roughness:.7}),x,.38,z-1.06);own(t,door);own(t,mesh(new THREE.SphereGeometry(.04,8,6),MT.gold,x+.14,.4,z-1.1));SB(t,x,.65,z,1.9,1.3,1.9);
  const rf=T({name:'Thatched roof',value:4200,tough:300,cat:'ulice'});rf.vs=.07;const r=mesh(new THREE.ConeGeometry(1.35,1.2,14),mat({color:0xb89a4a,roughness:1}),x,1.9,z);r.userData.vm='cloth';own(rf,r);own(rf,cy(.12,.12,.5,RM[1],x+.4,2.3,z+.3));SC(rf,x,z,1.3,1.3,2.5);
  const wn=T({name:'Cottage window',value:900,fragile:true,breakV:2.5,mat:'glass',cat:'ulice'});wn.vs=.03;for(const a of[-.9,.9]){const gx=x+Math.sin(a)*1.05,gz=z-Math.cos(a)*1.05;const g=bx(.36,.36,.03,mat({color:0xffe6a0,transparent:true,opacity:.55,emissive:0xffb040,emissiveIntensity:.5}),gx,.8,gz);g.rotation.y=-a;own(wn,g);}SB(wn,x,.8,z-.9,1.8,.4,.4);},x,z,ang);}
+function caveRock(w,h,d,m,x,y,z,ry){const t=T({name:'Cave wall',value:0,tough:1e9,cat:'ulice'});t.vs=.16;t.vcap=24000;const o=bx(w,h,d,m,x,y,z);o.rotation.y=ry||0;o.userData.vm='stone';own(t,o);SB(t,x,y+.2,z,w,h,d);return o;}
 function glenEnv2(r2,ST){
  const sky=new THREE.Color(0x9cc4e4);scene.background=sky;scene.fog=new THREE.Fog(0xb6d2e6,30,80);
  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.72;o.color.setHex(0xd8ecff);o.groundColor.setHex(0x3a5a2a);}});spot.intensity=spot.userData.base=.6;
@@ -1306,16 +1336,16 @@ function glenEnv2(r2,ST){
  const grass=ctex(512,512,(g,w,h)=>{g.fillStyle='#3e7a2e';g.fillRect(0,0,w,h);for(let i=0;i<14000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'20,50,10':'140,190,90'},${.08+r2()*.12})`;g.fillRect(r2()*w,r2()*h,2,4);}},[16,16]);
  const gnd=mesh(new THREE.PlaneGeometry(120,120),mat({map:grass,roughness:1}),0,.001,20,world,false);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
  const earth=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a3a26';g.fillRect(0,0,w,h);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${r2()<.5?'20,14,8':'120,100,70'},${.1+r2()*.15})`;g.fillRect(r2()*w,r2()*h,3,3);}},[2,6]);
- const path=mesh(new THREE.PlaneGeometry(6.6,16),mat({map:earth,roughness:1}),0,.004,1.6,world,false);path.rotation.x=-Math.PI/2;path.receiveShadow=true;
+ const path=mesh(new THREE.PlaneGeometry(6.6,13),mat({map:earth,roughness:1}),0,.004,2.6,world,false);path.rotation.x=-Math.PI/2;path.receiveShadow=true;
  const RM=rockMats();
  // the gully: rock walls close on both sides, flaring out where it opens on the village
- for(const s of[-1,1]){for(let z=-6;z<=7;z+=1.6){const w=1.8+r2(),h=6+r2()*3.5;const m=bx(w,h,1.9,RM[(z*3|0)&1?1:2],s*(3.5+w/2-.2),h/2-.2,z);m.rotation.y=(r2()-.5)*.3;m.userData.noVox=1;SB(ST,s*(3.5+w/2-.2),h/2,z,w,h,1.9);}
-  for(let k=0;k<9;k++){const z=8+k*1.7,x=s*(3.6+k*1.25),w=2.4+r2(),h=7-k*.45+r2()*2;const m=bx(w,h,2.2,RM[k%3],x+s*w/2,h/2-.2,z);m.rotation.y=s*.6+(r2()-.5)*.3;m.userData.noVox=1;SB(ST,x+s*w/2,h/2,z,w,h,2.2);}}
+ for(const s of[-1,1]){for(let z=-3.2;z<=7;z+=1.6){const w=1.8+r2(),h=5+r2()*2.5;caveRock(w,h,1.9,RM[(z*3|0)&1?1:2],s*(3.5+w/2-.2),h/2-.2,z,(r2()-.5)*.3);}
+  for(let k=0;k<9;k++){const z=8+k*1.7,x=s*(3.6+k*1.25),w=2.4+r2(),h=7-k*.45+r2()*2;if(k<4)caveRock(w,Math.min(h,6),2.2,RM[k%3],x+s*w/2,Math.min(h,6)/2-.2,z,s*.6+(r2()-.5)*.3);else{const m=bx(w,h,2.2,RM[k%3],x+s*w/2,h/2-.2,z);m.rotation.y=s*.6+(r2()-.5)*.3;m.userData.noVox=1;SB(ST,x+s*w/2,h/2,z,w,h,2.2);}}}
  // behind you: the mouth of the lair you have just cleared
- for(let k=0;k<5;k++){const x=-6+k*3,h=8+r2()*3;if(Math.abs(x)<1)continue;const m=bx(3.2,h,3,RM[k%3],x,h/2,-7.6);m.userData.noVox=1;SB(ST,x,h/2,-7.6,3.2,h,3);}
- bx(4.4,2.6,3,RM[1],0,6.9,-7.6).userData.noVox=1;const dark=mesh(new THREE.PlaneGeometry(3.6,5.6),new THREE.MeshBasicMaterial({color:0x030303}),0,2.8,-6.08,world,false);SB(ST,0,3,-8,3.6,6,1);
- {const sg=mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({map:signTex(['KEEP OUT'],'#5a3a1a','#f0e0a0',256,80,'bold 40px Georgia')}),2.6,1.6,-6.05,world,false);sg.userData.noVox=1;}
- for(const[x,z,s,c]of[[-2.9,-4.4,.8,0x3affb0],[2.8,-3.6,.7,0xff5ad8],[-2.8,3.4,.6,0x5ab0ff],[2.9,5.2,.7,0x3affb0]])mushroom(x,z,s,c);
+ for(const x of[-3.6,3.6])caveRock(3.2,6,2.4,RM[x<0?0:2],x,2.8,-4.9);caveRock(4.4,1.8,2.4,RM[1],0,4.9,-4.9);
+ {const dark=mesh(new THREE.PlaneGeometry(4,4.2),new THREE.MeshBasicMaterial({color:0x030303}),0,2.1,-5.6,world,false);dark.userData.noVox=1;SB(ST,0,2.5,-6.2,4,5,.6);}
+ {const sg=mesh(new THREE.PlaneGeometry(1.4,.45),new THREE.MeshBasicMaterial({map:signTex(['KEEP OUT'],'#5a3a1a','#f0e0a0',256,80,'bold 40px Georgia')}),3.4,1.7,-3.68,world,false);sg.userData.noVox=1;}
+ for(const[x,z,s,c]of[[-2.9,-2.9,.7,0x3affb0],[2.8,-3,.6,0xff5ad8],[-2.8,3.4,.6,0x5ab0ff],[2.9,5.2,.7,0x3affb0]])mushroom(x,z,s,c);
  // the forest round the village
  const trunk=mat({color:0x4a3220,roughness:1}),leaf=mat({color:0x2f6a26,roughness:.9}),leaf2=mat({color:0x3f7a2e,roughness:.9});
  for(let k=0;k<26;k++){const a=k/26*Math.PI*1.1-.05*Math.PI,R0=16+r2()*8,x=Math.cos(a)*R0*(k%2?1:-1)*.9,z=12+Math.abs(Math.sin(a))*R0*.6+r2()*4;if(Math.abs(x)<4&&z<28)continue;
@@ -2052,7 +2082,7 @@ function boomFx(e,quiet){const sd=e.t*311+e.x*13;scorch(e.x,e.z,e.r*.9,hrnd(sd)*
  const t=targets[e.ti];label(`<em>KABOOM!</em>${t?t.name:''} explodes`,e.x,e.y+1.2,e.z,'big');say(t&&/tank/i.test(t.name)?'The tank just blew up!':'Kaboom!',4);
  const nw=performance.now()/1000;for(const q of people)q.surT=nw;}
 const _ow=new THREE.Vector3(),_ow2=new THREE.Vector3();let ofT=0;
-function outTick(dt){if(PUB)return;const ts=performance.now()/1000;
+function outTick(dt){if(PUB)return;const ts=performance.now()/1000;if(OUT.glow){OUT.glow[0].material.opacity=.13+.06*Math.sin(ts*2.2);OUT.glow[1].material.opacity=.06+.03*Math.sin(ts*1.3+1);}if(OUT.rune)OUT.rune.material.opacity=.75+.15*Math.sin(ts*1.7);
  // lightbars: two halves flashing in turn, a blue light that follows the glow
  OUT.lb.forEach((L,k)=>{const dead=L.dead;for(let i=0;i<2;i++){const on=!dead&&Math.sin(ts*13+L.ph+i*Math.PI)>.2;L.g[i].visible=!dead;L.g[i].material.opacity=on?.95:.18;}
   if(!L.light&&!dead&&k<(LOW?2:5)){L.light=new THREE.PointLight(0x2a5cff,0,11,2);scene.add(L.light);}
@@ -2894,6 +2924,10 @@ const endDrag=e=>{if(drag&&drag.k==='rect'){controls.enabled=true;rectEl.hidden=
 let FREE=false,FC=null,MOVEC=false;
 // several balls at once: Shift + drag a rectangle round them, then drag any one of them and they all move together
 canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();});
+// outdoors: turn the conjured table a quarter turn (the scene is rebuilt round it)
+{const rb=document.createElement('button');rb.id='rotTable';rb.textContent='⟳ Rotate table 90°';rb.hidden=true;rb.title='Turn the whole table a quarter turn';document.body.appendChild(rb);
+ rb.onclick=()=>{try{localStorage.setItem('cod_rot_'+SCENE,String((TROT+1)%4));if(STORY.cur)sessionStorage.setItem('bm_open','story');}catch(e){}location.reload();};
+ setInterval(()=>{rb.hidden=PUB||phase!=='setup';},250);}
 const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
 function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
 const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
