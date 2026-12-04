@@ -251,7 +251,7 @@ if(!window.THREE){$('#load').innerHTML='Cue of Destruction<small>Could not load 
 const SCENE=(()=>{const h=(location.hash||'').replace('#','');return['police','army','lair','giant','ufo'].includes(h)?h:'pub';})(),PUB=SCENE==='pub';
 // outside the 'table' is a garden wall: balls sit on its flat coping (long and narrow, no cushions, no pockets)
 const MB={pub:[-7.6,11.2,-16.5,15.5,9],police:[-19,19,-4.6,31,18],army:[-19,19,-4.6,31,18],lair:[-15,15,-6,22.5,9.6],giant:[-30,30,-7.5,40,28],ufo:[-12.5,12.5,-5,19.5,6.4]}[SCENE];
-const R=0.0286, MASS=0.17, TOP=0.80, TW=PUB?1.27:1.55, TD=PUB?0.635:0.24, G=9.81, RW=7, RD=5, RH=3.2;
+const R=0.0286, MASS=0.17, TOP=0.80, TW=PUB?1.27:1.8, TD=PUB?0.635:0.45, G=9.81, RW=7, RD=5, RH=3.2;
 /* roof: 'high' = opaque pitched roof with an open timber truss (ridge 1.5 m above the walls), 'low' = the old flat half see-through tar roof */
 const ROOF=(()=>{try{return localStorage.getItem('bm_roof')||'high';}catch(e){return 'high';}})(),HIGHR=ROOF!=='low',RIDGE=1.5,HANG=[];
 // underside of the pitched roof at depth z (for the ball physics)
@@ -552,7 +552,7 @@ ME.torso.rotation.x=.62;ME.arms.forEach(a=>a.rotation.x=-1.45);ME.arms[0].rotati
 {const pc=cy(.006,.012,1.45,mat({color:0x1c1226,roughness:.35,emissive:0x6a3aaa,emissiveIntensity:.5}),0,0,0,ME.g);pc.position.set(.12,.98,.25);pc.rotation.x=1.3;ME.pc=pc;ME.armQ=ME.arms.map(a=>a.quaternion.clone());}
 function placeMe(x,z,dx,dz,show){ME.g.visible=show;ME.g.position.set(x,0,z);ME.g.rotation.y=Math.atan2(dx,dz);ME.g.rotation.z=0;}
 // stand just outside the cushion, right behind the cue ball on the line of the shot
-function standMe(angDeg,show=true){const c=pos[0];if(!c||c.off){placeMe(-TW-.75,.55,1,0,show);return;}const a=angDeg*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),m=.42;const tx=dx>1e-6?(c.x+TW+m)/dx:dx<-1e-6?(c.x-TW-m)/dx:99,tz=dz>1e-6?(c.z+TD+m)/dz:dz<-1e-6?(c.z-TD-m)/dz:99;const t=Math.min(tx,tz);ME.D=t;placeMe(c.x-dx*t+dz*.2,c.z-dz*t-dx*.2,dx,dz,show);}
+function standMe(angDeg,show=true){const c=pos[0];if(!c||c.off){if(PUB)placeMe(-TW-.75,.55,1,0,show);else placeMe(0,-TD-.75,0,1,show);return;}const a=angDeg*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a),m=.42;const tx=dx>1e-6?(c.x+TW+m)/dx:dx<-1e-6?(c.x-TW-m)/dx:99,tz=dz>1e-6?(c.z+TD+m)/dz:dz<-1e-6?(c.z-TD-m)/dz:99;const t=Math.min(tx,tz);ME.D=t;placeMe(c.x-dx*t+dz*.2,c.z-dz*t-dx*.2,dx,dz,show);}
 // while the cue ball is moving, walk round the table to the spot on its edge nearest to the ball and watch it
 const MEW={A:TW+.42,B:TD+.42,ph:0,y0:null};MEW.per=4*(MEW.A+MEW.B);
 function mePerim(u,o){const{A,B}=MEW;u=((u%MEW.per)+MEW.per)%MEW.per;if(u<2*A)return o.set(-A+u,0,-B);u-=2*A;if(u<2*B)return o.set(A,0,-B+u);u-=2*B;if(u<2*A)return o.set(A-u,0,B);u-=2*A;return o.set(-A,0,B-u);}
@@ -1033,7 +1033,8 @@ const bg=new THREE.Color(ARMY?0x0b0f16:0x070a15);scene.background=bg;scene.fog=n
  [[-10,1],[10,1],[-10,13],[10,13]].forEach(a=>lamp(...a));
  // --- the garden wall: the pool table's job now – the balls sit on its flat coping, the cue does the rest
  const brickT=ctex(256,128,(g,w,h)=>{g.fillStyle='#3a2018';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=-(y/32%2)*32;x<w;x+=64){const v=r2();g.fillStyle=`rgb(${110+v*50|0},${48+v*20|0},${34+v*14|0})`;g.fillRect(x+3,y+3,58,26);}},[4,1]);
- const bm=mat({map:brickT,roughness:.9}),cm=mat({color:ARMY?0x6a6250:0x9a948a,roughness:.85});
+ const conT=ctex(256,256,(g,w,h)=>{g.fillStyle='#5e5c57';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=r2();g.fillStyle=`rgba(${v<.5?'40,40,38':'190,188,180'},${.05+r2()*.12})`;g.fillRect(r2()*w,r2()*h,2,2);}g.strokeStyle='rgba(40,38,34,.5)';g.lineWidth=2;for(const x of[85,171])g.strokeRect(x,-2,1,h+4);for(let k=0;k<6;k++){g.beginPath();g.moveTo(r2()*w,r2()*h);g.lineTo(r2()*w,r2()*h);g.stroke();}g.fillStyle='rgba(120,0,0,.35)';for(let k=0;k<4;k++){g.beginPath();g.arc(r2()*w,r2()*h,4+r2()*10,0,7);g.fill();}},[3,1]);
+ const bm=mat({map:conT,roughness:.95}),cm=mat({color:0x4e4c48,roughness:.9});// poured concrete: a proper barrier
  const w1=bx(W2*2,TOP-.07,D2*2,bm,0,(TOP-.07)/2,0),cap=bx(W2*2+.08,.07,D2*2+.08,cm,0,TOP-.035,0);w1.userData.vm='stone';cap.userData.vm='stone';own(TABLE,w1,cap);SB(TABLE,0,TOP/2,0,W2*2+.08,TOP,D2*2+.08);TABLE.vs=.05;
  if(ARMY)for(const sx of[-1,1]){const b=bx(.5,.18,.32,mat({color:0x8a7a55,roughness:1}),sx*(W2+.5),.09,-.5);b.userData.noVox=1;}
 }
@@ -1402,7 +1403,7 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
   let s=t.vs||(t.person?.0175:Math.max(D.x,D.y,D.z)<.32?.03:Math.max(D.x,D.y,D.z)<1.1?.05:.07);
   let est=bxs.reduce((a,b)=>{const z=b.getSize(V3a);return a+z.x*z.y*z.z;},0)*.6/(s*s*s);const cap=t.vcap||(t.person?60000:Math.max(D.x,D.y,D.z)>2.5?6000:2600);s*=VXQ;est/=VXQ**3;while(est>cap){s*=1.15;est/=1.52;}
   // surfaces land exactly on cube boundaries: the pool table's cloth & cushions on TOP / ±TW / ±TD, everything else top & bottom
-  if(t===TABLE){s=PUB?TD/20:TD/4;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
+  if(t===TABLE){s=PUB?TD/20:TD/8;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
   else if(!t.shell){const n=Math.max(1,Math.round(D.y/s));s=D.y/n;}
   const nx=Math.max(1,Math.ceil(D.x/s-1e-6)),ny=Math.max(1,Math.ceil(D.y/s-1e-6)),nz=Math.max(1,Math.ceil(D.z/s-1e-6));
   if(nx>250||ny>250||nz>250)continue;
@@ -2129,7 +2130,7 @@ function openColl(){if(!thumbsDone){const st=phase;makeThumbs();}const s=stats()
 
 /* ---------- game state ---------- */
 let phase='intro',pos=[],saved=null,RES=null,BILL=null,CONS=null,P=null,shake=0,NBALL=1,MAXP=120,STEADY=1,needSim=false,tally=0,disp=0;
-const aim={ang:0,elev:0,cueE:0,minE:0,vo:0,dx:0,dy:0,hx:0,hy:0,ja:0};
+const aim={ang:PUB?0:90,elev:0,cueE:0,minE:0,vo:0,dx:0,dy:0,hx:0,hy:0,ja:0};
 const V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3();
 const order=[1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
 // TESTING BUILD: sandbox open, all 15 balls, max power set by a slider (switch TEST_UNLOCK off to restore progression)
@@ -2598,7 +2599,7 @@ $('#box').addEventListener('click',e=>{e.stopPropagation();return;const b=e.targ
  if(!b){if(sel>=0&&!pos[sel].off)back();return;}const n=+b.dataset.b;if(sel>=0&&!pos[sel].off&&(sel===n||!pos[n].off)){back();return;}sel=sel===n?-1:n;renderBox();});
 $('#boxUI').addEventListener('click',e=>{return;if(sel>=0&&!pos[sel].off){pos[sel]=OFF(sel);sel=-1;placeBalls();renderBox();}});
 // moving the cue ball: point the cue at the nearest ball on the table (or the middle), so the player walks round the table and stands behind it
-function aimFromCue(){const c=pos[0];if(!c||c.off)return;let best=null,bd=9;pos.forEach((o,j)=>{if(!j||!o||o.off)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<bd){bd=d;best=o;}});const t=best||{x:0,z:0};if(Math.hypot(t.x-c.x,t.z-c.z)<1e-3)return;aim.ang=(Math.atan2(t.z-c.z,t.x-c.x)*180/Math.PI+360)%360;}
+function aimFromCue(){const c=pos[0];if(!c||c.off)return;let best=null,bd=9;pos.forEach((o,j)=>{if(!j||!o||o.off)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(d<bd){bd=d;best=o;}});if(!PUB&&(!best||best.z<c.z+.02)){aim.ang=90;return;}const t=best||{x:0,z:0};if(Math.hypot(t.x-c.x,t.z-c.z)<1e-3)return;aim.ang=(Math.atan2(t.z-c.z,t.x-c.x)*180/Math.PI+360)%360;}
 function placeAt(i,x,z){const mg=i===0?3*R:R*1.05,p={x:clamp(x,-TW+mg,TW-mg),z:clamp(z,-TD+mg,TD-mg)};for(let it=0;it<6;it++)pos.forEach((o,j)=>{if(j===i||!o||o.off)return;const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<2*R*1.01){const k=(2*R*1.01)/(d||1e-6);p.x=o.x+dx*k;p.z=o.z+dz*k;}});
  pos[i]={x:clamp(p.x,-TW+mg,TW-mg),z:clamp(p.z,-TD+mg,TD-mg)};aim.set=false;if(i===0)aimFromCue();placeBalls();}/* only moving the cue ball turns the player round */
 /* ---------- pointer on the scene ---------- */
