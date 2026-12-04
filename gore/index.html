@@ -49,6 +49,7 @@ body.cine #taskBar,body.viewing #taskBar{display:none}
 [hidden]{display:none!important}
 #devBar{pointer-events:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:rgba(10,6,4,.85);border:1px solid #e0ad4b;border-radius:10px;padding:4px 6px;font:700 12px Barlow,sans-serif;color:#ffd166;margin:0 10px}#devBar[hidden]{display:none}#devBar button{font:700 12px Barlow,sans-serif;color:#f4e6c8;background:#2a1a10;border:1px solid #6a4a2a;border-radius:7px;padding:3px 8px;cursor:pointer}#devBar button.on{background:#e01a1a;border-color:#ff6a5a;color:#fff}#devBar button:hover{border-color:#ffd166}
 .vfr{display:inline-flex;align-items:center;gap:3px}.vfr b{font:700 11px Barlow,sans-serif;color:#c8b48a;padding:0 3px;text-transform:uppercase;letter-spacing:.05em}.vfr button{min-width:38px}
+#selUI{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;background:rgba(20,12,8,.88);border:1px solid #ffd166;border-radius:10px;padding:5px 8px;font:700 13px Barlow,sans-serif;color:#ffd166}#selUI[hidden]{display:none}#selUI button{font:700 13px Barlow,sans-serif;color:#f4e6c8;background:#2a1a10;border:1px solid #6a4a2a;border-radius:7px;padding:4px 9px;cursor:pointer}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:8}
 h1{margin:0;font:400 clamp(18px,2.6vw,28px)/1.05 'Alfa Slab One',serif;color:#f6e7c8;text-shadow:0 2px 0 #000,0 0 18px rgba(60,200,120,.35)}
 h1 b{color:var(--brass);font-weight:400}
@@ -1515,7 +1516,7 @@ function insideGeo(g,x,y,z){const p=g.parameters;switch(g.type){
 function vxMeshes(t){const out=[];const add=(o,nc)=>o.traverse(m=>{if(m.isMesh&&!m.userData.ink&&!m.userData.noVox&&m.visible!==false&&!(nc&&m.userData.chair))out.push(m);});
  if(t.person)add(t.person.g,true);else if(t.animal)add(t.animal.g,false);else t.objs.forEach(o=>add(o,false));return out;}
 // global voxel store
-const VX={n:0,i:[],j:[],k:[],mat:[],mesh:[],tgt:[],s:[],col:[],inst:[],slot:[],see:[]};
+const VX={n:0,jc:[],i:[],j:[],k:[],mat:[],mesh:[],tgt:[],s:[],col:[],inst:[],slot:[],see:[]};
 const ROOTS=[],ATT=[];let SSH=shapes;
 /* see-through cut-out: cubes inside a cone from the camera towards what it looks at are not drawn,
    so a beam, a brick wall or a shelf right in front of the lens opens a round window instead of blocking the view */
@@ -1589,10 +1590,10 @@ function vxBuild(){const t0=performance.now();scene.updateMatrixWorld(true);AQ.f
    for(const v of ids){const d=dep.get(v)||1;if(d<2){
      // where one body part meets the next (hip, shoulder, neck, knee) the outer cubes are hidden – make them raw flesh so a torn-off limb shows meat, not trousers
      const G0=r.vm[VX.mesh[v]].geometry;if(isLimb(G0)){let other=0,air=0;nb(v,w=>{if(w===undefined)air++;else if(VX.mesh[w]!==VX.mesh[v]&&isLimb(r.vm[VX.mesh[w]].geometry))other++;});
-      if(other>0&&air<=2){const h=((VX.i[v]*73856093)^(VX.j[v]*19349663))>>>0;VX.mat[v]=VM[r.t.giant?'gmeat':'meat'];VX.col[v]=new THREE.Color(C.meat[h%3]);continue;}}
+      if(other>0&&air<=2){const h=((VX.i[v]*73856093)^(VX.j[v]*19349663))>>>0;VX.mat[v]=VM[r.t.giant?'gmeat':'meat'];VX.jc[v]=new THREE.Color(C.meat[h%3]);continue;}}
      // the hip end of a leg (hidden under the torso): meat round a white bone, so a leg that comes off shows the cut, not cloth
      {const pr0=G0.parameters||{};if(G0.type==='CapsuleGeometry'&&pr0.radius>.055&&pr0.radius<.15&&TORC){const me=r.vm[VX.mesh[v]],half=(pr0.height||pr0.length||0)/2;LP.set(r.O.x+(VX.i[v]+.5)*s0,r.O.y+(VX.j[v]+.5)*s0,r.O.z+(VX.k[v]+.5)*s0).applyMatrix4(inv[VX.mesh[v]]);
-      if(Math.abs(LP.y)>half-.012){const endW=me.localToWorld(new THREE.Vector3(0,Math.sign(LP.y)*half,0)),othW=me.localToWorld(new THREE.Vector3(0,-Math.sign(LP.y)*half,0));if(endW.distanceTo(TORC)<othW.distanceTo(TORC)){const h=((VX.i[v]*73856093)^(VX.j[v]*19349663))>>>0,rad=Math.hypot(LP.x,LP.z)/pr0.radius,mm=rad<.5?'bone':'meat',gm=r.t.giant?'g'+mm:mm;VX.mat[v]=VM[gm];VX.col[v]=new THREE.Color(C[mm][h%3]);continue;}}}}
+      if(Math.abs(LP.y)>half-.012){const endW=me.localToWorld(new THREE.Vector3(0,Math.sign(LP.y)*half,0)),othW=me.localToWorld(new THREE.Vector3(0,-Math.sign(LP.y)*half,0));if(endW.distanceTo(TORC)<othW.distanceTo(TORC)){const h=((VX.i[v]*73856093)^(VX.j[v]*19349663))>>>0,rad=Math.hypot(LP.x,LP.z)/pr0.radius,mm=rad<.5?'bone':'meat',gm=r.t.giant?'g'+mm:mm;VX.mat[v]=VM[gm];VX.jc[v]=new THREE.Color(C[mm][h%3]);continue;}/* keeps its cloth colour until the limb is torn off */}}}
      if(r.t.giant)VX.mat[v]=VM.gflesh;continue;}
     const h=((VX.i[v]*73856093)^(VX.j[v]*19349663)^(VX.k[v]*83492791))>>>0,mi=VX.mesh[v],me=r.vm[mi],G=me.geometry,pr=G.parameters||{};
     LP.set(r.O.x+(VX.i[v]+.5)*s0,r.O.y+(VX.j[v]+.5)*s0,r.O.z+(VX.k[v]+.5)*s0).applyMatrix4(inv[mi]);let m='meat';
@@ -1735,6 +1736,7 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   for(const v of e.v){const d=((VX.i[v]+.5)*s-lx)**2+((VX.j[v]+.5)*s-ly)**2+((VX.k[v]+.5)*s-lz)**2;if(d<BLOODR*BLOODR)paint.push(v);}
   const big=kids?kids.filter(k=>!k.frag).length:1,H=(p.sit?1.36:1.8)*p.g.scale.y,fy=(y-p.g.position.y)/H,lat=Math.hypot(x-p.hx,z-p.hz);
   const part=fy>.84?'head':fy>.4&&fy<=.84&&lat>.2?'arm':fy>.6?'chest':fy>.4?'chest':'leg';
+  if(kids&&kids.length>=2)for(const v of e.v)if(VX.jc[v])paint.push(v);// a limb came off: the hidden joint faces show meat & bone
   if(kids)for(const k of kids)k.gore=1;C.ev.push({t,kind:'gore',ti:e.t.id,x,y,z,dx,dy,dz,paint,off:big>=2||!!force,part:force&&why!=='boom'?'head':part,sp:sp||[],why});}
  function shoot(e,ox,oy,oz,dx,dy,dz,len,skip){const RP=RAPIER;const r=new RP.Ray({x:ox,y:oy,z:oz},{x:dx,y:dy,z:dz});
   const h=W.castRayAndGetNormal(r,len,true,undefined,undefined,undefined,undefined,c=>{const o=CH.get(c.handle);return !(o&&(o.t.gun||o.frag||o.d>=0||o.t.kind==='animal'||o.t===SQ||o===skip));});
@@ -1939,7 +1941,7 @@ SPL.count=0;SPL.frustumCulled=false;SPL.renderOrder=3;scene.add(SPL);const _sM=n
 let GRW=false;const GROWQ=[],PAINTQ=[],_gS=new THREE.Vector3(),_gC=new THREE.Color();
 function splat(x,y,z,nx,ny,nz,sz,rot){if(SPL.count>=SPLN)return;_sN.set(nx,ny,nz).normalize();_sQ.setFromUnitVectors(_sZ,_sN);_sQ2.setFromAxisAngle(_sZ,rot);_sQ.multiply(_sQ2);_sP.set(x,y,z).addScaledVector(_sN,.004+SPL.count*1e-6);_sS.set(sz,sz*(.7+((rot*7)%1)*.6),1);if(GRW){const big=sz>.4;GROWQ.push({i:SPL.count,P:_sP.clone(),Q:_sQ.clone(),S:_sS.clone(),t0:performance.now()/1000+(big?.08:hrnd(sz*97)*.25),dur:big?1.6:.55+hrnd(sz*31)*.4});_gS.copy(_sS).multiplyScalar(.02);_sM.compose(_sP,_sQ,_gS);}else _sM.compose(_sP,_sQ,_sS);SPL.setMatrixAt(SPL.count++,_sM);SPL.instanceMatrix.needsUpdate=true;}
 const PAINT=new Set(),BLOODC=[new THREE.Color(0x7a0606),new THREE.Color(0x9a0d0a),new THREE.Color(0x5a0303)];
-function paintVox(list){if(!VXI.length)return;const now=performance.now()/1000;for(const v of list){if(PAINT.has(v))continue;PAINT.add(v);if(GRW){PAINTQ.push({v,t0:now+hrnd(v*.37)*.12});continue;}const I=VXI[VX.inst[v]];I.setColorAt(VX.slot[v],BLOODC[v%3]);if(I.instanceColor)I.instanceColor.needsUpdate=true;}}
+function paintVox(list){if(!VXI.length)return;const now=performance.now()/1000;for(const v of list){if(PAINT.has(v))continue;PAINT.add(v);if(GRW){PAINTQ.push({v,t0:now+hrnd(v*.37)*.12});continue;}const I=VXI[VX.inst[v]];I.setColorAt(VX.slot[v],VX.jc[v]||BLOODC[v%3]);if(I.instanceColor)I.instanceColor.needsUpdate=true;}}
 function clearGore(){SPL.count=0;if(typeof SCO!=='undefined'){SCO.count=0;SCO.instanceMatrix.needsUpdate=true;}if(typeof OUT!=='undefined')OUT.lb.forEach(L=>L.dead=false);SPL.instanceMatrix.needsUpdate=true;if(VXI.length)for(const v of PAINT){const I=VXI[VX.inst[v]];I.setColorAt(VX.slot[v],VX.col[v]);if(I.instanceColor)I.instanceColor.needsUpdate=true;}PAINT.clear();GROWQ.length=0;PAINTQ.length=0;if(typeof BUCK!=='undefined'){BUCK.count=0;BKQ.length=0;}TRC.forEach(l=>{scene.remove(l);l.geometry.dispose();});TRC.length=0;GFL.intensity=0;}
 const GFL=new THREE.PointLight(0xffb45a,0,10,2);scene.add(GFL);const TRC=[];
 const hrnd=s=>{let x=Math.sin(s*12.9898)*43758.5453;return x-Math.floor(x);};
@@ -1971,7 +1973,7 @@ function growTick(){buckTick();const now=performance.now()/1000;let mUp=false;
  for(let k=GROWQ.length-1;k>=0;k--){const g=GROWQ[k];if(g.i>=SPL.count){GROWQ.splice(k,1);continue;}let u=(now-g.t0)/g.dur;if(u<0)continue;if(u>=1){u=1;GROWQ.splice(k,1);}const e=1-Math.pow(1-u,3);_gS.copy(g.S).multiplyScalar(.02+.98*e);_sM.compose(g.P,g.Q,_gS);SPL.setMatrixAt(g.i,_sM);mUp=true;}
  if(mUp)SPL.instanceMatrix.needsUpdate=true;
  const set=new Set();for(let k=PAINTQ.length-1;k>=0;k--){const q=PAINTQ[k];if(!PAINT.has(q.v)){PAINTQ.splice(k,1);continue;}let u=(now-q.t0)/.5;if(u<0)continue;if(u>=1){u=1;PAINTQ.splice(k,1);}// 0.5 s from the cube's own colour to blood
-  const I=VXI[VX.inst[q.v]];if(!I)continue;_gC.copy(VX.col[q.v]).lerp(BLOODC[q.v%3],u*u*(3-2*u));I.setColorAt(VX.slot[q.v],_gC);set.add(I);}
+  const I=VXI[VX.inst[q.v]];if(!I)continue;_gC.copy(VX.col[q.v]).lerp(VX.jc[q.v]||BLOODC[q.v%3],u*u*(3-2*u));I.setColorAt(VX.slot[q.v],_gC);set.add(I);}
  for(const I of set)if(I.instanceColor)I.instanceColor.needsUpdate=true;}
 const MZ=[];function updGore(dt){growTick();GFL.intensity*=Math.exp(-dt*18);for(let i=MZ.length-1;i>=0;i--){const m=MZ[i],u=m.userData;u.life+=dt;const k=u.life/u.max;m.scale.set(u.w*(1+k*1.5),u.l*(.4+k*1.8),u.w*(1+k*1.5));m.material.opacity=Math.max(0,1-k);if(k>=1){scene.remove(m);m.material.dispose();MZ.splice(i,1);}}for(let i=TRC.length-1;i>=0;i--){const l=TRC[i];l.userData.life-=dt;l.material.opacity=Math.max(0,l.userData.life/.35)*.9;if(l.userData.life<=0){scene.remove(l);l.geometry.dispose();TRC.splice(i,1);}}}
 // severed limbs & torn bodies keep pumping blood while they fly and tumble
@@ -2827,7 +2829,15 @@ canvas.addEventListener('contextmenu',e=>{if(phase==='setup')e.preventDefault();
 const MSEL=new Set(),rectEl=document.createElement('div');rectEl.hidden=true;rectEl.style.cssText='position:fixed;z-index:9;border:1.5px dashed #ffd166;background:rgba(255,209,102,.12);pointer-events:none';document.body.appendChild(rectEl);
 function rectBox(e){drag.x1=e.clientX;drag.y1=e.clientY;rectEl.style.left=Math.min(drag.x0,drag.x1)+'px';rectEl.style.top=Math.min(drag.y0,drag.y1)+'px';rectEl.style.width=Math.abs(drag.x1-drag.x0)+'px';rectEl.style.height=Math.abs(drag.y1-drag.y0)+'px';}
 const selRings=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(R*1.35,.0035,6,24),new THREE.MeshBasicMaterial({color:0xffd166,toneMapped:false}));m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=8;scene.add(m);selRings.push(m);}
-function selUpd(){selRings.forEach((m,i)=>{const on=MSEL.has(i)&&pos[i]&&!pos[i].off&&phase==='setup';m.visible=on;if(on)m.position.set(pos[i].x,TOP+.003,pos[i].z);});}
+function selUpd(){selRings.forEach((m,i)=>{const on=MSEL.has(i)&&pos[i]&&!pos[i].off&&phase==='setup';m.visible=on;if(on)m.position.set(pos[i].x,TOP+.003,pos[i].z);});const n=[...MSEL].filter(i=>pos[i]&&!pos[i].off).length;selUI.hidden=!(n>=2&&phase==='setup');selUI.querySelector('span').textContent=n+' balls selected';}
+// turn the whole selected formation round its centre (stays on the table)
+function rotSel(deg){const L=[...MSEL].filter(i=>pos[i]&&!pos[i].off);if(L.length<2)return;let cx=0,cz=0;for(const i of L){cx+=pos[i].x;cz+=pos[i].z;}cx/=L.length;cz/=L.length;const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+ const P2=L.map(i=>{const dx=pos[i].x-cx,dz=pos[i].z-cz;return{i,x:cx+dx*c-dz*sn,z:cz+dx*sn+dz*c};});const m=R*1.05;let sx=0,sz=0;
+ for(const q of P2){if(q.x+sx<-TW+m)sx=-TW+m-q.x;if(q.x+sx>TW-m)sx=TW-m-q.x;if(q.z+sz<-TD+m)sz=-TD+m-q.z;if(q.z+sz>TD-m)sz=TD-m-q.z;}
+ for(const q of P2)pos[q.i]={x:q.x+sx,z:q.z+sz};placeBalls();selUpd();sfx('clack',.1);}
+const selUI=document.createElement('div');selUI.id='selUI';selUI.hidden=true;selUI.innerHTML='<span></span><button data-r="-15" title="Rotate left (Q)">⟲ 15°</button><button data-r="-3" title="Fine (Shift+Q)">⟲ 3°</button><button data-r="3" title="Fine (Shift+E)">3° ⟳</button><button data-r="15" title="Rotate right (E)">15° ⟳</button><button data-r="x" title="Clear selection">✕</button>';document.body.appendChild(selUI);
+selUI.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.r==='x'){MSEL.clear();selUpd();return;}rotSel(+b.dataset.r);});
+addEventListener('keydown',e=>{if(phase!=='setup'||MSEL.size<2)return;const k=e.key.toLowerCase();if(k==='q'||k==='e'){e.preventDefault();rotSel((k==='q'?-1:1)*(e.shiftKey?3:15));}});
 $('#moveCue').onclick=e=>{e.stopPropagation();MOVEC=!MOVEC;$('#moveCue').classList.toggle('on',MOVEC);$('#moveCue').textContent=MOVEC?'✥ Moving ball – drag it':'✥ Move ball';};
 function freeCam(on){if(on===FREE)return;FREE=on;document.body.classList.toggle('freecam',on);$('#freeHint').hidden=!on;$('#freeBtn').textContent=on?'✕ Back to the game':'👁 Look around';
  if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;}
