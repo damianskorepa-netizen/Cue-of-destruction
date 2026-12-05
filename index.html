@@ -493,8 +493,10 @@ function person(o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
  const skin=mat({color:o.skin,roughness:.6}),shirt=o.jersey?mat({map:o.jersey,roughness:.75}):mat({color:o.shirt,roughness:.85}),pants=mat({color:o.pants||0x232a38,roughness:.9}),hair=mat({color:o.hair,roughness:.8}),shoe=MT.black;
  const sit=o.pose==='sit',sh=o.seatH||.46,hip=sit?sh+.08:.92;const P=(geo,m,x,y,z,par=g)=>mesh(geo,m,x,y,z,par);
  const legG=new THREE.CapsuleGeometry(.068,sit?.28:.7,4,10);
- for(const s of[-1,1]){if(sit){const th=P(legG,pants,s*.1,hip,.17);th.rotation.x=Math.PI/2;const shin=P(new THREE.CapsuleGeometry(.06,hip-.18,4,10),pants,s*.1,(hip-.05)/2,.36);P(new THREE.BoxGeometry(.1,.06,.22),shoe,s*.1,.03,.42);}
-  else{P(legG,pants,s*.1,hip/2,0);P(new THREE.BoxGeometry(.1,.07,.24),shoe,s*.1,.035,.05);}}
+ // each leg hangs from its hip joint (a group), so the ragdoll can swing it
+ const legs=[];for(const s of[-1,1]){const lg=new THREE.Group();lg.position.set(s*.1,hip,0);g.add(lg);legs.push(lg);
+  if(sit){const th=P(legG,pants,0,0,.17,lg);th.rotation.x=Math.PI/2;P(new THREE.CapsuleGeometry(.06,hip-.18,4,10),pants,0,(hip-.05)/2-hip,.36,lg);P(new THREE.BoxGeometry(.1,.06,.22),shoe,0,.03-hip,.42,lg);}
+  else{P(legG,pants,0,-hip/2,0,lg);P(new THREE.BoxGeometry(.1,.07,.24),shoe,0,.035-hip,.05,lg);}}
  if(sit&&!o.noChair){const cm=MT.mid,ch=T({name:'Chair',value:2400,tough:150,mat:'wood',vs:.065}),cp=[P(new THREE.BoxGeometry(.44,.04,.44),cm,0,sh-.02,.04),P(new THREE.BoxGeometry(.44,.5,.04),cm,0,sh+.25,-.18)];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])cp.push(P(new THREE.BoxGeometry(.035,sh-.04,.035),cm,a*.19,(sh-.04)/2,.04+b*.19));cp.forEach(m=>{m.userData.chair=true;own(ch,m);});}
  const torso=new THREE.Group();torso.position.y=hip;g.add(torso);
  const body=P(new THREE.CapsuleGeometry(.17,.34,6,14),shirt,0,.3,0,torso);body.scale.z=.72;
@@ -504,7 +506,7 @@ function person(o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.23,.53,0);torso.add(a);P(new THREE.CapsuleGeometry(.048,.4,4,10),shirt,0,-.24,0,a);P(new THREE.SphereGeometry(.045,10,8),skin,0,-.5,0,a);arms.push(a);}
  const base=sit?-1.05:-.08;arms.forEach(a=>a.rotation.x=base);if(o.scarf){const sc=P(new THREE.TorusGeometry(.085,.03,8,18),mat({color:o.scarf,roughness:.9}),0,.62,0,torso);sc.rotation.x=Math.PI/2;}
  const t=T({name:o.name,kind:'person',cat:'hoste',value:o.fan?45000:30000,tough:90,mat:'none',e:.3});SC(t,o.x,o.z,.27,0,sit?1.36:1.8);
- const p={mats:{skin,shirt,pants,hair},face,expr:'neutral',surT:-9,g,torso,head,arms,base,t,sit,fan:!!o.fan,team:o.scarf||0,hitT:-1,fight:null,rot0:o.rot,name:o.name.replace(/^.* /,''),hx:o.x,hz:o.z};t.person=p;people.push(p);return p;}
+ const p={mats:{skin,shirt,pants,hair},face,expr:'neutral',surT:-9,g,torso,head,arms,legs,hip,base,t,sit,inCar:!!o.inCar,fan:!!o.fan,team:o.scarf||0,hitT:-1,fight:null,rot0:o.rot,name:o.name.replace(/^.* /,''),hx:o.x,hz:o.z};t.person=p;people.push(p);return p;}
 const shirts=[0x7a2b2b,0x2b4a7a,0x3a6b3a,0x8a6a2a,0x5a3a6a,0x2a6a6a,0xa04a1a,0x3a3a3a,0xb8b0a0,0x6a1a3a,0x24506a];
 let pi=0;const mk=(name,x,z,rot,pose,extra)=>person(Object.assign({name,x,z,rot,pose,skin:SK[pi%5],hair:HR[(pi*3)%6],shirt:shirts[pi++%11]},extra||{}));
 const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
@@ -771,7 +773,7 @@ function car(name,x,z0,col,value,crew){const body=T({name,value,tough:6000,cat:'
  for(const[sx,zz]of[[-1,-1.35],[1,-1.35],[-1,1.35],[1,1.35]]){const w=cy(.33,.33,.24,MT.rubber,x+sx*.86,.33,z0+zz);w.rotation.z=Math.PI/2;own(body,w);}
  const hl=mat({color:0xffffee,emissive:0xfff0c0,emissiveIntensity:.7}),tl=mat({color:0xaa1010,emissive:0xff2010,emissiveIntensity:.5});for(const sx of[-1,1]){B(.32,.12,.04,hl,sx*.62,.72,-2.11);B(.3,.1,.04,tl,sx*.62,.74,2.11);}
  const plate=mesh(new THREE.PlaneGeometry(.5,.12),new THREE.MeshBasicMaterial({map:ctex(256,64,(g,w,h)=>{g.fillStyle='#f4f1e6';g.fillRect(0,0,w,h);g.fillStyle='#111';g.font='bold 40px Arial';g.textAlign='center';g.fillText(crew?'MA19 CRW':'MA67 NBR',w/2,46);})}),x,.55,z0-2.115,world,false);plate.rotation.y=Math.PI;own(body,plate);
- if(crew)crew.forEach((c,k)=>person(Object.assign(k?{x:x+1.55,z:z0+.95,rot:-Math.PI/2,pose:'stand'}:{x:x+.4,z:z0-.05,rot:Math.PI,pose:'sit',seatH:.56,noChair:true},c)));// driver at the wheel, passenger chatting at the open door
+ if(crew)crew.forEach((c,k)=>person(Object.assign(k?{x:x+1.55,z:z0+.95,rot:-Math.PI/2,pose:'stand'}:{x:x+.4,z:z0-.05,rot:Math.PI,pose:'sit',seatH:.56,noChair:true,inCar:true},c)));// driver at the wheel, passenger chatting at the open door
  return body;}
 // cars park diagonally (noses towards the lane & the driveway out): build straight, then turn the whole lot
 function yawBuild(fn,cx,cz,ang){const w0=world.children.length,p0=people.length;fn();const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ang),c=Math.cos(ang),sn=Math.sin(ang);
@@ -981,7 +983,7 @@ function simulate(pos,shot){let sd=12345;const SQP=SQ&&SQ.objs[0]?SQ.objs[0].get
  if(shot.raw){Object.assign(c,shot.raw);c.jp=true;c.sl=false;}
  const WH=[],TH=[];let tChip=0;if(!simulate.tagged){tagWalls();simulate.tagged=true;}
  const nt=targets.length,E=new Float64Array(nt),br=new Uint8Array(nt),tp=new Uint8Array(nt),maxV=new Float32Array(nt),mh=new Float32Array(nt),hb=[],ev=[],frames=[],spins=[],ff=[];let t=0,jumps=0,bump=0,pots=0,launched=0;const scared=new Set();
- const VS=RAPIER&&VREC&&!shot.preview?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
+ const VS=RAPIER&&VREC&&!shot.preview?vxSim({E,br,maxV,mh,hb,ev,bump:()=>bump++}):null;const KN=VS?VS.kn:null;let vibeDone=false,vibeT=-1;const VT=VIBE();if(VS&&window.WAKEALL)VS.wakeAll();
  const rec=()=>{const f=new Float32Array(N*3),w=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;w[i*3]=b.wx;w[i*3+1]=b.wy;w[i*3+2]=b.wz;}frames.push(f);spins.push(w);fineRec();};
  // the first 0.75 s are also sampled 8× finer (480 Hz) so the break can be watched frame by frame
  const FN=FINE_HZ*.75|0,fineRec=()=>{while(ff.length<FN&&ff.length/FINE_HZ<=t+1e-9){const f=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;}ff.push(f);}};
@@ -1019,7 +1021,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
      b.y=TOP+R;kick(b,0,1,0,E_CL,MU_S,.25);b.gr=true;roll(b,0,1,0,MU_S,.012,h);}
     // wooden floor: lively bounce
     if(b.y<R){b.y=R;kick(b,0,1,0,E_FL,.3,.3);b.gr=true;roll(b,0,1,0,.3,.03,h);}
-    for(const sh of sgCell(b.x,b.z)){if(br[sh.t.id]||tp[sh.t.id]||sh.t.kind==='animal'||sh.t===SQ)continue;const q=sh.bb;if(b.x<q[0]||b.x>q[3]||b.y<q[1]||b.y>q[4]||b.z<q[2]||b.z>q[5])continue;
+    for(const sh of sgCell(b.x,b.z)){if(br[sh.t.id]||tp[sh.t.id]||(KN&&KN[sh.t.id])||sh.t.kind==='animal'||sh.t===SQ)continue;const q=sh.bb;if(b.x<q[0]||b.x>q[3]||b.y<q[1]||b.y>q[4]||b.z<q[2]||b.z>q[5])continue;
      if(sh.rail&&nearPocket(b.x,b.z))continue;// no cushion across a pocket mouth
      if(sh.t===TABLE&&!sh.rail&&overHole)continue;
      const ct=contact(sh,b);if(!ct)continue;const[nx,ny,nz,dep]=ct,tg=sh.t;
@@ -1043,7 +1045,7 @@ VS.chipVis(TABLE,b.x,TOP-.035,b.z,r,f,{x:b.vx*.25,y:.5+vd*.12,z:b.vz*.25});VS.ch
        const drop=(S,dep)=>{for(const it of S.deps){if(br[it.id]||tp[it.id])continue;const o=it.objs[0]&&it.objs[0].userData.p0;if(!o)continue;const vx=fx+(rnd2()-.5)*.8,vz=fz+(rnd2()-.5)*.8,vy=fy+rnd2()*.4;
          if(it.fragile){const b0=kcOf(it,E[it.id],0);br[it.id]=1;E[it.id]+=it.tough<1e8?it.tough:5;ev.push({t,kind:'hit',ti:it.id,b:i,v:Math.max(2,imp*.4),dk:kcOf(it,E[it.id],1)-b0,brk:true,col:true,x:o.x,y:o.y,z:o.z,bvx:vx,bvy:vy,bvz:vz});}
          else{tp[it.id]=1;ev.push({t,kind:'drop',ti:it.id,x:o.x,y:o.y,z:o.z,bvx:vx,bvy:vy,bvz:vz});}if(dep<3)drop(it,dep+1);}};dropF=()=>drop(tg,0);}
-      ev.push({t,kind:'hit',ti:tg.id,b:i,v:imp,dk:kcOf(tg,E[tg.id],br[tg.id])-before,brk,tp:top,x:b.x,y:b.y,z:b.z,bvx:b.vx,bvy:b.vy,bvz:b.vz});if(tg.bumper)bump++;if(tg.animal)scare(tg.animal,t);if(dropF)dropF();
+      ev.push({t,kind:'hit',ti:tg.id,b:i,v:imp,dk:kcOf(tg,E[tg.id],br[tg.id])-before,brk,tp:top,x:b.x,y:b.y,z:b.z,bvx:b.vx,bvy:b.vy,bvz:b.vz});if(tg.person&&VS)VS.knock(tg,b,f);if(tg.bumper)bump++;if(tg.animal)scare(tg.animal,t);if(dropF)dropF();
       if(brk&&tg.pass){b.vx*=.72;b.vy*=.72;b.vz*=.72;continue;}}
      kick(b,nx,ny,nz,tg.bumper&&imp>.8?1.3:Math.min(.9,tg.e+.15),.25,.3);if(ny>.7){b.gr=true;roll(b,nx,ny,nz,.3,.02,h);}}
     if(VS)VS.ball(b,i,t,h,f);
@@ -1292,7 +1294,18 @@ function vxWrite(e,ix,ix2,al){if(ix<0&&e.rig&&e.b===0){vxWriteRig(e);return;}let
   A[o+12]=px+r0*lx+r1*ly+r2*lz;A[o+13]=py+r3*lx+r4*ly+r5*lz;A[o+14]=pz+r6*lx+r7*ly+r8*lz;A[o+15]=1;}
  if(e.att.length){vxQ.set(qx,qy,qz,qw);vxP.set(px,py,pz);vxPM.compose(vxP,vxQ,vxS1);for(const ai of e.att){const a=ATT[ai];a.m.matrix.multiplyMatrices(vxPM,a.rel);a.m.visible=!e.frag;}}}
 function vxHide(e){if(e.pxm){e.pxm.visible=false;}for(const v of(e.pxm?e.prv:e.rv)){const A=VXA[VX.inst[v]],o=VX.slot[v]*16;for(let q=0;q<16;q++)A[o+q]=0;}for(const ai of e.att)ATT[ai].m.visible=false;}
-function setVoxAt(t){const R0=VREC;if(!R0)return;vxT=t;const f=Math.max(0,Math.round(t*60));let ch=false;if(vxDirty)VHI=[0,0,0,0];const al=e=>e.b<=f&&(e.d<0||f<e.d)&&!e.t.vhide;
+/* dummies: from the moment they're knocked, every body part follows the recorded physics */
+const _rgM=new THREE.Matrix4(),_rgI=new THREE.Matrix4(),_rgP=new THREE.Vector3(),_rgQ=new THREE.Quaternion(),_rgQ2=new THREE.Quaternion(),_rg1=new THREE.Vector3(1,1,1);let RAGT=0;
+const ragParts=p=>[p.torso,p.arms[0],p.arms[1],p.legs[0],p.legs[1]];
+function ragOff(p){if(!p.ragOn)return;p.ragOn=false;for(const o of ragParts(p))o.matrixAutoUpdate=true;}
+function ragApply(){const t=RAGT;for(const p of people){const r=RES&&RES.vox&&VREC===RES.vox?p.rgd:null;if(!r||t*60<r.ts){ragOff(p);continue;}
+  const n=r.tr.length/35,fi=t*60-r.ts,f0=Math.min(n-1,Math.floor(fi)),f1=Math.min(n-1,f0+1),a=Math.min(1,fi-f0),A=r.tr;
+  if(!p.ragOn){p.ragOn=true;p.fall=null;for(const o of ragParts(p))o.matrixAutoUpdate=false;p.head.rotation.set(0,0,0);p.torso.rotation.set(0,0,0);}
+  p.g.updateMatrixWorld();const parts=ragParts(p);
+  for(let k=0;k<5;k++){const o=parts[k],i0=f0*35+k*7,i1=f1*35+k*7;_rgP.set(A[i0]+(A[i1]-A[i0])*a,A[i0+1]+(A[i1+1]-A[i0+1])*a,A[i0+2]+(A[i1+2]-A[i0+2])*a);
+   _rgQ.set(A[i0+3],A[i0+4],A[i0+5],A[i0+6]).slerp(_rgQ2.set(A[i1+3],A[i1+4],A[i1+5],A[i1+6]),a);_rgM.compose(_rgP,_rgQ,_rg1.setScalar(r.sc||1));
+   const par=o.parent;_rgI.copy(par.matrixWorld).invert();o.matrix.multiplyMatrices(_rgI,_rgM);o.matrixWorld.multiplyMatrices(par.matrixWorld,o.matrix);}}}
+function setVoxAt(t){RAGT=t;const R0=VREC;if(!R0)return;vxT=t;const f=Math.max(0,Math.round(t*60));let ch=false;if(vxDirty)VHI=[0,0,0,0];const al=e=>e.b<=f&&(e.d<0||f<e.d)&&!e.t.vhide;
  for(const e of R0.ents)if(e.sh&&(!al(e)||vxDirty)){vxHide(e);e.sh=false;ch=true;}
  const ft=Math.max(0,t*60),f0=Math.floor(ft),fa=ft-f0;
  for(const e of R0.ents){if(!al(e))continue;let ix=-1,ix2=-1,a=0;if(e.tr){const n=e.tr.length/7-1;if(f0>=e.ts){ix=Math.min(n,f0-e.ts)*7;ix2=Math.min(n,f0+1-e.ts)*7;a=fa;}else if(f0+1>=e.ts&&fa>0){ix=-1;}}
@@ -1330,6 +1343,23 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
  function spawn(t,s,vids,f,p,q,lv,av,frag,anch){const e=vxMakeEnt(t,s,vids,f,p,q);if(anch)e.anch=true;e.id=ents.length;e.frag=!!frag;ents.push(e);body(e,lv,av,false);if(!frag)for(const L of cand)if(L)L.push(e);return e;}
  for(const e0 of REC0.ents){const e=vxMakeEnt(e0.t,e0.s,e0.v,0,{x:e0.p0[0],y:e0.p0[1],z:e0.p0[2]},{x:0,y:0,z:0,w:1});e.att=e0.att.slice();e.anch=e0.anch;e.rig=e0.rig;e.init=true;e.id=ents.length;ents.push(e);if(!e.t.vvis)body(e,null,null,true);}
  const cand=[],ign=[];for(const e of ents)if(!e.anch&&e.rb)e.rb.sleep();W.step(EQ);EQ.drainContactForceEvents(()=>{});for(const e of ents)if(!e.anch&&e.rb)e.rb.sleep();
+ /* ---- people are crash-test dummies: five bodies (torso+head, two arms, two legs) on ball joints, standing still until something hits them ---- */
+ const RG=[],RGH=new Map(),kn=new Uint8Array(targets.length),_p3=new THREE.Vector3(),_q3=new THREE.Quaternion(),_s3=new THREE.Vector3(),QX90={x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2};
+ for(const pp of people){if(!pp.legs||pp.inCar)continue;pp.g.updateMatrixWorld(true);const parts=[pp.torso,pp.arms[0],pp.arms[1],pp.legs[0],pp.legs[1]],rg={p:pp,ti:pp.t.id,rbs:[],cols:[],on:false,ts:-1,tr:[],sc:1};
+  parts.forEach((o,k)=>{o.matrixWorld.decompose(_p3,_q3,_s3);const K=rg.sc=_s3.x;const rb=W.createRigidBody(RP.RigidBodyDesc.fixed().setTranslation(_p3.x,_p3.y,_p3.z).setRotation({x:_q3.x,y:_q3.y,z:_q3.z,w:_q3.w}).setLinearDamping(.15).setAngularDamping(k?2.4:1.4).setCanSleep(true));
+   /* standing dummies are sensors: they notice what hits them but don't shove their own chair or the bar; once knocked they turn solid */
+   const add=cd=>{const c=W.createCollider(cd.setFriction(.8).setRestitution(.12).setSensor(true),rb);RGH.set(c.handle,rg);rg.cols.push(c);};
+   if(k===0){add(RP.ColliderDesc.capsule(.17*K,.16*K).setTranslation(0,.3*K,0).setDensity(90));add(RP.ColliderDesc.ball(.11*K).setTranslation(0,.72*K,0).setDensity(90));}
+   else if(k<3)add(RP.ColliderDesc.capsule(.22*K,.05*K).setTranslation(0,-.27*K,0).setDensity(160));
+   else if(pp.sit){add(RP.ColliderDesc.capsule(.14*K,.066*K).setTranslation(0,0,.17*K).setRotation(QX90).setDensity(160));add(RP.ColliderDesc.capsule(Math.max(.05,(pp.hip-.18)/2)*K,.058*K).setTranslation(0,((pp.hip-.05)/2-pp.hip)*K,.36*K).setDensity(160));}
+   else add(RP.ColliderDesc.capsule(.34*K,.066*K).setTranslation(0,-pp.hip/2*K,0).setDensity(160));
+   rg.rbs.push(rb);});
+  const inv=parts[0].matrixWorld.clone().invert();
+  for(let k=1;k<5;k++){const a=new THREE.Vector3().setFromMatrixPosition(parts[k].matrixWorld).applyMatrix4(inv);const j=W.createImpulseJoint(RP.JointData.spherical({x:a.x,y:a.y,z:a.z},{x:0,y:0,z:0}),rg.rbs[0],rg.rbs[k],true);j.setContactsEnabled(false);}
+  RG.push(rg);}
+ function knock(rg,f,ix,iy,iz,px,py,pz){if(rg.on)return;rg.on=true;rg.ts=f;kn[rg.ti]=1;for(const c of rg.cols)c.setSensor(false);for(const rb of rg.rbs)rb.setBodyType(RP.RigidBodyType.Dynamic,true);
+  let best=0,bd=1e9;rg.rbs.forEach((rb,k)=>{const c=rb.worldCom();const d=(c.x-px)**2+(c.y-py)**2+(c.z-pz)**2;if(d<bd){bd=d;best=k;}});
+  rg.rbs[best].applyImpulseAtPoint({x:ix,y:iy,z:iz},{x:px,y:py,z:pz},true);if(best)rg.rbs[0].applyImpulse({x:ix*.35,y:iy*.35,z:iz*.35},true);}
  const kill=(e,f)=>{e.d=f;for(let i=0;i<e.rb.numColliders();i++)CH.delete(e.rb.collider(i).handle);W.removeRigidBody(e.rb);e.rb=null;};
  const pose=e=>({p:e.rb.translation(),q:e.rb.rotation()});
  const giveAtt=(e,kids)=>{for(const ai of e.att){const lp=ATT[ai].lp;let best=null,bd=1e9;for(const c of kids){if(c.frag)continue;for(const v of c.v){const d=((VX.i[v]+.5)*c.s-lp.x)**2+((VX.j[v]+.5)*c.s-lp.y)**2+((VX.k[v]+.5)*c.s-lp.z)**2;if(d<bd){bd=d;best=c;}}}if(best)best.att.push(ai);}};
@@ -1357,7 +1387,8 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
  const evCd=new Map();
  function hitEv(e,i,b,t,v,dE,brk,x,y,z){if(!brk&&i>=0){if(v<1.2)return;const ck=i*100000+e.t.id,cd=evCd.get(ck);if(cd!==undefined&&t<cd){C.E[e.t.id]+=dE;return;}evCd.set(ck,t+.12);}const T=e.t,ti=T.id,before=kcOf(T,C.E[ti],C.br[ti]);C.E[ti]+=dE;if(v>C.maxV[ti]){C.maxV[ti]=v;C.mh[ti]=y;}if(i>=0)(C.hb[ti]||(C.hb[ti]=new Set())).add(i);
   const R0=ROOTS.find(r=>r.t===T);if(brk||(R0&&(lost.get(T)||0)>R0.n*.45))C.br[ti]=1;C.ev.push({t,kind:'hit',ti,b:i,v,dk:kcOf(T,C.E[ti],C.br[ti])-before,brk:!!C.br[ti]&&brk,x,y,z,bvx:b?b.vx:0,bvy:b?b.vy:0,bvz:b?b.vz:0});if(T.bumper&&C.bump)C.bump();}
- return{ents,
+ return{ents,kn,
+  knock(T,b,f){if(b&&Math.hypot(b.vx,b.vy,b.vz)<2.5)return;const rg=RG.find(r=>r.ti===T.id);if(!rg||rg.on)return;const sp=Math.hypot(b.vx,b.vy,b.vz)||1,J=Math.min(30,MASS*sp*4.5);knock(rg,f,b.vx/sp*J,Math.abs(b.vy)/sp*J*.3+J*.35,b.vz/sp*J,b.x,b.y,b.z);},
   cands(B){for(let i=0;i<B.length;i++){const b=B[i];const L=cand[i]||(cand[i]=[]);L.length=0;if(b.sl||b.pk)continue;
    W.collidersWithAabbIntersectingAabb({x:b.x+b.vx/120,y:b.y+b.vy/120,z:b.z+b.vz/120},{x:Math.abs(b.vx)/120+R+.08,y:Math.abs(b.vy)/120+R+.08,z:Math.abs(b.vz)/120+R+.08},c=>{const e=CH.get(c.handle);if(e&&e.d<0&&e.t.kind!=='animal'&&e.t!==SQ&&!L.includes(e))L.push(e);return true;});}},
   ball(b,i,t,h,f){const L=cand[i];if(!L||!L.length)return;
@@ -1407,6 +1438,11 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
     else{const dm=mats.reduce((a,m)=>a+m.e,0)/mats.length,df=mats.reduce((a,m)=>a+m.f,0)/mats.length;bounce(T.bumper?1.2:dm,df*.5);}
     hitEv(e,i,b,t,sp,Math.max(0,KE-relKE())+chipped,false,b.x,b.y,b.z);}},
   step(f,t){W.step(EQ);
+   // something fast and heavy bumping into a standing dummy knocks it over too (flying furniture, a chair pulled away, another dummy)
+   if(!(f&1))for(const rg of RG){if(rg.on)continue;for(const rb of rg.rbs){for(let c=0;c<rb.numColliders()&&!rg.on;c++){const col=rb.collider(c);W.intersectionPairsWith(col,o=>{if(rg.on)return;const e=CH.get(o.handle);let ob=null;if(e&&e.rb&&!e.anch)ob=e.rb;else{const r2=RGH.get(o.handle);if(r2&&r2!==rg&&r2.on)ob=o.parent();}if(!ob)return;
+     const l=ob.linvel(),sp=Math.hypot(l.x,l.y,l.z),m=ob.mass();if(sp<2.8||m*sp<3)return;
+     const J=Math.min(22,m*sp*1.6),q=ob.translation();knock(rg,f,l.x/sp*J,Math.abs(l.y)/sp*J*.3+J*.3,l.z/sp*J,q.x,q.y,q.z);hitEv({t:rg.p.t},-1,null,t,sp,.5*m*sp*sp,false,q.x,q.y,q.z);});}if(rg.on)break;}}
+   for(const rg of RG){if(!rg.on)continue;for(const rb of rg.rbs){const p=rb.translation(),q=rb.rotation();rg.tr.push(p.x,p.y,p.z,q.x,q.y,q.z,q.w);}}
    // sudden change of velocity = an impact: brittle things shatter, glued furniture comes apart
    for(const e of ents){if(e.d>=0||e.anch||e.frag||!e.rb)continue;const rb=e.rb;if(rb.isSleeping()){e.lv=null;continue;}const l=rb.linvel();if(e.lv){const dv=Math.hypot(l.x-e.lv[0],l.y-e.lv[1]-(-9.81/60),l.z-e.lv[2]);if(e.brit&&dv>1.7/FRAGV)pend.add(e);else if(e.glued&&dv>3.2/FRAGV)pendG.add(e);else if(!e.soft&&dv>3.2/FRAGV&&e.v.length>6&&!pendC.has(e))pendC.set(e,[l.x-e.lv[0],l.y-e.lv[1],l.z-e.lv[2],dv]);}e.lv=[l.x,l.y,l.z];}
    for(const e of pend){if(e.d>=0||!e.rb)continue;const p=e.rb.translation(),l=e.rb.linvel();shatter(e,f,{x:l.x*.6,y:Math.abs(l.y)*.3+.5,z:l.z*.6});hitEv(e,-1,null,t,Math.hypot(l.x,l.y,l.z)+2,e.t.tough<1e8?e.t.tough:5,true,p.x,p.y,p.z);}pend.clear();
@@ -1431,16 +1467,16 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
   wakeAll(){for(const e of ents)if(!e.anch&&e.rb)e.rb.wakeUp();W.step(EQ);const seen=new Set(),out=[];
    for(const e of ents){if(!e.rb)continue;for(let i=0;i<e.rb.numColliders();i++){const c=e.rb.collider(i);W.contactPairsWith(c,c2=>{const k=Math.min(c.handle,c2.handle)+'_'+Math.max(c.handle,c2.handle);if(seen.has(k))return;seen.add(k);W.contactPair(c,c2,(m,fl)=>{let md=0;for(let q=0;q<m.numContacts();q++)md=Math.min(md,m.contactDist(q));if(md<-.008){const o=CH.get(c2.handle);const tr=c2.translation(),he=c2.halfExtents?c2.halfExtents():null;out.push([md,e.t.name,o?o.t.name:'static '+[tr.x,tr.y,tr.z].map(v=>v.toFixed(2))+' he '+(he?[he.x,he.y,he.z].map(v=>v.toFixed(2)):'')]);}});});}}
    out.sort((a,b)=>a[0]-b[0]);console.log('PEN '+out.slice(0,25).map(x=>x[0].toFixed(3)+' '+x[1]+' / '+x[2]).join(' | '));},
-  calm(){let q=true;for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping()){const l=e.rb.linvel(),a=e.rb.angvel();if(l.x*l.x+l.y*l.y+l.z*l.z>.04||a.x*a.x+a.y*a.y+a.z*a.z>1){q=false;break;}}this.cn=q?(this.cn||0)+1:0;return this.cn>=12;},/* settled for 12 frames in a row, so nothing is caught at the top of a bounce */// only creeping bits left: the scene is settled,
+  calm(){let q=true;for(const e of ents)if(e.d<0&&!e.anch&&e.rb&&!e.rb.isSleeping()){const l=e.rb.linvel(),a=e.rb.angvel();if(l.x*l.x+l.y*l.y+l.z*l.z>.04||a.x*a.x+a.y*a.y+a.z*a.z>1){q=false;break;}}if(q)for(const rg of RG){if(!rg.on)continue;for(const rb of rg.rbs){const l=rb.linvel();if(!rb.isSleeping()&&l.x*l.x+l.y*l.y+l.z*l.z>.04){q=false;break;}}if(!q)break;}this.cn=q?(this.cn||0)+1:0;return this.cn>=12;},/* settled for 12 frames in a row, so nothing is caught at the top of a bounce */// only creeping bits left: the scene is settled,
   push(T,f){const e=ents.filter(x=>x.d<0&&x.t===T&&x.rb&&!x.frag).sort((a,b)=>b.v.length-a.v.length)[0];if(!e)return false;release(e);e.rb.applyImpulse({x:0,y:.4*e.mass,z:1.6*e.mass},true);e.rb.applyTorqueImpulse({x:.004*e.mass,y:0,z:0},true);return true;},
   finish(nF){for(const e of ents){if(e.tr)e.tr=new Float32Array(e.tr);
     // sim loop f produces replay frame f+1 (frame 0 = the moment before the strike): shift births, deaths and tracks by one so frame 0 shows the untouched pub
-    if(!e.init)e.b++;if(e.d>=0)e.d++;if(e.ts!==undefined)e.ts++;e.rb=null;e.key=null;e.fz=null;}EQ.free();W.free();return{ents,nF};}};}
+    if(!e.init)e.b++;if(e.d>=0)e.d++;if(e.ts!==undefined)e.ts++;e.rb=null;e.key=null;e.fz=null;}const rag=RG.filter(r=>r.on).map(r=>({ti:r.ti,ts:r.ts+1,sc:r.sc,tr:new Float32Array(r.tr)}));EQ.free();W.free();return{ents,nF,rag};}};}
 vxInit();
 
 /* ---------- consequences & bill ---------- */
-function consequences(res){const C=[];{const nh=res.ev.filter(e=>e.kind==='wallhole').length,nd=res.ev.filter(e=>e.kind==='walldent').length;if(nh)C.push({kind:'walls',kc:220*nh,name:`Builder: ${nh} hole${nh>1?'s':''} through the brickwork`,note:'“Was that a cannonball?”'});{const th=res.ev.filter(e=>e.kind==='tablehole').length,td=res.ev.filter(e=>e.kind==='tabledent').length;if(th)C.push({kind:'table',kc:180*th+(res.ev.some(e=>e.big)?650:0),name:`Table fitter: ${th} hole${th>1?'s':''} in the slate`,note:'“Nobody plays on that till Tuesday.”'});if(td)C.push({kind:'table',kc:25*td,name:`New baize – ${td} dent${td>1?'s':''} in the cloth`,note:'green felt, by the metre'});}
- if(nd)C.push({kind:'walls',kc:35*nd,name:`Re-pointing ${nd} chipped brick${nd>1?'s':''}`,note:'the plasterer sends his regards'});}const used=new Set();const near=(a,b)=>Math.hypot(a.hx-b.hx,a.hz-b.hz);
+function consequences(res){const C=[];const RAGD=new Set(((res.vox&&res.vox.rag)||[]).map(r=>r.ti));{const nh=res.ev.filter(e=>e.kind==='wallhole').length,nd=res.ev.filter(e=>e.kind==='walldent').length;if(nh)C.push({kind:'walls',kc:220*nh,name:`Builder: ${nh} hole${nh>1?'s':''} through the brickwork`,note:'“Was that a cannonball?”'});{const th=res.ev.filter(e=>e.kind==='tablehole').length,td=res.ev.filter(e=>e.kind==='tabledent').length;if(th)C.push({kind:'table',kc:180*th+(res.ev.some(e=>e.big)?650:0),name:`Table fitter: ${th} hole${th>1?'s':''} in the slate`,note:'“Nobody plays on that till Tuesday.”'});if(td)C.push({kind:'table',kc:25*td,name:`New baize – ${td} dent${td>1?'s':''} in the cloth`,note:'green felt, by the metre'});}
+ if(nd)C.push({kind:'walls',kc:35*nd,name:`Re-pointing ${nd} chipped brick${nd>1?'s':''}`,note:'the plasterer sends his regards'});}const used=new Set();const near=(a,b)=>Math.hypot(a.hx-b.hx,a.hz-b.hz);for(const q of people)if(RAGD.has(q.t.id))used.add(q);// knocked-down dummies don't get up to brawl
  const fans=people.filter(p=>p.fan);
  const riot=fans.some(p=>res.E[p.t.id]>.2)||res.E[FT.t.id]>0||res.br[FT.t.id]||res.ev.some(e=>e.kind==='hit'&&Math.hypot(e.x-FT.x,e.z-FT.z)<1.7);
  if(riot){for(const f of fans){if(used.has(f))continue;let best=null,bd=1e9;for(const q of people){if(q===f||used.has(q)||(q.fan&&q.team===f.team))continue;const d=near(f,q);if(d<bd){bd=d;best=q;}}
@@ -1778,7 +1814,7 @@ function shootAgain(){if(!saved)return;if(phase==='viewer'){fcTouch(false);contr
  P=null;$('#calc').hidden=true;$('#mayhemB').hidden=true;$('#againB').hidden=true;$('#cineUI').hidden=true;$('#bill').hidden=true;$('#cap').innerHTML='';document.body.classList.remove('hold','cine','over');overG.visible=false;trail.visible=trail2.visible=false;setFog(13,32);
  resetWorld();pos=saved.map(p=>({...p}));addMissing();phase='setup';toShot();}
 $('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};$('#againB').onclick=e=>{e.stopPropagation();shootAgain();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
-function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}{const a=s.ang*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a);standMe(s.ang,false);}{const _t=performance.now();RES=simulate(pos,s);PERF.calc=performance.now()-_t;PERF.bodies=RES.vox?RES.vox.ents.length:0;}if(RES.vox){const _t=performance.now();for(const e of RES.vox.ents)if(!e.rig)pxGeo(e);PERF.px=performance.now()-_t;}/* build the proxy meshes now, behind the 'calculating' card, so the replay doesn't hitch */RES.shot=s;RES.jit=dev;if(RES.vox)vxUse(RES.vox);
+function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}{const a=s.ang*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a);standMe(s.ang,false);}{const _t=performance.now();RES=simulate(pos,s);PERF.calc=performance.now()-_t;PERF.bodies=RES.vox?RES.vox.ents.length:0;}for(const p of people)p.rgd=null;if(RES.vox&&RES.vox.rag)for(const r of RES.vox.rag){const tg=targets[r.ti];if(tg&&tg.person)tg.person.rgd=r;}if(RES.vox){const _t=performance.now();for(const e of RES.vox.ents)if(!e.rig)pxGeo(e);PERF.px=performance.now()-_t;}/* build the proxy meshes now, behind the 'calculating' card, so the replay doesn't hitch */RES.shot=s;RES.jit=dev;if(RES.vox)vxUse(RES.vox);
  {const V=VIBE();if(!RES.br[V.id]&&vibeOK(RES.br)){RES.br[V.id]=1;RES.E[V.id]=1;RES.vibe={ti:V.id,dk:V.value};}}
  CONS=consequences(RES);BILL=buildBill(RES,CONS);
  liveMult=0;phase='play';P={dc:0,dset:new Set(),sc:0,bp:0,combo:0,stage:'strike',clock:0,t:0,ei:0,segs:buildSegs(),si:-1,cd:new THREE.Vector3(1,0,0),gap:cueShaft.position.x,pre:.09+.26*(1-s.pow/Math.max(1,MAXP))};tally=0;disp=0;tV.textContent=kc(0);
@@ -1814,7 +1850,7 @@ function fire(e,quiet,nocount){if(e.kind==='gone')return;// a ball that left the
  if(e.kind==='pot'){if(!quiet){say('Potted',1);label('<em>Potted!</em>ball '+BALLK(e.b),e.x,e.y+.12,e.z,'ev');sfx('thud',.5);}return;}const t=targets[e.ti];const count=!quiet&&!nocount&&!e.cnt&&e.kind==='hit';const _lab=label;if(nocount)label=()=>{};try{if(count){e.cnt=true;tally+=e.dk;onCount(e);}
  if(e.kind==='scare'&&e.sq){SQ.vhide=true;vxDirty=true;setVoxAt(vxT);if(!quiet){P.sc++;setMult(calcMult());say('Sid the squirrel scampers off',2);label('<em>Startled!</em>Sid legs it up the tree',e.x,e.y+.3,e.z,'ev');}return;}
  if(e.kind==='scare'){const a=t.animal;if(a.flee<0){a.flee=0;if(!quiet){P.sc++;setMult(calcMult());}if(!quiet){say(a.kind==='dog'?'Murphy the dog bolts':'Biscuit the cat is off',2);}if(!quiet)label(`<em>${a.kind==='dog'?'Woof! Murphy bolts':"Meow! Biscuit's off"}</em>`,a.g.position.x,a.g.position.y+.5,a.g.position.z,'ev');}return;}
- if(t.kind==='person'){const p=t.person;if(p.hitT<0)p.hitT=0;const ij=injury(p,e.v,e.y);if(!p.fall&&ij.fall)p.fall={t:quiet?1:0,dx:e.bvx||0,dz:e.bvz||0,hy:e.y/(p.sit?1.36:1.8)};if(!quiet){label(`<em>Ouch! −${kc(e.dk)}</em>${p.name}${p.fan?' (fan)':''}<br>${Math.round(e.v*3.6)} km/h · ${ij.txt}`,e.x,e.y+.3,e.z,'pers');sfx('oof',.8);say(p.fall?(p.sit?p.name+' is off the chair':p.name+' goes down'):'Ouch, '+p.name,p.fall?2:1);}return;}
+ if(t.kind==='person'){const p=t.person;if(p.hitT<0)p.hitT=0;const ij=injury(p,e.v,e.y);if(!p.fall&&ij.fall&&!p.rgd)p.fall={t:quiet?1:0,dx:e.bvx||0,dz:e.bvz||0,hy:e.y/(p.sit?1.36:1.8)};if(!quiet){label(`<em>Ouch! −${kc(e.dk)}</em>${p.name}${p.fan?' (fan)':''}<br>${Math.round(e.v*3.6)} km/h · ${ij.txt}`,e.x,e.y+.3,e.z,'pers');sfx('oof',.8);say(p.fall?(p.sit?p.name+' is off the chair':p.name+' goes down'):'Ouch, '+p.name,p.fall?2:1);}return;}
  if(t.kind==='animal'){if(!quiet)label(`<em>−${kc(e.dk)}</em>${t.name}`,e.x,e.y+.25,e.z,'pers');return;}
  if(e.brk&&!quiet){const nw=performance.now()/1000;for(const q of people)if(Math.hypot(q.hx-e.x,q.hz-e.z)<2)q.surT=nw;}
  const preGone=x=>{for(const d of x.deps||[])if((RES.br[d.id]||RES.tp[d.id])&&!gone.has(d)){gone.add(d);preGone(d);}};
@@ -1906,8 +1942,8 @@ function startAfter(quiet){P.fights=CONS.filter(c=>c.kind==='fight').length;P.ri
 function setExpr(p,e){if(p.expr===e)return;p.expr=e;p.face.material.map=FACES[e];p.face.material.needsUpdate=true;}
 function updPeople(dt,now){const playing=phase==='play';for(const p of people){
  if(playing){for(let i=0;i<16;i++){const b=balls[i];if(!b.visible)continue;const dx=b.position.x-p.hx,dz=b.position.z-p.hz,dy=b.position.y-1.1;if(dx*dx+dz*dz+dy*dy*.5<1.1){p.surT=now;break;}}}
- const ex=p.fall||(p.hitT>=0&&p.hitT<1.6)?'pain':(p.fight||p.hitT>=1.6||(p.fan&&P&&P.riot&&phase!=='shot'))?'angry':(playing&&now-p.surT<1.4)?'surprise':'neutral';setExpr(p,ex);}
- for(const p of people){let lean=0,arm=p.base,arm2=p.base,yaw=p.rot0;
+ const ex=p.fall||p.ragOn||(p.hitT>=0&&p.hitT<1.6)?'pain':(p.fight||p.hitT>=1.6||(p.fan&&P&&P.riot&&phase!=='shot'))?'angry':(playing&&now-p.surT<1.4)?'surprise':'neutral';setExpr(p,ex);}
+ for(const p of people){if(p.ragOn)continue;let lean=0,arm=p.base,arm2=p.base,yaw=p.rot0;
  if(p.fall){const f=p.fall;f.t+=dt;let k=Math.min(1,f.t/.45);k=k*k*(3-2*k);const ry=p.g.rotation.y;let dx=f.dx,dz=f.dz,l=Math.hypot(dx,dz);if(l<1e-3){dx=Math.sin(ry);dz=Math.cos(ry);l=1;}dx/=l;dz/=l;
   const lx=dx*Math.cos(ry)-dz*Math.sin(ry),lz=dx*Math.sin(ry)+dz*Math.cos(ry);p.g.rotation.x=lz*1.42*k;p.g.rotation.z=-lx*1.42*k;
   const w=.15*Math.sin(now*6+p.hx);const a=f.hy>.72?-2.9:f.hy>.42?-.85:.35;p.arms[0].rotation.x=a+w;p.arms[1].rotation.x=a-w;p.arms[0].rotation.z=-.35;p.arms[1].rotation.z=.35;p.torso.rotation.x=(f.hy>.42&&f.hy<=.72?.35:.1)+w*.5;continue;}
@@ -2011,7 +2047,7 @@ function stepDeb(d,dt,quiet){if(d.rest)return;const p=d.o.position;d.v.y-=G*dt;p
 function updDebris(dt){for(const d of debris)stepDeb(d,dt,false);}
 function resetWorld(){debris.length=0;gone.clear();for(const t of targets){t.shake=0;t.toppled=false;t.fell=false;if(t.darken&&t.darken.userData.c0!==undefined)t.darken.material.color.setHex(t.darken.userData.c0);for(const o of t.objs){o.visible=true;if(o.userData.p0)o.position.copy(o.userData.p0);if(o.userData.r0)o.rotation.copy(o.userData.r0);}if(t.glow)t.glow.material=MT.light;if(t.neon)t.neon.opacity=1;if(t.screen){t.screen.material.map=tvTex;t.screen.material.needsUpdate=true;}}
  resetFish();lights.forEach(l=>{l.userData.flick=0;l.intensity=l.userData.base;});
- people.forEach(p=>{p.hitT=-1;p.fight=null;p.fall=null;p.surT=-9;setExpr(p,'neutral');p.g.rotation.set(0,p.rot0,0);p.arms.forEach(a=>a.rotation.z=0);});clearFires();if(SHOTS.shotLight)SHOTS.shotLight.intensity=.6;animals.forEach(a=>{a.flee=-1;a.g.position.set(a.home[0],a.home[1],a.home[2]);a.g.rotation.y=a.home[3];a.legs.forEach(l=>l.rotation.x=Math.PI/2*(l.position.z>0?-1:1)*.9);});
+ people.forEach(p=>{ragOff(p);p.rgd=null;p.hitT=-1;p.fight=null;p.fall=null;p.surT=-9;setExpr(p,'neutral');p.g.rotation.set(0,p.rot0,0);p.arms.forEach(a=>a.rotation.z=0);});clearFires();if(SHOTS.shotLight)SHOTS.shotLight.intensity=.6;animals.forEach(a=>{a.flee=-1;a.g.position.set(a.home[0],a.home[1],a.home[2]);a.g.rotation.y=a.home[3];a.legs.forEach(l=>l.rotation.x=Math.PI/2*(l.position.z>0?-1:1)*.9);});
  parts.forEach(p=>{p.on=false;p.m.visible=false;});labels.forEach(l=>l.el.remove());labels.length=0;}
 
 /* ---------- bill ---------- */
@@ -2034,7 +2070,7 @@ function vSync(t){const E=RES.ev;if(VW.ei===undefined||(VW.ei>0&&E[VW.ei-1].t>t+
 function updViewer(dt){if(VW.playing){VW.t+=dt*VSP[VW.si]*VW.dir;if(VW.t>=RES.dur){VW.t=RES.dur;VW.playing=false;}else if(VW.t<=0){VW.t=0;VW.playing=false;VW.dir=1;VW.si=3;}vUI();}
  vSync(VW.t);setBallsAt(VW.t);
  if(VW.follow>=0&&VW.t>goneT(VW.follow)){VW.last=null;}else if(VW.follow>=0){const p=vBall(VW.follow,VW.t);if(VW.last){const d=V3.copy(p).sub(VW.last);camera.position.add(d);controls.target.add(d);}else controls.target.copy(p);VW.last=(VW.last||new THREE.Vector3()).copy(p);}
- const cp=camera.position;cp.x=clamp(cp.x,-7.1,10.7);cp.y=clamp(cp.y,.06,6);cp.z=clamp(cp.z,-16,15);const tg=controls.target;tg.x=clamp(tg.x,-7.1,10.7);tg.y=clamp(tg.y,0,6);tg.z=clamp(tg.z,-16,15);}
+}
 $('#vBill').onclick=closeViewer;$('#vStart').onclick=()=>{VW.t=0;VW.dir=1;VW.playing=true;vUI();};$('#vPlay').onclick=()=>{if(!VW.playing&&VW.dir>0&&VW.t>=RES.dur-.01)VW.t=0;if(!VW.playing&&VW.dir<0&&VW.t<=.01)VW.t=RES.dur;VW.playing=!VW.playing;vUI();};
 // ▶ / ◀ : start that direction; pressing again while running goes faster
 const vDir=d=>{if(VW.playing&&VW.dir===d)VW.si=Math.min(VSP.length-1,Math.max(3,VW.si+1));else{VW.dir=d;VW.si=Math.min(VW.si,3);VW.playing=true;if(d>0&&VW.t>=RES.dur-.01)VW.t=0;if(d<0&&VW.t<=.01)VW.t=RES.dur;}vUI();};
@@ -2246,12 +2282,12 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const _pf0=pe
  if(FREE||phase==='viewer'){const d=camera.position.distanceTo(controls.target);const f=Math.max(32,d+30);if(Math.abs(scene.fog.far-f)>.5)setFog(Math.max(13,d*.8),f);}// free camera: you can fly far away and still see the pub
  {let r=1,v=.2;if(phase==='play'&&P){r=(P.stage==='over'||P.stage==='seg')?.3+.7*Math.sqrt(P.rate||1):1;v=.24;}else if(phase==='bill'){r=.92;v=.14;}else if(phase==='intro')v=.14;setMusic(r,v);}
  if(phase==='play'&&P){while(P.dc<DMG_CALLS.length&&tally>=DMG_CALLS[P.dc]){const v=DMG_CALLS[P.dc++];if(P.dc===DMG_CALLS.length||tally<(DMG_CALLS[P.dc]||1e9))callPounds(v);}}
- flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(phase!=='shot'&&!FREE&&controls.maxPolarAngle===1.53){controls.maxPolarAngle=1.25;controls.minDistance=1.2;}if(MSEL.size&&phase!=='setup'){MSEL.clear();selUpd();}if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}updParts(dt);updPeople(rdt,rts);updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
+ flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(phase!=='shot'&&!FREE&&controls.maxPolarAngle===1.53){controls.maxPolarAngle=1.25;controls.minDistance=1.2;}if(MSEL.size&&phase!=='setup'){MSEL.clear();selUpd();}if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}updParts(dt);updPeople(rdt,rts);ragApply();updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
  if(Math.abs(tally-disp)>.4){disp+=(tally-disp)*Math.min(1,dt*3)+Math.sign(tally-disp)*.4;if(Math.abs(tally-disp)<.5)disp=tally;const tx=kc(disp);if(tx!==tV.textContent){tV.textContent=tx;if(!(loop.bt>now-120)){loop.bt=now;bumpEl(tV);}}}
  ceil.visible=!HIGHR&&camera.position.y<RH;
  VXCUT.uCut.value=phase==='play'||phase==='viewer'?1:0;VXCUT.uCam.value.copy(camera.position);VXCUT.uTgt.value.copy(controls.target);
  if(HIGHR&&ROOFG){const cp=camera.position,above=cp.y>ceilY(cp.z)-.05&&Math.abs(cp.x)<RW+1&&Math.abs(cp.z)<RD+1,hide=above||(phase==='shot'&&!!aim.top)||(phase==='play'&&P&&P.stage==='over');ROOFG.visible=!hide;if(TRUSS&&!!TRUSS.vhide!==hide){TRUSS.vhide=hide;vxDirty=true;setVoxAt(vxT);}}
- if(window.CAMLOCK){camera.position.set(...CAMLOCK[0]);controls.target.set(...CAMLOCK[1]);} if(FREE){const cp=camera.position;cp.x=clamp(cp.x,-7.1,10.7);cp.y=clamp(cp.y,.06,6);cp.z=clamp(cp.z,-16,15);const tg=controls.target;tg.x=clamp(tg.x,-7.1,10.7);tg.y=clamp(tg.y,0,6);tg.z=clamp(tg.z,-16,15);}
+ if(window.CAMLOCK){camera.position.set(...CAMLOCK[0]);controls.target.set(...CAMLOCK[1]);} if(FREE||phase==='viewer'){const cp=camera.position,R2=60;cp.x=clamp(cp.x,-R2,R2);cp.y=clamp(cp.y,.06,40);cp.z=clamp(cp.z,-R2,R2);const tg=controls.target;tg.x=clamp(tg.x,-R2,R2);tg.y=clamp(tg.y,0,40);tg.z=clamp(tg.z,-R2,R2);}// free camera: roam far round the pub, just not under the ground
  {const fb=$('#freeBtn'),sh=phase==='setup'||phase==='shot';if(fb.hidden===sh)fb.hidden=!sh;if(FREE&&!sh)freeCam(false);}
  controls.update();if(phase==='shot'&&aim.top&&!FREE){if(camera.aspect<1)camera.up.set(1,0,0);else camera.up.set(0,0,-1);camera.lookAt(controls.target);camera.up.set(0,1,0);}if(phase==='setup'&&!FREE){const cp=camera.position;cp.x=clamp(cp.x,-6.6,6.6);cp.z=clamp(cp.z,-4.6,4.7);cp.y=clamp(cp.y,.9,7.5);}let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*shake*.12;sy=(Math.random()-.5)*shake*.12;camera.position.x+=sx;camera.position.y+=sy;}const _pr=performance.now();renderer.render(scene,camera);PERF.ren+=performance.now()-_pr;PERF.upd+=_pr-_pf0;PERF.n++;camera.position.x-=sx;camera.position.y-=sy;}
 requestAnimationFrame(loop);
