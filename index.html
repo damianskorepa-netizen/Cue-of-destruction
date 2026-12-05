@@ -201,6 +201,11 @@ body.viewing #hud,body.viewing #cap{opacity:.25}
  #intro .card2{padding:14px 18px}#intro h2{font-size:30px}#intro .tag{margin:2px 0 8px}#intro p{font-size:14px;margin-bottom:6px}#intro .sm{display:none}#go{min-height:44px;margin-top:4px}
  }
 @media (max-height:500px){.hud{padding:8px 10px}.boxHint{display:none}.step{font-size:15px}button{min-height:36px}.hint{display:none}}
+@media (pointer:coarse){#freeHint{top:max(10px,env(safe-area-inset-top));bottom:auto!important;white-space:normal;max-width:62vw;text-align:center;font-size:12px!important}}
+#fcUI #stickF{left:max(22px,env(safe-area-inset-left));z-index:12}
+#fcUD{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:12}
+#fcUD button{width:64px;height:64px;border-radius:50%;font:700 22px Barlow,sans-serif;color:#f4e6c8;background:rgba(42,31,22,.75);border:2px solid rgba(224,173,75,.55);touch-action:none}
+body.viewing #fcUI #stickF,body.viewing #fcUD{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 96px)}
 #fsB{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid #f3cf7e;background:linear-gradient(#e9b956,#b9812a);color:#1a0f05;font:400 16px 'Alfa Slab One',serif;box-shadow:0 3px 14px rgba(0,0,0,.55),0 0 0 3px rgba(233,185,86,.25);cursor:pointer;animation:fsPulse 2.4s ease-in-out infinite}
 #fsB .ic{font:700 20px Barlow,sans-serif;line-height:1}
 #fsB.on{animation:none;min-height:34px;padding:0 9px;opacity:.55;background:#2a1f16;color:#f4e6c8;border:1px solid #6a4a2a;box-shadow:none}#fsB.on .tx{display:none}#fsB.on:hover{opacity:1}
@@ -236,6 +241,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
 <input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Replay time"><span id="vTime">0.00 s</span><button id="vSpd" aria-label="Speed">1×</button><button id="vSlow" aria-label="Slow motion">🐢 Slow-mo</button><button id="vBack" aria-label="Step back">◁|</button><button id="vStep" aria-label="Frames per step">1 f</button><button id="vNext" aria-label="Step forward">|▷</button><button id="vFollow" aria-label="Camera follows">Free cam</button><button id="vPaths" aria-label="Show ball paths">Paths</button></div></section>
 <div id="coll" hidden><div class="cbox"><div class="chead"><h2>Collection</h2><span id="collSum"></span><button id="collClose">Close</button></div><div class="grid" id="collGrid"></div><div class="cfoot"><span>Progress is saved in this browser.</span><button id="resetBtn">Reset player</button><button id="resetProg" hidden>Reset progress</button></div></div></div>
+<div id="fcUI" hidden><div class="stick" id="stickF"><span>MOVE</span><i class="knob"></i></div><div id="fcUD"><button id="fcUp" aria-label="Up">▲</button><button id="fcDn" aria-label="Down">▼</button></div></div>
 <button id="fsB" hidden aria-label="Full screen"><span class="ic">⛶</span><span class="tx">Full screen</span></button>
 <div id="intro"><div class="card2"><h2>Cue of Destruction</h2><div class="tag">Pub Billiards Mayhem</div>
 <p>Deep in your noble mansion you find a secret room – and in it, a dusty old box marked <i>“Cue of Destruction”</i>, carved all over with weird runes. You don't believe a word of such nonsense. But the moment you touch it, you feel an instant, overwhelming urge to visit the plebs' pub down the road and give it a try.</p>
@@ -277,7 +283,7 @@ const PRMAX=Math.min(devicePixelRatio,[.75,1.25,2][QUAL])/* 🟠 render scale: L
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 renderer.shadowMap.enabled=QUAL>0;renderer.shadowMap.type=LOW?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0705);scene.fog=new THREE.Fog(0x0a0705,13,32);
-const camera=new THREE.PerspectiveCamera(50,1,0.03,90);
+const camera=new THREE.PerspectiveCamera(50,1,0.03,200);
 const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
 const world=new THREE.Group();scene.add(world);
 
@@ -835,7 +841,7 @@ if(!HIGHR){const tar=ctex(512,512,(g,w,h)=>{g.fillStyle='#1d1c1e';g.fillRect(0,0
  const pm=mat({color:0x6a2e22,roughness:.9}),RP=[];for(const[w,d,x,z]of[[14.9,.3,0,-5.35],[14.9,.3,0,5.35],[.3,10.9,-7.35,0],[.3,10.9,7.35,0]])RP.push([w,.5,d,pm,x,RH+.2,z]);// parapet sits on the wall heads – no gap
  for(const[x,z]of[[-4.5,-2.5],[2.8,-3.8],[5.5,2.5]]){RP.push([.5,.5,.5,mat({color:0x8a8a86,roughness:.6}),x,RH+.32,z],[.7,.1,.7,mat({color:0x6a6a66}),x,RH+.62,z]);}
  RP.push([.9,1.4,.6,mat({color:0x7a3a2a,roughness:.9}),-6.2,RH+.7,-4.6]);{const t=shell('roof fittings',RP);t.vs=.1;}}// tar roof (half see-through from above), parapet, vents, chimney
-let ROOFG=null,TRUSS=null;
+let ROOFG=null,TRUSS=null,ROOFCLIP=null;
 if(HIGHR){const tiles=ctex(512,512,(g,w,h)=>{g.fillStyle='#5a2a20';g.fillRect(0,0,w,h);let sd=17;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let y=0;y<h;y+=32)for(let x=(y/32%2)*24;x<w;x+=48){const v=70+r()*40|0;g.fillStyle=`rgb(${v+40},${v*.45|0},${v*.35|0})`;g.fillRect(x+2,y+2,44,28);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+2,y+24,44,6);}},[6,3]);
  const boards=ctex(256,256,(g,w,h)=>{g.fillStyle='#6b4a2e';g.fillRect(0,0,w,h);g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=3;for(let x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}let sd=5;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<500;i++){g.fillStyle=`rgba(40,22,10,${r()*.25})`;g.fillRect(r()*w,r()*h,1,6+r()*10);}},[10,3]);
  const tm=new THREE.MeshStandardMaterial({map:tiles,roughness:.9}),bm2=new THREE.MeshStandardMaterial({map:boards,roughness:.95}),half=RD+.55,sl=Math.hypot(half,RIDGE+.1),ang=Math.atan2(RIDGE+.1,half);
@@ -849,9 +855,11 @@ if(HIGHR){const tiles=ctex(512,512,(g,w,h)=>{g.fillStyle='#5a2a20';g.fillRect(0,
  TP.push([14,.18,.18,wd,0,RH+RIDGE-.2,0]);for(const sg of[-1,1])TP.push([14,.12,.12,wd,0,RH+RIDGE*.5-.12,sg*RD*.5]);
  for(const[hx,hz]of HANG){if(Math.abs(hz)>=RD||Math.abs(hx)>=RW)continue;const x0=Math.floor(hx/2)*2;TP.push([2,.12,.12,wd2,x0+1,RH-.06,hz]);}/* a short joist between two tie beams for every lamp cord */
  TRUSS=shell('roof truss',TP);TRUSS.vs=.07;
+ /* cubes must not poke out through the roof: drop every cube of the truss (and the gable steps) that would stick up above the roof boards */
+ const roofTop=az=>RH-.05+.06+(RIDGE+.1)*(1-Math.min(1,az/half))+.02,underRoof=(x,y,z,s)=>y+s/2<=roofTop(Math.max(0,Math.abs(z)-s/2));TRUSS.vclip=underRoof;ROOFCLIP=underRoof;
  /* brick gables on the short sides, stepped like the rest of the cube world, and the chimney */
  const gb=mat({color:0x6a2e22,roughness:.9}),GP=[];const nr=10;for(let k=0;k<nr;k++){const y0=k*RIDGE/nr,wz=2*(RD+.3)*(1-(k+.5)/nr);for(const sx of[-1,1])GP.push([.3,RIDGE/nr,wz,gb,sx*(RW+.15),RH+y0+RIDGE/nr/2,0]);}
- GP.push([.9,1.7,.6,mat({color:0x7a3a2a,roughness:.9}),-6.2,RH+.95,-4.3]);{const t=shell('roof gables',GP);t.vs=.1;}}
+ GP.push([.9,1.7,.6,mat({color:0x7a3a2a,roughness:.9}),-6.2,RH+.95,-4.3]);{const t=shell('roof gables',GP);t.vs=.1;t.vclip=(x,y,z,s)=>Math.abs(x)<RW-.3||ROOFCLIP(x,y,z,s);}}// the chimney may stick out, the gable steps may not
 let SQ=null;
 // walls you can dent and shoot through: each solid wall collider knows which cube shell it is drawn by
 function tagWalls(){const by=n=>SHELLS.find(t=>t.name===n);for(const sh of shapes){if(sh.t!==STATIC||sh.type!=='b')continue;const cx=(sh.a[0]+sh.b[0])/2,cz=(sh.a[2]+sh.b[2])/2,dx=sh.b[0]-sh.a[0],dz=sh.b[2]-sh.a[2],dy=sh.b[1]-sh.a[1];if(dy<2)continue;
@@ -1181,7 +1189,7 @@ function vxBuild(){const t0=performance.now();for(const p of people)NOVOX.add(p.
   let lift=0;for(let q=0;q<n;q++){if(r.cells[q*4+1]!==0)continue;const[x,y,z]=wc(r,q);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const L=H.get(hk(x+dx*HC,y+dy*HC,z+dz*HC));if(!L)continue;
     for(const o of L){const h=(r.s+o.s)/2-1e-4;if(Math.abs(o.x-x)<h&&Math.abs(o.z-z)<h&&o.y<y-r.s*.3&&Math.abs(o.y-y)<h){const need=o.y+o.s/2-(y-r.s/2);if(need>lift&&need<r.s*.95)lift=need;}}}}
   if(lift>0&&lift<.09)r.O.y+=lift+.0005;
-  for(let q=0;q<n;q++){const[x,y,z]=wc(r,q);if(!r.t.shell&&inStatic(x,y,z)){keep[q]=0;continue;}let bad=false;
+  for(let q=0;q<n;q++){const[x,y,z]=wc(r,q);if(r.t.vclip&&!r.t.vclip(x,y,z,r.s)){keep[q]=0;continue;}if(!r.t.shell&&inStatic(x,y,z)){keep[q]=0;continue;}let bad=false;
    for(let dx=-1;dx<=1&&!bad;dx++)for(let dy=-1;dy<=1&&!bad;dy++)for(let dz=-1;dz<=1&&!bad;dz++){const L=H.get(hk(x+dx*HC,y+dy*HC,z+dz*HC));if(!L)continue;for(const o of L){const h=(r.s+o.s)/2-.002;if(Math.abs(o.x-x)<h&&Math.abs(o.y-y)<h&&Math.abs(o.z-z)<h){bad=true;break;}}}
    if(bad)keep[q]=0;}
   r.keep=keep;for(let q=0;q<n;q++)if(keep[q]){const[x,y,z]=wc(r,q);const kk=hk(x,y,z);let L=H.get(kk);if(!L)H.set(kk,L=[]);L.push({x,y,z,s:r.s,t:r.t});}}
@@ -1766,7 +1774,7 @@ function startPlay(s,dev){phase='calc';const c=$('#calc');c.hidden=false;c.class
   if(!ok){c.hidden=true;return;}P.hold=true;document.body.classList.add('hold');c.classList.remove('run');c.classList.add('done');$('#calcT').textContent='The chaos is ready.';$('#mayhemB').hidden=false;$('#againB').hidden=false;$('#mayhemB').focus();}},20)));if(RAPIER)go();else RAPIER_P.then(go);}
 function goMayhem(){if(!P||!P.hold)return;P.hold=false;document.body.classList.remove('hold');$('#calc').hidden=true;$('#mayhemB').hidden=true;$('#againB').hidden=true;}
 // back to the same layout and aim, from the MAYHEM box or in the middle of the replay
-function shootAgain(){if(!saved)return;if(phase==='viewer'){$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;}
+function shootAgain(){if(!saved)return;if(phase==='viewer'){fcTouch(false);controls.maxDistance=12;$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;}
  P=null;$('#calc').hidden=true;$('#mayhemB').hidden=true;$('#againB').hidden=true;$('#cineUI').hidden=true;$('#bill').hidden=true;$('#cap').innerHTML='';document.body.classList.remove('hold','cine','over');overG.visible=false;trail.visible=trail2.visible=false;setFog(13,32);
  resetWorld();pos=saved.map(p=>({...p}));addMissing();phase='setup';toShot();}
 $('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};$('#againB').onclick=e=>{e.stopPropagation();shootAgain();};addEventListener('keydown',e=>{if(P&&P.hold&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();goMayhem();}});
@@ -2015,8 +2023,8 @@ function vUI(){$('#vPlay').textContent=VW.playing?'❚❚':'▶︎';$('#vPlay').
  $('#vSpd').textContent=VSP[VW.si]+'×';$('#vSlow').classList.toggle('on',VSP[VW.si]<1);$('#vStep').textContent=VSTEP[VW.st]+' f';$('#vSeek').value=Math.round(VW.t/Math.max(.01,RES.dur)*1000);$('#vTime').textContent=VW.t<fineEnd()?VW.t.toFixed(3)+' s · 480 fps':VW.t.toFixed(2)+' s';$('#vFollow').textContent=VW.follow<0?'Free cam':VW.follow===0?'Follow: cue ball':'Follow: ball '+BALLK(VW.follow);}
 function openViewer(){if(!RES)return;$('#bill').hidden=true;$('#cineUI').hidden=true;$('#cap').innerHTML='';phase='viewer';document.body.classList.add('viewing');$('#viewer').hidden=false;
  overG.visible=false;trail.visible=trail2.visible=false;cue.visible=false;document.body.classList.remove('over');Object.assign(VW,{paths:false,t:Math.min(RES.dur,4),dir:-1,si:3,playing:true,follow:-1,last:null,ei:undefined,fz:false,pt:undefined});/* opens 4 s in and rewinds to frame 0 at full speed, then waits for play */
- controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(VW.t);$('#vPaths').classList.remove('on');vUI();}
-function closeViewer(){vSync(RES.dur);overG.visible=false;$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);aqSync(RES.dur+9);phase='bill';$('#bill').hidden=false;}
+ controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=70;controls.maxPolarAngle=Math.PI*.97;fcTouch(true);controls.target.set(0,.8,0);camera.position.set(3.4,2.5,3.6);controls.update();setBallsAt(VW.t);$('#vPaths').classList.remove('on');vUI();}
+function closeViewer(){fcTouch(false);controls.maxDistance=12;vSync(RES.dur);overG.visible=false;$('#viewer').hidden=true;document.body.classList.remove('viewing');controls.enablePan=false;controls.minDistance=1.2;controls.maxPolarAngle=1.25;setBallsAt(RES.dur);aqSync(RES.dur+9);phase='bill';$('#bill').hidden=false;}
 function vBall(i,t){return ballAt(i,t,V2);}
 // replay viewer: rebuild the non-voxel state (fallen people, smashed lamps, TV, debris, fires, startled animals, brawls) for the current replay time
 function vSync(t){const E=RES.ev;if(VW.ei===undefined||(VW.ei>0&&E[VW.ei-1].t>t+1e-6)||(VW.fz&&t<RES.dur-1e-3)){resetWorld();if(SQ){SQ.vhide=false;vxDirty=true;}VW.ei=0;VW.fz=false;}
@@ -2161,14 +2169,19 @@ addEventListener('keydown',e=>{if(phase!=='setup'||MSEL.size<2)return;const k=e.
 $('#moveCue').onclick=e=>{e.stopPropagation();MOVEC=!MOVEC;$('#moveCue').classList.toggle('on',MOVEC);$('#moveCue').textContent=MOVEC?'✥ Moving ball – drag it':'✥ Move ball';};
 
 function freeCam(on){if(on===FREE)return;FREE=on;document.body.classList.toggle('freecam',on);$('#freeHint').hidden=!on;$('#freeBtn').textContent=on?'✕ Back to the game':'👁 Look around';
- if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.97;}
- else{controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;if(FC){camera.position.copy(FC.p);controls.target.copy(FC.t);controls.enabled=phase==='setup'?true:FC.en;}}}
+ if(on){FC={p:camera.position.clone(),t:controls.target.clone(),en:controls.enabled};controls.enabled=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.2;controls.maxDistance=70;controls.maxPolarAngle=Math.PI*.97;fcTouch(true);}
+ else{controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;fcTouch(false);if(FC){camera.position.copy(FC.p);controls.target.copy(FC.t);controls.enabled=phase==='setup'?true:FC.en;}}}
 {const tp=$('#testPow');if(!TEST_UNLOCK)tp.remove();else{const r=tp.querySelector('input'),sp=tp.querySelector('span');r.oninput=()=>{TEST_POW=+r.value;sp.textContent=r.value+' km/h';applyStats();};}}
 $('#freeBtn').onclick=e=>{e.stopPropagation();freeCam(!FREE);};addEventListener('keydown',e=>{if(e.key==='Escape'&&FREE)freeCam(false);});
 // walk the camera round the pub with W A S D (Q/E down/up, Shift = faster): moves the view and its pivot together
 const _wf=new THREE.Vector3(),_wr=new THREE.Vector3();
-function walkCam(dt){const f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0),u=(keys.e?1:0)-(keys.q?1:0);if(!f&&!r&&!u)return;
- camera.getWorldDirection(_wf);_wf.y=0;if(_wf.lengthSq()<1e-6)_wf.set(0,0,-1);_wf.normalize();_wr.set(-_wf.z,0,_wf.x);const sp=(keys.Shift?10:4.5)*dt;
+/* touch: a MOVE stick (walk / strafe) and ▲ ▼ buttons for the free camera, and faster two-finger moving */
+const FCJ={x:0,y:0,u:0,on:false};
+function fcTouch(on){if(on&&mobile){const h=$('#freeHint');if(h)h.textContent='Drag to look · pinch to zoom · two fingers to slide · MOVE stick to walk · ▲ ▼ up / down';const v=$('#vHint');if(v)v.textContent='Drag to orbit · pinch to zoom · two fingers to slide · MOVE stick to walk · ▲ ▼ up / down';}$('#fcUI').hidden=!(on&&mobile);controls.panSpeed=on&&mobile?2.6:1;controls.rotateSpeed=on&&mobile?.6:.4;controls.zoomSpeed=on?1.1:.6;if(!on){FCJ.x=FCJ.y=FCJ.u=0;FCJ.on=false;}}
+{const st=stick($('#stickF'),(s2,end)=>{FCJ.on=!end;const k=x=>Math.sign(x)*Math.pow(Math.abs(x),1.3);FCJ.x=end?0:k(s2.x);FCJ.y=end?0:k(s2.y);});
+ for(const[id,v]of[['#fcUp',1],['#fcDn',-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{FCJ.u=v;FCJ.on=true;try{b.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});const up=()=>{FCJ.u=0;FCJ.on=FCJ.x!==0||FCJ.y!==0;};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);}}
+function walkCam(dt){const f=(keys.w?1:0)-(keys.s?1:0)+FCJ.y,r=(keys.d?1:0)-(keys.a?1:0)+FCJ.x,u=(keys.e?1:0)-(keys.q?1:0)+FCJ.u;if(!f&&!r&&!u)return;
+ camera.getWorldDirection(_wf);_wf.y=0;if(_wf.lengthSq()<1e-6)_wf.set(0,0,-1);_wf.normalize();_wr.set(-_wf.z,0,_wf.x);const sp=(keys.Shift?10:4.5)*(FCJ.on?1.5:1)*dt;
  V3.set(0,0,0).addScaledVector(_wf,f*sp).addScaledVector(_wr,r*sp);V3.y=u*sp;camera.position.add(V3);controls.target.add(V3);if(phase==='viewer')VW.last=null;}
 const controls=new THREE.OrbitControls(camera,canvas);controls.enabled=false;controls.enableDamping=true;controls.enablePan=false;controls.minDistance=1.2;controls.maxDistance=12;controls.maxPolarAngle=1.25;controls.rotateSpeed=.4;controls.zoomSpeed=.6;controls.dampingFactor=.12;
 
@@ -2230,6 +2243,7 @@ function loop(now){requestAnimationFrame(loop);adapt(now-last,now);const _pf0=pe
  if(phase==='setup')standMe(aim.ang);if(phase!=='shot'&&ME.pc&&!ME.pc.visible)meHold();{const hide=phase==='shot'&&aim.top;if(!!LT.vhide!==hide){LT.vhide=hide;vxDirty=true;setVoxAt(vxT);}LT.chains.forEach(o=>o.visible=!hide);LT.objs.forEach(o=>{if(hide)o.visible=false;else if(!gone.has(LT))o.visible=true;});}
  laser.visible=beam.visible=aimLine.visible=phase==='shot';if(phase==='shot')updAimLine();else{ghost.visible=hitDot.visible=objLine.visible=arcLine.visible=false;$('#arcLab').dataset.t='';}
  {const lab=$('#arcLab'),tx=lab.dataset.t||'';if(!tx||phase!=='shot'){lab.hidden=true;}else{const v=V3.copy(arcV).project(camera);lab.hidden=v.z>1;lab.textContent=tx;lab.style.left=((v.x+1)/2*innerWidth)+'px';lab.style.top=((1-v.y)/2*innerHeight)+'px';}}updPreview(now);updPredict(now);updFires(dt,ts);if(phase==='shot'&&aim.top===2){if(scene.fog.far!==80)setFog(30,80);}else if(phase!=='setup'&&scene.fog.far!==32&&phase!=='bill'&&!(P&&P.stage==='over'))setFog(13,32);
+ if(FREE||phase==='viewer'){const d=camera.position.distanceTo(controls.target);const f=Math.max(32,d+30);if(Math.abs(scene.fog.far-f)>.5)setFog(Math.max(13,d*.8),f);}// free camera: you can fly far away and still see the pub
  {let r=1,v=.2;if(phase==='play'&&P){r=(P.stage==='over'||P.stage==='seg')?.3+.7*Math.sqrt(P.rate||1):1;v=.24;}else if(phase==='bill'){r=.92;v=.14;}else if(phase==='intro')v=.14;setMusic(r,v);}
  if(phase==='play'&&P){while(P.dc<DMG_CALLS.length&&tally>=DMG_CALLS[P.dc]){const v=DMG_CALLS[P.dc++];if(P.dc===DMG_CALLS.length||tally<(DMG_CALLS[P.dc]||1e9))callPounds(v);}}
  flash.intensity*=Math.exp(-dt*7);updAquarium(dt,ts);updJuke(ts);vxRigTick();updDebris(dt);if(phase!=='shot'&&!FREE&&controls.maxPolarAngle===1.53){controls.maxPolarAngle=1.25;controls.minDistance=1.2;}if(MSEL.size&&phase!=='setup'){MSEL.clear();selUpd();}if(P&&P.cueHide>0){P.cueHide-=dt;if(P.cueHide<=0)cue.visible=false;}updParts(dt);updPeople(rdt,rts);updAnimals(rdt,rts);updTargets(dt);updLabels(dt);
