@@ -219,7 +219,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <div id="bars"><i></i><i></i></div>
 <div id="cap"></div>
 <div id="combo"></div>
-<div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
+<div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" id="predRow" style="margin-top:8px"><button data-pred="short">Aim lines: 1 m</button><button data-pred="full">Aim lines: full</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
 <div id="confirm" hidden><div><b>Reset player?</b><p>You will lose every unlocked ball, all extra power and your whole collection. You start again with one ball. This can't be undone.</p><div class="row"><button id="cfNo">Cancel</button><button id="cfYes" class="danger">Yes, reset everything</button></div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:6px;top:38%;z-index:60;font:600 12px/1.35 ui-monospace,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre"></div>
 <section id="setupUI" hidden>
@@ -989,8 +989,10 @@ function simulate(pos,shot){let sd=12345;const SQP=SQ&&SQ.objs[0]?SQ.objs[0].get
  const FN=FINE_HZ*.75|0,fineRec=()=>{while(ff.length<FN&&ff.length/FINE_HZ<=t+1e-9){const f=new Float32Array(N*3);for(let i=0;i<N;i++){const b=B[i];f[i*3]=b.x;f[i*3+1]=b.y;f[i*3+2]=b.z;}ff.push(f);}};
  const scare=(an,tt)=>{if(scared.has(an))return;scared.add(an);ev.push({t:tt,kind:'scare',ti:an.t.id});};
  const onCloth=b=>Math.abs(b.x)<=TW&&Math.abs(b.z)<=TD;
+ const pvD=shot.pvLen?new Float64Array(N):null,pvL=shot.pvLen?B.map(b=>[b.x,b.z]):null;
+ const pvDone=()=>{let any=false;for(let i=0;i<N;i++){const b=B[i];const d=Math.hypot(b.x-pvL[i][0],b.z-pvL[i][1]);pvD[i]+=d;pvL[i][0]=b.x;pvL[i][1]=b.z;if(b.y<-5||pvD[i]>=shot.pvLen)continue;if(Math.hypot(b.vx,b.vy,b.vz)>.02){any=true;}}return !any&&t>.05;};
  rec();
- for(let f=0;f<SIMF;f++){if(shot.preview&&t>shot.preview)break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
+ for(let f=0;f<SIMF;f++){if(shot.preview&&(t>shot.preview||(pvD&&!(f%4)&&pvDone())))break;let vm=0;for(const b of B)if(!b.sl){b.gr=false;const v=Math.hypot(b.vx,b.vy,b.vz);if(v>vm)vm=v;}
   if(vm===0||f>=SIMF-60){if(!VS||f>=SIMF-4)break;if(VS.calm()){if(!vibeDone&&VT&&!br[VT.id]&&f<560&&vibeOK(br)){vibeDone=true;if(VS.push(VT,f))vibeT=t;else break;}else break;}t+=1/60;VS.step(f,t);rec();continue;}
   if(VS)VS.cands(B);const n=Math.min(180,Math.max(3,Math.ceil(2*vm/60/R))),h=1/60/n;
   for(let s=0;s<n;s++){if(ff.length<FN)fineRec();t+=h;
@@ -1147,7 +1149,7 @@ function vxCutMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,VXCUT);
  sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvWPos=(modelMatrix*wp).xyz;}');
  sh.fragmentShader='uniform vec3 uCam;uniform vec3 uTgt;uniform float uCut;varying vec3 vWPos;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCut>0.5&&vWPos.y>0.03&&!(abs(vWPos.x)<1.65&&abs(vWPos.z)<1.0&&vWPos.y<0.83)){vec3 d=uTgt-uCam;float L=length(d);vec3 n=d/max(L,1e-4);float s=dot(vWPos-uCam,n);float E=L-0.35;if(s>-0.25&&s<E){float r=0.12+0.42*(1.0-s/max(E,0.01));if(length(vWPos-uCam-n*s)<r)discard;}}');};
  m.customProgramCacheKey=()=>'vxcut';return m;}
-const LOW_COARSE=new Set(['roof truss','roof gables','wall pilasters','side alley wall','house opposite','car park','driveway']);
+const LOW_COARSE=new Set(['roof truss','roof gables','wall pilasters','side alley wall','house opposite','car park']);
 function vxBuild(){const t0=performance.now();for(const p of people)NOVOX.add(p.t);/* people stay as ordinary models (they fall over when hit) – cheaper than voxel bodies */scene.updateMatrixWorld(true);AQ.fish.forEach(f=>f.g.traverse(o=>o.userData.noVox=1));AQ.bub.forEach(b=>(b.g||b.m||b).traverse&&(b.g||b.m||b).traverse(o=>o.userData.noVox=1));const V3a=new THREE.Vector3();
  const offs=[[0,0,0],[.31,0,0],[-.31,0,0],[0,.31,0],[0,-.31,0],[0,0,.31],[0,0,-.31]];
  const raw=[];
@@ -1163,6 +1165,7 @@ function vxBuild(){const t0=performance.now();for(const p of people)NOVOX.add(p.
   // surfaces land exactly on cube boundaries: the pool table's cloth & cushions on TOP / ±TW / ±TD, everything else top & bottom
   if(t===TABLE){s=TD/10;U.min.x=-TW-Math.ceil((-TW-U.min.x)/s-1e-6)*s;U.min.z=-TD-Math.ceil((-TD-U.min.z)/s-1e-6)*s;U.min.y=TOP-Math.ceil((TOP-U.min.y)/s-1e-6)*s;U.getSize(D);}
   else if(!t.shell){const n=Math.max(1,Math.round(D.y/s));s=D.y/n;}
+  else if(U.min.y<-1e-3&&U.max.y>-1e-3){U.min.y=-Math.ceil(-U.min.y/s-1e-6)*s;U.getSize(D);}// ground & walls: a cube boundary sits exactly at floor level (y=0), so big cubes don't bury the balls
   const nx=Math.max(1,Math.ceil(D.x/s-1e-6)),ny=Math.max(1,Math.ceil(D.y/s-1e-6)),nz=Math.max(1,Math.ceil(D.z/s-1e-6));
   if(nx>250||ny>250||nz>250)continue;
   const inv=vm.map(m=>m.matrixWorld.clone().invert()),mats=vm.map(m=>vxMatOf(t,m)),cols=vm.map(m=>vxColOf(m));
@@ -2005,6 +2008,8 @@ function updAimLine(){const c=pos[0],a=(aim.ang+aim.ja)*Math.PI/180,ux=Math.cos(
 const PRED=[];for(let i=0;i<16;i++){const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(200*3),3)),new THREE.LineDashedMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],dashSize:.06,gapSize:.02,transparent:true,opacity:1,depthTest:false,toneMapped:false}));l.frustumCulled=false;l.visible=false;l.renderOrder=6;scene.add(l);PRED.push(l);
  const pt=new THREE.Points(l.geometry,new THREE.PointsMaterial({color:i===0?0xffffff:i===8?0xaaaaaa:BC[i],size:5,sizeAttenuation:false,transparent:true,opacity:.95,depthTest:false,toneMapped:false}));pt.frustumCulled=false;pt.renderOrder=7;l.add(pt);}// a dotted bead along each path so it reads clearly
 let predKey='',predT=0,PRED_SHOT=null,predDone=false,predPK=0,predLast=0;
+/* aim lines: 'short' shows only the first metre each ball will travel (less clutter, and the preview stops working once every ball has gone a metre) */
+let PREDLEN=(()=>{try{return localStorage.getItem('bm_pred')==='full'?99:1;}catch(e){return 1;}})();
 function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// paths only while the cue is drawn back
  if(!on){if(PRED.some(l=>l.visible)||PCOL.visible){PRED.forEach(l=>l.visible=false);PCOL.visible=false;}PRED_SHOT=null;predKey='';return;}
  const pw=Math.round((stroke.pull>.02?powOf(stroke.pull):Math.max(20,MAXP*.45))*10)/10;const key=[aim.ang.toFixed(1),(aim.elev||0).toFixed(1),(aim.hx||0).toFixed(2),(aim.hy||0).toFixed(2),pos.map(p=>p.off?'o':p.x.toFixed(3)+','+p.z.toFixed(3)).join(';')].join('|');const pk=Math.round(pw/4);
@@ -2013,14 +2018,17 @@ function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// path
  if(key===predKey&&pk!==predPK){predPK=pk;predDone=false;if(PRED_SHOT)PRED_SHOT=stroke.pull>.02?sh:null;}/* only the power changed: keep the old lines until the new ones are ready */
  if(key!==predKey){predKey=key;predPK=pk;predT=now;predDone=false;PRED_SHOT=stroke.pull>.02?sh:null;const c=pos[0],a=(sh.ang-(sh.hx||0)*1.2)*Math.PI/180,l=PRED[0],A=l.geometry.attributes.position;
   for(let i=1;i<16;i++)PRED[i].visible=false;PCOL.visible=false;if(c&&!c.off){A.setXYZ(0,c.x,TOP+R+.004,c.z);A.setXYZ(1,c.x+Math.cos(a)*1.2,TOP+R+.004,c.z+Math.sin(a)*1.2);l.geometry.setDrawRange(0,2);A.needsUpdate=true;l.computeLineDistances();l.visible=true;}return;}
- if(predDone||now-predT<120||now-predLast<250)return;predDone=true;predLast=now;let r;try{r=simulate(pos,Object.assign({preview:1},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;/* the cue's shake is frozen into the shown path: what you see is what you shoot */
- const F=r.frames;for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0;const f0=F[0];
-  for(let f=0;f<F.length&&n<200;f+=2){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
+ if(predDone||now-predT<120||now-predLast<250)return;predDone=true;predLast=now;let r;try{r=simulate(pos,Object.assign({preview:1,pvLen:PREDLEN<50?PREDLEN+.05:0},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;/* the cue's shake is frozen into the shown path: what you see is what you shoot */
+ const F=r.frames,cutF=new Array(16).fill(F.length);for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0,len=0,px=null,py=0,pz=0;const f0=F[0];
+  for(let f=0;f<F.length&&n<200;f+=2){let x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;
+   if(px!==null){const d=Math.hypot(x-px,y-py,z-pz);if(len+d>=PREDLEN){const k=(PREDLEN-len)/d;x=px+(x-px)*k;y=py+(y-py)*k;z=pz+(z-pz)*k;a.setXYZ(n++,x,y+.004,z);cutF[i]=f;moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));break;}len+=d;}
+   px=x;py=y;pz=z;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
   l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}
  // collision points: where balls meet, where a ball turns off a cushion, where it bursts through one or hits something
  let c=0;const put=(x,y,z,k)=>{if(c>=PCN)return;_pcM.makeScale(k,k,k).setPosition(x,y+.004,z);PCOL.setMatrixAt(c++,_pcM);};
- for(const e of r.ev){if(e.x===undefined)continue;if(e.kind==='bb'||e.kind==='railbreak'||e.kind==='jump'||e.kind==='pot'||(e.kind==='hit'&&e.b!==undefined))put(e.x,e.y,e.z,e.kind==='bb'?1:.8);}
- for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<F.length;f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
+ const inCut=e=>{const bs=[e.a,e.b].filter(q=>typeof q==='number'&&q>=0);if(!bs.length)return true;return bs.some(q=>e.t*60<=cutF[q]+1);};
+ for(const e of r.ev){if(e.x===undefined||!inCut(e))continue;if(e.kind==='bb'||e.kind==='railbreak'||e.kind==='jump'||e.kind==='pot'||(e.kind==='hit'&&e.b!==undefined))put(e.x,e.y,e.z,e.kind==='bb'?1:.8);}
+ for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<Math.min(F.length,cutF[i]+1);f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
  PCOL.count=c;PCOL.instanceMatrix.needsUpdate=true;PCOL.visible=c>0;}
 const PCN=80,PCOL=new THREE.InstancedMesh(new THREE.RingGeometry(R*.75,R*1.05,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a3a,toneMapped:false,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}),PCN);PCOL.count=0;PCOL.visible=false;PCOL.frustumCulled=false;PCOL.renderOrder=8;scene.add(PCOL);const _pcM=new THREE.Matrix4();
 const debris=[],gone=new Set();
@@ -2238,6 +2246,8 @@ function openSnd(){const row=(id,l)=>`<div class="snd" data-k="${id}"><span clas
 // Top view cycles: the table → the whole pub, aquarium and car park → back to the cue
 $('#topBtn').onclick=e=>{aim.top=((aim.top|0)+1)%3;e.target.textContent=aim.top===1?'Wide view':aim.top===2?'Cue view':'Top view';e.target.classList.toggle('on',!!aim.top);};
 {const paintG=()=>{$$('#gfxRow [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===GFX));$('#fpsBtn').classList.toggle('on',showFps);};paintG();
+ {const paintP=()=>$$('#predRow [data-pred]').forEach(b=>b.classList.toggle('on',(b.dataset.pred==='full')===(PREDLEN>50)));paintP();
+  $$('#predRow [data-pred]').forEach(b=>b.onclick=()=>{PREDLEN=b.dataset.pred==='full'?99:1;try{localStorage.setItem('bm_pred',b.dataset.pred);}catch(e){}predKey='';paintP();});}
  $$('#roofRow [data-roof]').forEach(b=>{b.classList.toggle('on',b.dataset.roof===(HIGHR?'high':'low'));b.onclick=()=>{if(b.dataset.roof===(HIGHR?'high':'low'))return;try{localStorage.setItem('bm_roof',b.dataset.roof);}catch(e){}location.reload();};});
  $$('#gfxRow [data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g===GFX)return;try{localStorage.setItem('bm_gfx',b.dataset.g);}catch(e){}const u=new URL(location.href);u.searchParams.delete('gfx');location.replace(u.href);});
  $('#fpsBtn').onclick=()=>{showFps=!showFps;try{localStorage.setItem('bm_fps',showFps?'1':'0');}catch(e){}if(!showFps)$('#fpsBox').hidden=true;paintG();};}
