@@ -1660,7 +1660,7 @@ const objsOf=list=>list.flatMap(t=>t.person?[t.person.g]:t.animal?[t.animal.g]:t
 const anyHit=(r,l)=>l.some(t=>r.E[t.id]>0||r.br[t.id]),anyBrk=(r,l)=>l.some(t=>r.br[t.id]);
 const regulars=()=>people.filter(p=>!p.fan&&p!==people[0]).map(p=>p.t);
 const ACH=[
- {id:'pint',name:'Spill a drink',desc:'Smash any drinking glass',rw:'ball',src:()=>objsOf(byName('Glass of').slice(0,1)),test:r=>anyBrk(r,byName('Glass of'))},
+ {id:'pint',name:'Spill a drink',desc:'Smash any drinking glass',rw:'ball',src:()=>objsOf(byName('Glass of').slice(0,1)),test:r=>anyBrk(r,drinks())},
  {id:'bottle',name:'Top-shelf casualty',desc:'Break a bottle on the back bar',rw:'pow',src:()=>objsOf(byName('Bottle').slice(0,3)),test:r=>anyBrk(r,byName('Bottle'))},
  {id:'tv',name:'Kill the match',desc:'Smash the wall TV',rw:'ball',src:()=>objsOf(byName('Wall TV')),test:r=>anyBrk(r,byName('Wall TV'))},
  {id:'pinball',name:'TILT!',desc:'Bounce a ball off the pinball',rw:'pow',src:()=>objsOf(byName('“Mayhem')),test:r=>anyHit(r,byName('“Mayhem'))},
@@ -1698,11 +1698,13 @@ function stats(){const sr=typeof SLV!=='undefined'?storyRw():{b:0,p:0};let b=1+s
 // b = ball number that must do it (0 = cue ball, -1 = any ball). Ball colours: 1 yellow, 2 blue, 3 red, 4 purple, 5 orange, 6 green, 7 maroon, 8 black
 const BNAME=['the cue ball','the yellow ball','the blue ball','the red ball','the purple ball','the orange ball','the green ball','the maroon ball','the black ball'];
 const hitBy=(r,list,b)=>list.some(t=>(r.E[t.id]>0||r.br[t.id])&&(b<0||(r.hb[t.id]&&r.hb[t.id].has(b))));
+// every drinking glass: the ones on the tables and the ones in the glass pyramid
+const drinks=()=>byName('Glass of').concat(byName('Glass pyramid'));
 const brkBy=(r,list,b)=>list.some(t=>r.br[t.id]&&(b<0||(r.hb[t.id]&&r.hb[t.id].has(b))));
 const people_=()=>people.filter(p=>p!==ME).map(p=>p.t);
 const SLV=[
  {n:1,t:'Pot the yellow',d:'Sink the yellow ball in any pocket. Gently does it – this is still a pool table.',ck:r=>r.ev.some(e=>e.kind==='pot'&&e.b===1),rw:{pow:10}},
- {n:1,t:'First casualty',d:'Break a drinking glass with the yellow ball.',ck:r=>brkBy(r,byName('Glass of'),1),rw:{ball:1}},
+ {n:1,t:'First casualty',d:'Break a drinking glass with the yellow ball.',ck:r=>brkBy(r,drinks(),1),rw:{ball:1}},
  {n:2,t:'Mind the furniture',d:'Hit a chair with the cue ball.',ck:r=>hitBy(r,byName('Chair'),0),rw:{pow:10}},
  {n:2,t:'Lights over the table',d:'Hit the pool table lamp with the blue ball.',ck:r=>hitBy(r,byName('Pool table lamp'),2),rw:{ball:1}},
  {n:3,t:'Change the record',d:'Send the yellow ball into the jukebox.',ck:r=>hitBy(r,byName('Jukebox'),1),rw:{pow:10}},
