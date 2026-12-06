@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 .lvl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;text-align:left;min-height:58px;padding:6px 10px;align-items:center}
 .lvl b{grid-row:span 2;font:400 22px 'Alfa Slab One',serif;color:var(--brass)}.lvl span{font:700 13px Barlow;line-height:1.15}.lvl small{font-size:11px;color:#bba78a}
 .lvl.done{background:#1f3a29;border-color:#3fa874}.lvl.next{border-color:var(--brass);box-shadow:0 0 0 2px rgba(224,173,75,.4)}.lvl.lock{opacity:.45}
-#taskBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 4px);z-index:8;width:min(620px,calc(100% - 300px));min-width:280px;background:rgba(27,19,13,.9);border:1px solid var(--brass);border-radius:12px;padding:7px 34px 7px 12px;display:grid;gap:1px}
+#taskBar{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 84px);z-index:8;width:min(340px,calc(100% - 28px));cursor:pointer;background:rgba(27,19,13,.9);border:1px solid var(--brass);border-radius:12px;padding:7px 34px 7px 12px;display:grid;gap:1px}
 #taskBar b{font:400 17px 'Alfa Slab One',serif;color:var(--brass)}#taskBar span{font:600 15.5px/1.3 Barlow;color:#f3e6cf}#taskBar small{font-size:12.5px;color:#c9b597}
 #taskBar button{position:absolute;right:6px;top:6px;min-height:24px;width:24px;padding:0;font-size:12px}
 body.cine #taskBar,body.viewing #taskBar{display:none}
@@ -76,18 +76,20 @@ h1 b{color:var(--brass);font-weight:400}
 #tutCard section b{font:700 18px Barlow,sans-serif;color:#ffd166}#tutCard ul{margin:4px 0 0;padding-left:20px;color:#f3e6cf;font:500 16px/1.42 Barlow,sans-serif}#tutCard li{margin-bottom:3px}
 #tutCard em{font-style:normal;color:#e9cf96;font-weight:700}#tutCard kbd{font:700 13px ui-monospace,monospace;background:#3a2a1c;border:1px solid #6a4a2a;border-radius:4px;padding:0 4px;color:#fff}
 #tutCard #tutGo{justify-self:center}
-#coach{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 150px);z-index:43;width:min(470px,calc(100% - 24px));background:rgba(27,19,13,.96);border:2px solid var(--brass);border-radius:14px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.6);display:grid;gap:4px;text-align:center}#coach[hidden],#coachRing[hidden]{display:none}
+#coach{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 150px);z-index:43;width:min(470px,calc(100% - 24px));background:rgba(27,19,13,.96);border:2px solid var(--brass);border-radius:14px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.6);display:grid;gap:4px;text-align:center}#coach[hidden]{display:none}
 #coach small{font:700 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#bba78a}#coach p{margin:0;font:600 17px/1.38 Barlow,sans-serif;color:#f3e6cf}#coach p em{font-style:normal;color:#ffd166}#coach .row{justify-content:center}
 body.coaching .hint{display:none!important}
-#coachRing{position:fixed;z-index:42;pointer-events:none;border:3px solid #ffd166;border-radius:14px;box-shadow:0 0 0 4px rgba(255,209,102,.3),0 0 22px rgba(255,209,102,.8);animation:coachP 1.2s ease-in-out infinite}
+/* tutorial spotlight: everything is darkened and can't be clicked, except the holes round what the player should use */
+#coachDim{position:fixed;inset:0;width:100vw;height:100vh;z-index:42;pointer-events:none}#coachDimP{pointer-events:visiblePainted}
+#coachRings rect{fill:none;stroke:#ffd166;stroke-width:3;filter:drop-shadow(0 0 8px rgba(255,209,102,.9));animation:coachP 1.2s ease-in-out infinite}
 @keyframes coachP{0%,100%{opacity:1}50%{opacity:.45}}
-body.cine #coach,body.viewing #coach{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px)}
+body.coachLow #coach,body.cine #coach,body.viewing #coach{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px)}
 #tipCard{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:rgba(5,3,2,.7);padding:12px}#tipCard[hidden]{display:none}
 #tipCard>div{width:min(540px,100%);background:#1b130d;border:1px solid var(--brass);border-radius:14px;padding:18px 20px;text-align:center;display:grid;gap:6px}
 #tipCard small{font:600 13px Barlow;color:#bba78a;letter-spacing:.08em;text-transform:uppercase}#tipCard b{font:400 27px 'Alfa Slab One',serif;color:var(--brass)}#tipCard p{color:#f3e6cf;margin:0;font:600 18px/1.35 Barlow,sans-serif}
 #tipCard .tip{background:rgba(224,173,75,.12);border:1px dashed rgba(224,173,75,.55);border-radius:10px;padding:10px 12px;color:#f3e6cf;font:500 17px/1.4 Barlow,sans-serif;text-align:left}#tipCard .tip span{color:var(--brass);font-weight:700}
 #tipCard button{justify-self:center;margin-top:6px}
-#taskBar i{font:italic 500 14px/1.3 Barlow;color:#e9cf96}
+#taskBar i{font:italic 500 14px/1.3 Barlow;color:#e9cf96;display:none}#taskBar.more i{display:block}#taskBar em.tq{font-style:normal;font-size:12px;color:#e9cf96}#taskBar.more em.tq{display:none}
 #reshotB{font-size:17px;padding:0 16px;min-height:46px;box-shadow:0 0 0 3px rgba(224,173,75,.35),0 4px 14px rgba(0,0,0,.5);animation:fsPulse 2s ease-in-out infinite}#reshotB[hidden]{display:none}
 #confirm{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(5,3,2,.8);padding:12px}
 #confirm>div{width:min(420px,100%);background:#1b130d;border:1px solid #b94a3a;border-radius:14px;padding:20px;text-align:center}
@@ -250,7 +252,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <div id="combo"></div>
 <div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" style="justify-content:center;margin-top:8px"><button id="tutOpt">❓ Controls</button><button id="unlockAll" title="Testing only – remove before release">🔓 Unlock all (test)</button><button id="resetOpt" class="danger">Reset player</button></div><div class="row" id="predRow" style="margin-top:8px"><button data-pred="short">Aim lines: 1 m</button><button data-pred="full">Aim lines: full</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
 <div id="tipCard" hidden></div>
-<div id="coach" hidden><small id="coachN"></small><p id="coachT"></p><div class="row"><button id="coachSkip">Skip tutorial</button><button id="coachNext" class="gold" hidden>Next ▸</button></div></div><div id="coachRing" hidden></div>
+<div id="coach" hidden><small id="coachN"></small><p id="coachT"></p><div class="row"><button id="coachSkip">Skip tutorial</button><button id="coachNext" class="gold" hidden>Next ▸</button></div></div><svg id="coachDim" style="display:none"><path id="coachDimP" fill-rule="evenodd" fill="rgba(4,2,1,.72)"></path><g id="coachRings"></g></svg>
 <div id="tutCard" hidden><div><h2>How to play</h2>
 <div class="tg"><section><b>1 · Set up the table</b><ul>
 <li>Drag balls from your <em>ball box</em> onto the table – drag them back to return them. Or use <em>Random on table</em> / <em>🎱 Classic break</em>.</li>
@@ -664,7 +666,7 @@ const FT={x:.4,z:3.6,t:null};
  const g=T({name:'Fruit machine – jackpot spills out',value:9000,fragile:true,breakV:4,mat:'gold',glassy:true});const sc=mesh(new THREE.PlaneGeometry(.56,.5),mat({map:signTex(['LUCKY','LEPRECHAUN','JACKPOT'],'#1a0f3a','#ffd84a',256,256,'bold 34px Georgia'),emissive:0x2a2a2a,roughness:.2}),-6.295,1.3,2.15,world,false);sc.rotation.y=Math.PI/2;own(g,sc);SB(g,-6.3,1.3,2.15,.03,.5,.56);}
 {const t=T({name:'Stack of soda kegs',value:6500,tough:500,topple:true,toppleV:4,mat:'metal',e:.55});for(const[z,y]of[[-4.38,.28],[-3.92,.28],[-4.15,.84]]){own(t,cy(.2,.2,.55,MT.chrome,5.75,y,z),cy(.205,.205,.04,MT.black,5.75,y+.18,z));SC(t,5.75,z,.2,y-.28,y+.28);}}
 {const t=T({name:'Poseur table',value:2400,tough:180,topple:true,toppleV:3,mat:'wood'});own(t,cy(.32,.32,.04,MT.dark,2.6,1.05,-1.2),cy(.03,.03,1.03,MT.chrome,2.6,.52,-1.2),cy(.22,.24,.03,MT.chrome,2.6,.015,-1.2));SC(t,2.6,-1.2,.32,1.03,1.07);SC(t,2.6,-1.2,.05,0,1.03);
- for(const[dx,y]of[[-.1,1.07],[0,1.07],[.1,1.07],[-.05,1.245],[.05,1.245],[0,1.42]])mug(2.6+dx,y,-1.2,'Glass pyramid');}
+ for(const[dx,y]of[[-.1,1.07],[0,1.07],[.1,1.07],[-.05,1.245],[.05,1.245],[0,1.42]])mug(2.6,y,-1.2+dx,'Glass pyramid');}// the pyramid faces the pool table
 {const t=T({name:'Specials chalkboard',value:1100,tough:90,topple:true,toppleV:2.5,mat:'wood'});const b1=bx(.6,.85,.03,mat({map:signTex(['TONIGHT','Pool league 7pm','Lemonade £2.40','Irish stew'],'#1f2420','#f2f2e8',256,360,'bold 34px Georgia'),roughness:.95}),2.3,.42,4.45);b1.rotation.x=-.18;const b2=bx(.6,.85,.03,MT.dark,2.3,.42,4.62);b2.rotation.x=.18;own(t,b1,b2);SB(t,2.3,.42,4.53,.62,.85,.26);}
 {const t=T({name:'Charity jar of coins',value:1500,fragile:true,breakV:2,mat:'gold',glassy:true,deb:'tumble'});const j=cy(.07,.07,.2,MT.glass,.9,1.2,-3.55);j.castShadow=false;own(t,j,cy(.06,.06,.09,MT.gold,.9,1.145,-3.55));SC(t,.9,-3.55,.075,1.1,1.3);}
 {const t=T({name:'O\'Malley\'s wall clock',value:2200,fragile:true,breakV:2.5,mat:'glass',glassy:true,deb:'tumble'});const c=cy(.2,.2,.05,mat({map:signTex(['12','· O\'MALLEY\'S ·','6'],'#f2ead8','#1a1a1a',256,256,'bold 40px Georgia'),roughness:.4}),-6.96,2.35,-.45);c.rotation.z=Math.PI/2;c.rotation.x=Math.PI/2;own(t,c,(()=>{const r=cy(.215,.215,.04,MT.black,-6.965,2.35,-.45);r.rotation.z=Math.PI/2;return r;})());SB(t,-6.95,2.35,-.45,.07,.42,.42);}
@@ -1743,7 +1745,7 @@ function tipCard(i){const L=SLV[i],el=$('#tipCard');if(!el||!SLTIP[i])return;el.
 /* the controls screen: shown once automatically, any time from Options or the tip card */
 function showTut(){$('#tutCard').hidden=false;try{localStorage.setItem('bm_tut','1');}catch(e){}}
 $('#tutGo').onclick=()=>{$('#tutCard').hidden=true;};
-function taskBar(){const L=STORY.cur,el=$('#taskBar');if(!L){el.hidden=true;return;}el.innerHTML=`<b>Shot ${STORY.i+1}/${SLV.length} · ${L.t}</b><span>${L.d}</span>${SLTIP[STORY.i]?`<i>💡 ${SLTIP[STORY.i]}</i>`:''}<small>Balls: ${L.n?(L.n===1?'cue + ball 1':`cue + 1–${L.n}`):'cue ball only'} · reward ${rwTxt(L.rw)}</small><button id="taskX" title="Back to Sandbox">✕</button>`;el.hidden=false;$('#taskX').onclick=()=>{if(!sbOpen()){openStory();return;}STORY.cur=null;STORY.i=-1;el.hidden=true;applyStats();addMissing();renderBox();};}
+function taskBar(){const L=STORY.cur,el=$('#taskBar');if(!L){el.hidden=true;return;}el.innerHTML=`<b>Shot ${STORY.i+1}/${SLV.length} · ${L.t}</b><span>${L.d}</span>${SLTIP[STORY.i]?`<i>💡 ${SLTIP[STORY.i]}</i><em class="tq">💡 tap for the tip</em>`:''}<small>Balls: ${L.n?(L.n===1?'cue + ball 1':`cue + 1–${L.n}`):'cue ball only'} · reward ${rwTxt(L.rw)}</small><button id="taskX" title="Back to Sandbox">✕</button>`;el.hidden=false;el.onclick=e=>{if(e.target.id!=='taskX')el.classList.toggle('more');};$('#taskX').onclick=()=>{if(!sbOpen()){openStory();return;}STORY.cur=null;STORY.i=-1;el.hidden=true;applyStats();addMissing();renderBox();};}
 function storyResult(){const L=STORY.cur;if(!L)return'';let ok=false;try{ok=!!L.ck(RES,CONS,BILL);}catch(e){}
  if(ok&&STORY.i>=(prog.story||0)){prog.story=STORY.i+1;saveProg();}STORY.ok=ok;
  return ok?`<div class="storyRes ok"><b>✔ Shot ${STORY.i+1} done – ${L.t}</b><span>Reward: ${rwTxt(L.rw)}${STORY.i+1<SLV.length?` · next: ${SLV[STORY.i+1].t}`:' · that was the last one!'}</span></div>`
@@ -1754,29 +1756,35 @@ let TUTON=(()=>{try{return localStorage.getItem('bm_tutor')!=='0';}catch(e){retu
 const COACH={on:false,lv:-1,k:0,t0:0,a0:0,ok:false};
 const onT=i=>pos[i]&&!pos[i].off;
 const CSTEPS=[[
- {el:'#boxUI',tx:'Drag the <em>white cue ball</em> from your ball box onto the table.',ok:()=>onT(0)},
- {el:'#boxUI',tx:'Now drag the <em>yellow ball</em> onto the table. Put it close to a pocket – that makes it easy.',ok:()=>onT(1)},
- {el:'#toShot',tx:'You can still drag the balls around on the table. When they look good, press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
+ {el:['#boxUI','TABLE'],tx:'Drag the <em>white cue ball</em> from your ball box onto the table.',ok:()=>onT(0)},
+ {el:['#boxUI','TABLE'],tx:'Now drag the <em>yellow ball</em> onto the table. Put it close to a pocket – that makes it easy.',ok:()=>onT(1)},
+ {el:['#toShot','TABLE'],tx:'You can still drag the balls around on the table. When they look good, press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
  {el:'#stickL',tx:'Turn the cue with the <em>AIM</em> stick (or <em>←</em> <em>→</em>) until the line from the white ball runs through the yellow into the pocket.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
  {el:'#spinHud',tx:'<em>WHERE TO HIT</em>: keep the red dot in the middle or a bit higher – then the ball stays on the cloth.',next:true},
  {el:'#stickR',tx:'Press the <em>CUE</em> slider, pull it down <em>just a little</em> and let go. A small pull = a slow, gentle shot. (Keyboard: hold <em>Space</em> briefly.)',ok:()=>phase==='play'},
  {el:null,tx:'Watch where the balls go. If the yellow didn\'t drop, press <em>↺ Reshot</em> and try again – it\'s your table now!',ok:()=>phase!=='play',next:true},
 ],[
- {el:'#boxUI',tx:'Put the white and the <em>yellow</em> on the table. Keep the yellow <em>away from the cushion</em>, so nothing spoils its path.',ok:()=>onT(0)&&onT(1),next:true},
+ {el:['#boxUI','TABLE'],tx:'Put the white and the <em>yellow</em> on the table. Keep the yellow <em>away from the cushion</em>, so nothing spoils its path.',ok:()=>onT(0)&&onT(1),next:true},
  {el:'#toShot',tx:'Press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
- {el:'#stickL',tx:'Aim through the yellow at a <em>glass on a table</em> – the lines show where the yellow will fly. <em>Top view</em> helps you see the whole pub.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
+ {el:['#stickL','#topBtn'],tx:'Aim through the yellow at a <em>glass on a table</em> – the lines show where the yellow will fly. <em>Top view</em> helps you see the whole pub.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
  {el:'#spinHud',tx:'Now drag the red dot <em>low</em> on the big white ball. The lower you hit, the higher the balls fly – up and over the cushion.',ok:()=>(aim.hy||0)<-.3,next:true},
  {el:'#stickR',tx:'This time pull the <em>CUE</em> further down – the yellow needs some speed to reach the glass.',ok:()=>phase==='play'},
  {el:null,tx:'Missed it? <em>↺ Reshot</em> brings the table back. Change the aim or the power a little and go again.',ok:()=>phase!=='play',next:true},
 ]];
 function coachStart(lv){if(!TUTON||!CSTEPS[lv]){coachStop();return;}COACH.on=true;COACH.lv=lv;COACH.k=0;coachShow();}
-function coachStop(){COACH.on=false;document.body.classList.remove('coaching');$('#coach').hidden=true;$('#coachRing').hidden=true;}
+function coachStop(){COACH.on=false;document.body.classList.remove('coaching','coachLow');$('#coach').hidden=true;$('#coachDim').style.display='none';}
 function coachShow(){const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}COACH.t0=performance.now();COACH.a0=aim.ang;COACH.ok=false;
- $('#coachN').textContent=`Tutorial · step ${COACH.k+1} of ${CSTEPS[COACH.lv].length}`;$('#coachT').innerHTML=st.tx;$('#coachNext').hidden=!st.next;$('#coach').hidden=false;document.body.classList.add('coaching');}
+ $('#coachN').textContent=`Tutorial · step ${COACH.k+1} of ${CSTEPS[COACH.lv].length}`;$('#coachT').innerHTML=st.tx;$('#coachNext').hidden=!st.next;$('#coach').hidden=false;document.body.classList.add('coaching');document.body.classList.toggle('coachLow',[].concat(st.el||[]).includes('TABLE'));}// the panel moves down when the table must stay visible
 function coachTick(){if(!COACH.on)return;if(!STORY.cur||STORY.i!==COACH.lv){coachStop();return;}const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}
  const blocked=!$('#tipCard').hidden||!$('#tutCard').hidden||document.body.classList.contains('hold');$('#coach').hidden=blocked;
- const ring=$('#coachRing');const el=st.el&&$(st.el);if(!blocked&&el&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.width>0){ring.hidden=false;ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';}else ring.hidden=true;}else ring.hidden=true;
+ coachDim(blocked||!st.el?null:[].concat(st.el));
  if(blocked)return;if(st.ok&&performance.now()-COACH.t0>400&&st.ok()){if(st.next&&!COACH.ok){COACH.ok=true;setTimeout(()=>{if(COACH.on&&CSTEPS[COACH.lv][COACH.k]===st){COACH.k++;coachShow();}},700);}else if(!st.next){COACH.k++;coachShow();}}}
+// the pool table's outline on screen (for steps where balls are dragged onto it)
+function tableRect(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,z]of[[-TW-.15,-TD-.15],[TW+.15,-TD-.15],[TW+.15,TD+.15],[-TW-.15,TD+.15]]){V1.set(x,TOP,z).project(camera);const sx=(V1.x+1)/2*innerWidth,sy=(1-V1.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}return{left:x0,top:y0,width:x1-x0,height:y1-y0};}
+function coachDim(list){const svg=$('#coachDim');if(!list){svg.style.display='none';return;}const W=innerWidth,H=innerHeight;let d=`M0 0H${W}V${H}H0Z`,rings='';
+ for(const sel of list){let r=null;if(sel==='TABLE')r=tableRect();else{const el=$(sel);if(el&&el.getClientRects().length)r=el.getBoundingClientRect();}if(!r||r.width<=0)continue;
+  const x=Math.max(0,r.left-8),y=Math.max(0,r.top-8),w=Math.min(W,r.left+r.width+8)-x,h=Math.min(H,r.top+r.height+8)-y;d+=`M${x} ${y}V${y+h}H${x+w}V${y}Z`;rings+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`;}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);$('#coachDimP').setAttribute('d',d);$('#coachRings').innerHTML=rings;svg.style.display='block';}
 $('#coachNext').onclick=e=>{e.stopPropagation();COACH.k++;coachShow();};$('#coachSkip').onclick=e=>{e.stopPropagation();coachStop();};
 setInterval(coachTick,150);
 {const paintQ=()=>$$('#tutQ [data-t]').forEach(b=>b.classList.toggle('on',(b.dataset.t==='1')===TUTON));paintQ();$$('#tutQ [data-t]').forEach(b=>b.onclick=()=>{TUTON=b.dataset.t==='1';try{localStorage.setItem('bm_tutor',TUTON?'1':'0');}catch(e){}paintQ();});}
@@ -2106,9 +2114,17 @@ function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// path
  if(key===predKey&&pk!==predPK){predPK=pk;predDone=false;if(PRED_SHOT)PRED_SHOT=stroke.pull>.02?sh:null;}/* only the power changed: keep the old lines until the new ones are ready */
  if(key!==predKey){predKey=key;predPK=pk;predT=now;predDone=false;PRED_SHOT=stroke.pull>.02?sh:null;const c=pos[0],a=(sh.ang-(sh.hx||0)*1.2)*Math.PI/180,l=PRED[0],A=l.geometry.attributes.position;
   for(let i=1;i<16;i++)PRED[i].visible=false;PCOL.visible=false;if(c&&!c.off){A.setXYZ(0,c.x,TOP+R+.004,c.z);A.setXYZ(1,c.x+Math.cos(a)*1.2,TOP+R+.004,c.z+Math.sin(a)*1.2);l.geometry.setDrawRange(0,2);A.needsUpdate=true;l.computeLineDistances();l.visible=true;}return;}
- if(predDone||now-predT<120||now-predLast<250)return;predDone=true;predLast=now;let r;try{r=simulate(pos,Object.assign({preview:1,pvLen:PREDLEN<50?PREDLEN+.05:0},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;/* the cue's shake is frozen into the shown path: what you see is what you shoot */
- const F=r.frames,cutF=new Array(16).fill(F.length);for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0,len=0,px=null,py=0,pz=0;const f0=F[0];
-  for(let f=0;f<F.length&&n<200;f+=2){let x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;
+ if(predDone||now-predT<120||now-predLast<250)return;predDone=true;predLast=now;let r;try{r=simulate(pos,Object.assign({preview:1,pvLen:PREDLEN<50?3:0},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;/* the cue's shake is frozen into the shown path: what you see is what you shoot */
+ const F=r.frames,cutF=new Array(16).fill(F.length);let nh=0;
+ // the preview doesn't simulate the smashable things, so walk each path through a map of them: the first one it runs into gets a red dot and the line stops there
+ const hitAt=new Array(16).fill(null);for(let i=0;i<r.N;i++){if(pos[i].off)continue;let qx=F[0][i*3],qy=F[0][i*3+1],qz=F[0][i*3+2],gone=0;
+  for(let f=1;f<F.length&&!hitAt[i];f++){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;const L=Math.hypot(x-qx,y-qy,z-qz),st=Math.max(1,Math.ceil(L/.04));
+   for(let k=1;k<=st;k++){const u=k/st,hx=qx+(x-qx)*u,hy=qy+(y-qy)*u,hz=qz+(z-qz)*u;gone+=L/st;if(gone>.05&&poAt(hx,hy,hz)){hitAt[i]={x:hx,y:hy,z:hz,f};break;}}qx=x;qy=y;qz=z;}
+  if(hitAt[i]&&nh<16){const h=hitAt[i];_pcM.makeTranslation(h.x,h.y,h.z);PHIT.setMatrixAt(nh++,_pcM);}}
+ PHIT.count=nh;PHIT.instanceMatrix.needsUpdate=true;PHIT.visible=nh>0;
+ for(let i=0;i<16;i++){const l=PRED[i];if(i>=r.N||pos[i].off){l.visible=false;continue;}const a=l.geometry.attributes.position;let n=0,moved=0,len=0,px=null,py=0,pz=0;const f0=F[0];
+  const fEnd=hitAt[i]?hitAt[i].f:F.length;
+  for(let f=0;f<F.length&&n<200;f+=2){let x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(f>=fEnd){const h=hitAt[i];const d=px===null?0:Math.hypot(h.x-px,h.y-py,h.z-pz);if(len+d<PREDLEN){a.setXYZ(n++,h.x,h.y+.004,h.z);cutF[i]=f;break;}}
    if(px!==null){const d=Math.hypot(x-px,y-py,z-pz);if(len+d>=PREDLEN){const k=(PREDLEN-len)/d;x=px+(x-px)*k;y=py+(y-py)*k;z=pz+(z-pz)*k;a.setXYZ(n++,x,y+.004,z);cutF[i]=f;moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));break;}len+=d;}
    px=x;py=y;pz=z;a.setXYZ(n++,x,y+.004,z);moved=Math.max(moved,Math.hypot(x-f0[i*3],z-f0[i*3+2]));}
   l.geometry.setDrawRange(0,n);a.needsUpdate=true;l.computeLineDistances();l.visible=moved>.02&&n>1;}
@@ -2118,6 +2134,15 @@ function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// path
  for(const e of r.ev){if(e.x===undefined||!inCut(e))continue;if(e.kind==='bb'||e.kind==='railbreak'||e.kind==='jump'||e.kind==='pot'||(e.kind==='hit'&&e.b!==undefined))put(e.x,e.y,e.z,e.kind==='bb'?1:.8);}
  for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<Math.min(F.length,cutF[i]+1);f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
  PCOL.count=c;PCOL.instanceMatrix.needsUpdate=true;PCOL.visible=c>0;}
+/* red dots where a path runs into something smashable */
+const PHIT=new THREE.InstancedMesh(new THREE.SphereGeometry(R*.85,14,10),new THREE.MeshBasicMaterial({color:0xff2a1a,toneMapped:false,depthTest:false,transparent:true,opacity:.95}),16);PHIT.count=0;PHIT.visible=false;PHIT.frustumCulled=false;PHIT.renderOrder=9;scene.add(PHIT);
+// map of everything a ball can hit (not the table, not the ground), built once from the intact pub
+let POC=null;const PO={x0:-7.7,y0:-.3,z0:-16.8,c:.08,nx:0,ny:0,nz:0};
+function poBuild(){const C=PO.c;PO.nx=Math.ceil(19.2/C);PO.ny=Math.ceil(6.3/C);PO.nz=Math.ceil(32.4/C);POC=new Uint8Array(PO.nx*PO.ny*PO.nz);
+ for(const e of REC0.ents){const t=e.t;if(!t||t===TABLE||/^(floor|car park|driveway)$/.test(t.name))continue;const s=e.s,px=e.p0[0],py=e.p0[1],pz=e.p0[2];
+  for(const v of e.v){if(VX.see[v]===3)continue;const x=px+(VX.i[v]+.5)*s,y=py+(VX.j[v]+.5)*s,z=pz+(VX.k[v]+.5)*s,h=s/2+R*.6;
+   for(let a=Math.floor((x-h-PO.x0)/C);a<=Math.floor((x+h-PO.x0)/C);a++)for(let b=Math.floor((y-h-PO.y0)/C);b<=Math.floor((y+h-PO.y0)/C);b++)for(let c=Math.floor((z-h-PO.z0)/C);c<=Math.floor((z+h-PO.z0)/C);c++)if(a>=0&&b>=0&&c>=0&&a<PO.nx&&b<PO.ny&&c<PO.nz)POC[(c*PO.ny+b)*PO.nx+a]=1;}}}
+function poAt(x,y,z){if(!REC0)return false;if(!POC)poBuild();const C=PO.c,a=Math.floor((x-PO.x0)/C),b=Math.floor((y-PO.y0)/C),c=Math.floor((z-PO.z0)/C);if(a<0||b<0||c<0||a>=PO.nx||b>=PO.ny||c>=PO.nz)return false;return POC[(c*PO.ny+b)*PO.nx+a]===1;}
 const PCN=80,PCOL=new THREE.InstancedMesh(new THREE.RingGeometry(R*.75,R*1.05,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a3a,toneMapped:false,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}),PCN);PCOL.count=0;PCOL.visible=false;PCOL.frustumCulled=false;PCOL.renderOrder=8;scene.add(PCOL);const _pcM=new THREE.Matrix4();
 const debris=[],gone=new Set();
 const topOf=s=>s.type==='b'?s.b[1]:s.y1,inFoot=(s,x,z)=>s.type==='b'?(x>=s.a[0]&&x<=s.b[0]&&z>=s.a[2]&&z<=s.b[2]):Math.hypot(x-s.cx,z-s.cz)<=s.r;
