@@ -548,7 +548,7 @@ function person(o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
  const legs=[];for(const s of[-1,1]){const lg=new THREE.Group();lg.position.set(s*.1,hip,0);g.add(lg);legs.push(lg);
   if(sit){const th=P(legG,pants,0,0,.17,lg);th.rotation.x=Math.PI/2;P(new THREE.CapsuleGeometry(.06,hip-.18,4,10),pants,0,(hip-.05)/2-hip,.36,lg);P(new THREE.BoxGeometry(.1,.06,.22),shoe,0,.03-hip,.42,lg);}
   else{P(legG,pants,0,-hip/2,0,lg);P(new THREE.BoxGeometry(.1,.07,.24),shoe,0,.035-hip,.05,lg);}}
- if(sit&&!o.noChair){const cm=MT.mid,ch=T({name:'Chair',value:2400,tough:150,mat:'wood',vs:.065}),cp=[P(new THREE.BoxGeometry(.44,.04,.44),cm,0,sh-.02,.04),P(new THREE.BoxGeometry(.44,.5,.04),cm,0,sh+.25,-.18)];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])cp.push(P(new THREE.BoxGeometry(.035,sh-.04,.035),cm,a*.19,(sh-.04)/2,.04+b*.19));cp.forEach(m=>{m.userData.chair=true;own(ch,m);});}
+ let chairT=null;if(sit&&!o.noChair){const cm=MT.mid,ch=chairT=T({name:'Chair',value:2400,tough:150,mat:'wood',vs:.065}),cp=[P(new THREE.BoxGeometry(.44,.04,.44),cm,0,sh-.02,.04),P(new THREE.BoxGeometry(.44,.5,.04),cm,0,sh+.25,-.18)];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])cp.push(P(new THREE.BoxGeometry(.035,sh-.04,.035),cm,a*.19,(sh-.04)/2,.04+b*.19));cp.forEach(m=>{m.userData.chair=true;own(ch,m);});}
  const torso=new THREE.Group();torso.position.y=hip;g.add(torso);
  const body=P(new THREE.CapsuleGeometry(.17,.34,6,14),shirt,0,.3,0,torso);body.scale.z=.72;
  const head=new THREE.Group();head.position.y=.72;torso.add(head);P(new THREE.SphereGeometry(.105,20,16),skin,0,0,0,head);P(new THREE.CylinderGeometry(.045,.05,.08,10),skin,0,-.1,0,head);
@@ -557,7 +557,7 @@ function person(o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.23,.53,0);torso.add(a);P(new THREE.CapsuleGeometry(.048,.4,4,10),shirt,0,-.24,0,a);P(new THREE.SphereGeometry(.045,10,8),skin,0,-.5,0,a);arms.push(a);}
  const base=sit?-1.05:-.08;arms.forEach(a=>a.rotation.x=base);if(o.scarf){const sc=P(new THREE.TorusGeometry(.085,.03,8,18),mat({color:o.scarf,roughness:.9}),0,.62,0,torso);sc.rotation.x=Math.PI/2;}
  const t=T({name:o.name,kind:'person',cat:'hoste',value:o.fan?45000:30000,tough:90,mat:'none',e:.3});SC(t,o.x,o.z,.27,0,sit?1.36:1.8);
- const p={mats:{skin,shirt,pants,hair},face,expr:'neutral',surT:-9,g,torso,head,arms,legs,hip,base,t,sit,inCar:!!o.inCar,fan:!!o.fan,team:o.scarf||0,hitT:-1,fight:null,rot0:o.rot,name:o.name.replace(/^.* /,''),hx:o.x,hz:o.z};t.person=p;people.push(p);return p;}
+ const p={mats:{skin,shirt,pants,hair},face,expr:'neutral',surT:-9,g,torso,head,arms,legs,hip,base,t,sit,inCar:!!o.inCar,chairT,fan:!!o.fan,team:o.scarf||0,hitT:-1,fight:null,rot0:o.rot,name:o.name.replace(/^.* /,''),hx:o.x,hz:o.z};t.person=p;people.push(p);return p;}
 const shirts=[0x7a2b2b,0x2b4a7a,0x3a6b3a,0x8a6a2a,0x5a3a6a,0x2a6a6a,0xa04a1a,0x3a3a3a,0xb8b0a0,0x6a1a3a,0x24506a];
 let pi=0;const mk=(name,x,z,rot,pose,extra)=>person(Object.assign({name,x,z,rot,pose,skin:SK[pi%5],hair:HR[(pi*3)%6],shirt:shirts[pi++%11]},extra||{}));
 const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
@@ -1410,6 +1410,7 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
    rg.rbs.push(rb);});
   const inv=parts[0].matrixWorld.clone().invert();
   for(let k=1;k<5;k++){const a=new THREE.Vector3().setFromMatrixPosition(parts[k].matrixWorld).applyMatrix4(inv);const j=W.createImpulseJoint(RP.JointData.spherical({x:a.x,y:a.y,z:a.z},{x:0,y:0,z:0}),rg.rbs[0],rg.rbs[k],true);j.setContactsEnabled(false);}
+  if(pp.chairT){rg.cE=ents.filter(e=>e.t===pp.chairT&&e.rb).map(e=>{const q=e.rb.translation();return{e,x:q.x,y:q.y,z:q.z};});}
   RG.push(rg);}
  function knock(rg,f,ix,iy,iz,px,py,pz){if(rg.on)return;rg.on=true;rg.ts=f;kn[rg.ti]=1;for(const c of rg.cols)c.setSensor(false);for(const rb of rg.rbs)rb.setBodyType(RP.RigidBodyType.Dynamic,true);
   let best=0,bd=1e9;rg.rbs.forEach((rb,k)=>{const c=rb.worldCom();const d=(c.x-px)**2+(c.y-py)**2+(c.z-pz)**2;if(d<bd){bd=d;best=k;}});
@@ -1496,6 +1497,8 @@ function vxSim(C){const RP=RAPIER,W=new RP.World({x:0,y:-9.81,z:0});W.timestep=1
    if(!(f&1))for(const rg of RG){if(rg.on)continue;for(const rb of rg.rbs){for(let c=0;c<rb.numColliders()&&!rg.on;c++){const col=rb.collider(c);W.intersectionPairsWith(col,o=>{if(rg.on)return;const e=CH.get(o.handle);let ob=null;if(e&&e.rb&&!e.anch)ob=e.rb;else{const r2=RGH.get(o.handle);if(r2&&r2!==rg&&r2.on)ob=o.parent();}if(!ob)return;
      const l=ob.linvel(),sp=Math.hypot(l.x,l.y,l.z),m=ob.mass();if(sp<2.8||m*sp<3)return;
      const J=Math.min(22,m*sp*1.6),q=ob.translation();knock(rg,f,l.x/sp*J,Math.abs(l.y)/sp*J*.3+J*.3,l.z/sp*J,q.x,q.y,q.z);hitEv({t:rg.p.t},-1,null,t,sp,.5*m*sp*sp,false,q.x,q.y,q.z);});}if(rg.on)break;}}
+   // a dummy whose chair has been knocked away or smashed drops to the floor
+   if(!(f&3))for(const rg of RG){if(rg.on||!rg.cE||!rg.cE.length)continue;if(!rg.cE.some(c=>{const e=c.e;if(e.d>=0||!e.rb)return false;const q=e.rb.translation();return Math.hypot(q.x-c.x,q.y-c.y,q.z-c.z)<.12;})){const c=rg.rbs[0].translation();knock(rg,f,0,-.2,0,c.x,c.y,c.z);}}
    for(const rg of RG){if(!rg.on)continue;for(const rb of rg.rbs){const p=rb.translation(),q=rb.rotation();rg.tr.push(p.x,p.y,p.z,q.x,q.y,q.z,q.w);}}
    // sudden change of velocity = an impact: brittle things shatter, glued furniture comes apart
    for(const e of ents){if(e.d>=0||e.anch||e.frag||!e.rb)continue;const rb=e.rb;if(rb.isSleeping()){e.lv=null;continue;}const l=rb.linvel();if(e.lv){const dv=Math.hypot(l.x-e.lv[0],l.y-e.lv[1]-(-9.81/60),l.z-e.lv[2]);if(e.brit&&dv>1.7/FRAGV)pend.add(e);else if(e.glued&&dv>3.2/FRAGV)pendG.add(e);else if(!e.soft&&dv>3.2/FRAGV&&e.v.length>6&&!pendC.has(e))pendC.set(e,[l.x-e.lv[0],l.y-e.lv[1],l.z-e.lv[2],dv]);}e.lv=[l.x,l.y,l.z];}
@@ -2107,13 +2110,13 @@ let predKey='',predT=0,PRED_SHOT=null,predDone=false,predPK=0,predLast=0;
 /* aim lines: 'short' shows only the first metre each ball will travel (less clutter, and the preview stops working once every ball has gone a metre) */
 let PREDLEN=(()=>{try{return localStorage.getItem('bm_pred')==='full'?99:1;}catch(e){return 1;}})();
 function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// paths only while the cue is drawn back
- if(!on){if(PRED.some(l=>l.visible)||PCOL.visible){PRED.forEach(l=>l.visible=false);PCOL.visible=false;}PRED_SHOT=null;predKey='';return;}
+ if(!on){if(PRED.some(l=>l.visible)||PCOL.visible||PHIT.visible){PRED.forEach(l=>l.visible=false);PCOL.visible=false;PHIT.visible=false;}PRED_SHOT=null;predKey='';return;}
  const pw=Math.round((stroke.pull>.02?powOf(stroke.pull):Math.max(20,MAXP*.45))*10)/10;const key=[aim.ang.toFixed(1),(aim.elev||0).toFixed(1),(aim.hx||0).toFixed(2),(aim.hy||0).toFixed(2),pos.map(p=>p.off?'o':p.x.toFixed(3)+','+p.z.toFixed(3)).join(';')].join('|');const pk=Math.round(pw/4);
  const sh={ang:(aim.ang+(aim.ja||0)+360)%360,pow:pw,elev:Math.max(aim.elev||0,(aim.minE||0)*.4),vo:0,hx:aim.hx||0,hy:aim.hy||0};
  /* 🟠 debounce: while the aim is moving only a straight line from the cue ball is drawn (cheap); the full path preview is worked out once the aim has been still for a moment */
  if(key===predKey&&pk!==predPK){predPK=pk;predDone=false;if(PRED_SHOT)PRED_SHOT=stroke.pull>.02?sh:null;}/* only the power changed: keep the old lines until the new ones are ready */
  if(key!==predKey){predKey=key;predPK=pk;predT=now;predDone=false;PRED_SHOT=stroke.pull>.02?sh:null;const c=pos[0],a=(sh.ang-(sh.hx||0)*1.2)*Math.PI/180,l=PRED[0],A=l.geometry.attributes.position;
-  for(let i=1;i<16;i++)PRED[i].visible=false;PCOL.visible=false;if(c&&!c.off){A.setXYZ(0,c.x,TOP+R+.004,c.z);A.setXYZ(1,c.x+Math.cos(a)*1.2,TOP+R+.004,c.z+Math.sin(a)*1.2);l.geometry.setDrawRange(0,2);A.needsUpdate=true;l.computeLineDistances();l.visible=true;}return;}
+  for(let i=1;i<16;i++)PRED[i].visible=false;PCOL.visible=false;PHIT.visible=false;if(c&&!c.off){A.setXYZ(0,c.x,TOP+R+.004,c.z);A.setXYZ(1,c.x+Math.cos(a)*1.2,TOP+R+.004,c.z+Math.sin(a)*1.2);l.geometry.setDrawRange(0,2);A.needsUpdate=true;l.computeLineDistances();l.visible=true;}return;}
  if(predDone||now-predT<120||now-predLast<250)return;predDone=true;predLast=now;let r;try{r=simulate(pos,Object.assign({preview:1,pvLen:PREDLEN<50?3:0},sh));}catch(e){return;}PRED_SHOT=stroke.pull>.02?sh:null;/* the cue's shake is frozen into the shown path: what you see is what you shoot */
  const F=r.frames,cutF=new Array(16).fill(F.length);let nh=0;
  // the preview doesn't simulate the smashable things, so walk each path through a map of them: the first one it runs into gets a red dot and the line stops there
@@ -2135,7 +2138,7 @@ function updPredict(now){const on=phase==='shot'&&!FREE&&stroke.pull>.02;// path
  for(let i=0;i<r.N;i++){if(pos[i].off)continue;let px=null,pz=null,dx0=0,dz0=0;for(let f=0;f<Math.min(F.length,cutF[i]+1);f+=3){const x=F[f][i*3],y=F[f][i*3+1],z=F[f][i*3+2];if(y<-10)break;if(px!==null){const dx=x-px,dz=z-pz,L=Math.hypot(dx,dz);if(L>.004){if(dx0||dz0){const cs=(dx*dx0+dz*dz0)/(L*Math.hypot(dx0,dz0));if(cs<.85)put(px,y,pz,.8);}dx0=dx;dz0=dz;}}px=x;pz=z;}}
  PCOL.count=c;PCOL.instanceMatrix.needsUpdate=true;PCOL.visible=c>0;}
 /* red dots where a path runs into something smashable */
-const PHIT=new THREE.InstancedMesh(new THREE.SphereGeometry(R*.85,14,10),new THREE.MeshBasicMaterial({color:0xff2a1a,toneMapped:false,depthTest:false,transparent:true,opacity:.95}),16);PHIT.count=0;PHIT.visible=false;PHIT.frustumCulled=false;PHIT.renderOrder=9;scene.add(PHIT);
+const PHIT=new THREE.InstancedMesh(new THREE.SphereGeometry(R*1.5,14,10),new THREE.MeshBasicMaterial({color:0xff2a1a,toneMapped:false,depthTest:false,transparent:true,opacity:.95}),16);PHIT.count=0;PHIT.visible=false;PHIT.frustumCulled=false;PHIT.renderOrder=9;scene.add(PHIT);
 // map of everything a ball can hit (not the table, not the ground), built once from the intact pub
 let POC=null;const PO={x0:-7.7,y0:-.3,z0:-16.8,c:.08,nx:0,ny:0,nz:0};
 function poBuild(){const C=PO.c;PO.nx=Math.ceil(19.2/C);PO.ny=Math.ceil(6.3/C);PO.nz=Math.ceil(32.4/C);POC=new Uint8Array(PO.nx*PO.ny*PO.nz);
