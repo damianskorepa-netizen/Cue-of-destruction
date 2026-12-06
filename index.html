@@ -82,6 +82,7 @@ h1 b{color:var(--brass);font-weight:400}
 #tipCard .tip{background:rgba(224,173,75,.12);border:1px dashed rgba(224,173,75,.55);border-radius:10px;padding:10px 12px;color:#f3e6cf;font:500 17px/1.4 Barlow,sans-serif;text-align:left}#tipCard .tip span{color:var(--brass);font-weight:700}
 #tipCard button{justify-self:center;margin-top:6px}
 #taskBar i{font:italic 500 14px/1.3 Barlow;color:#e9cf96}
+#reshotB{font-size:17px;padding:0 16px;min-height:46px;box-shadow:0 0 0 3px rgba(224,173,75,.35),0 4px 14px rgba(0,0,0,.5);animation:fsPulse 2s ease-in-out infinite}#reshotB[hidden]{display:none}
 #confirm{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(5,3,2,.8);padding:12px}
 #confirm>div{width:min(420px,100%);background:#1b130d;border:1px solid #b94a3a;border-radius:14px;padding:20px;text-align:center}
 #confirm b{font:400 22px 'Alfa Slab One',serif;color:#ff8b7b}#confirm p{color:#e8dcc4;margin:8px 0 14px}
@@ -276,7 +277,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
  <div id="pullBar"><i></i></div><div id="pullKmh"></div>
  <div class="stick" id="stickR"><span>CUE</span><i class="knob"></i></div>
 </section>
-<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button></section>
+<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button><button id="reshotB" class="gold" hidden>✘ Task missed · ↺ Reshot</button></section>
 <div id="bill" hidden><div class="receipt" id="rc"></div></div>
 <section id="viewer" hidden><div class="vtop"><button id="vBill">◂ Bill</button><span id="vHint">Drag to orbit · pinch or wheel to zoom · two fingers or right-drag to move · W A S D walk · ← → step frames</span></div>
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
@@ -1867,6 +1868,7 @@ $('#mayhemB').onclick=e=>{e.stopPropagation();goMayhem();};$('#againB').onclick=
 function startPlay2(s,dev){saved=pos.map(p=>({...p}));if(window.RAWSHOT){s.raw=window.RAWSHOT;window.RAWSHOT=null;}{const a=s.ang*Math.PI/180,dx=Math.cos(a),dz=Math.sin(a);standMe(s.ang,false);}{const _t=performance.now();RES=simulate(pos,s);PERF.calc=performance.now()-_t;PERF.bodies=RES.vox?RES.vox.ents.length:0;}for(const p of people)p.rgd=null;if(RES.vox&&RES.vox.rag)for(const r of RES.vox.rag){const tg=targets[r.ti];if(tg&&tg.person)tg.person.rgd=r;}if(RES.vox){const _t=performance.now();for(const e of RES.vox.ents)if(!e.rig)pxGeo(e);PERF.px=performance.now()-_t;}/* build the proxy meshes now, behind the 'calculating' card, so the replay doesn't hitch */RES.shot=s;RES.jit=dev;if(RES.vox)vxUse(RES.vox);
  {const V=VIBE();if(!RES.br[V.id]&&vibeOK(RES.br)){RES.br[V.id]=1;RES.E[V.id]=1;RES.vibe={ti:V.id,dk:V.value};}}
  CONS=consequences(RES);BILL=buildBill(RES,CONS);
+ {let ok=true;if(STORY.cur){try{ok=!!STORY.cur.ck(RES,CONS,BILL);}catch(e){}}$('#reshotB').hidden=ok;}// story: the task failed – offer a quick retry straight from the first replay
  liveMult=0;phase='play';P={dc:0,dset:new Set(),sc:0,bp:0,combo:0,stage:'strike',clock:0,t:0,ei:0,segs:buildSegs(),si:-1,cd:new THREE.Vector3(1,0,0),gap:cueShaft.position.x,pre:.09+.26*(1-s.pow/Math.max(1,MAXP))};tally=0;disp=0;tV.textContent=kc(0);
  setMult(1);mV.style.display=STORY.cur?'':'none';$('#shotUI').hidden=true;$('#cineUI').hidden=false;document.body.classList.add('cine');$('#cap').innerHTML='';stroke.pull=0;$('#pullKmh').textContent='';}
 function goneT(i){if(!RES)return 1e9;if(!RES.goneT){RES.goneT={};for(const e of RES.ev)if(e.kind==='gone')RES.goneT[e.b]=e.t;}return RES.goneT[i]??1e9;}
@@ -2307,7 +2309,7 @@ $('#snd').onclick=openSnd;$('#sndClose').onclick=()=>{$('#sndOpt').hidden=true;}
 function holdBtn(el,ms,fn){let tm=null;const stop=()=>{clearTimeout(tm);tm=null;el.classList.remove('on');};
  el.addEventListener('pointerdown',e=>{e.preventDefault();if(phase!=='play'||!P||P.clock<1.2&&P.stage==='strike')return;el.classList.add('on');tm=setTimeout(()=>{stop();fn();},ms);});
  ['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,stop));el.addEventListener('click',e=>e.preventDefault());}
-holdBtn($('#skip'),900,skipAll);holdBtn($('#restartB'),450,shootAgain);holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});holdBtn($('#nextSeg'),450,()=>$('#nextSeg').onclick());
+holdBtn($('#skip'),900,skipAll);holdBtn($('#restartB'),450,shootAgain);$('#reshotB').onclick=e=>{e.stopPropagation();$('#reshotB').hidden=true;shootAgain();};holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});holdBtn($('#nextSeg'),450,()=>$('#nextSeg').onclick());
 $('#nextSeg').onclick=()=>{if(phase==='play'&&P.stage==='over'){endOver();return;}if(phase!=='play'||P.stage!=='seg')return;if(P.si+1<P.segs.length)startSeg(P.si+1);else startFinal();};
 const checkRot=()=>{$('#rotate').hidden=!(mobile&&innerHeight>innerWidth&&!checkRot.ok);};
 $('#rotOk').onclick=()=>{checkRot.ok=true;checkRot();};
