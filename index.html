@@ -76,6 +76,12 @@ h1 b{color:var(--brass);font-weight:400}
 #tutCard section b{font:700 18px Barlow,sans-serif;color:#ffd166}#tutCard ul{margin:4px 0 0;padding-left:20px;color:#f3e6cf;font:500 16px/1.42 Barlow,sans-serif}#tutCard li{margin-bottom:3px}
 #tutCard em{font-style:normal;color:#e9cf96;font-weight:700}#tutCard kbd{font:700 13px ui-monospace,monospace;background:#3a2a1c;border:1px solid #6a4a2a;border-radius:4px;padding:0 4px;color:#fff}
 #tutCard #tutGo{justify-self:center}
+#coach{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 150px);z-index:43;width:min(470px,calc(100% - 24px));background:rgba(27,19,13,.96);border:2px solid var(--brass);border-radius:14px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.6);display:grid;gap:4px;text-align:center}#coach[hidden],#coachRing[hidden]{display:none}
+#coach small{font:700 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#bba78a}#coach p{margin:0;font:600 17px/1.38 Barlow,sans-serif;color:#f3e6cf}#coach p em{font-style:normal;color:#ffd166}#coach .row{justify-content:center}
+body.coaching .hint{display:none!important}
+#coachRing{position:fixed;z-index:42;pointer-events:none;border:3px solid #ffd166;border-radius:14px;box-shadow:0 0 0 4px rgba(255,209,102,.3),0 0 22px rgba(255,209,102,.8);animation:coachP 1.2s ease-in-out infinite}
+@keyframes coachP{0%,100%{opacity:1}50%{opacity:.45}}
+body.cine #coach,body.viewing #coach{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px)}
 #tipCard{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:rgba(5,3,2,.7);padding:12px}#tipCard[hidden]{display:none}
 #tipCard>div{width:min(540px,100%);background:#1b130d;border:1px solid var(--brass);border-radius:14px;padding:18px 20px;text-align:center;display:grid;gap:6px}
 #tipCard small{font:600 13px Barlow;color:#bba78a;letter-spacing:.08em;text-transform:uppercase}#tipCard b{font:400 27px 'Alfa Slab One',serif;color:var(--brass)}#tipCard p{color:#f3e6cf;margin:0;font:600 18px/1.35 Barlow,sans-serif}
@@ -244,6 +250,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <div id="combo"></div>
 <div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" style="justify-content:center;margin-top:8px"><button id="tutOpt">❓ Controls</button><button id="unlockAll" title="Testing only – remove before release">🔓 Unlock all (test)</button><button id="resetOpt" class="danger">Reset player</button></div><div class="row" id="predRow" style="margin-top:8px"><button data-pred="short">Aim lines: 1 m</button><button data-pred="full">Aim lines: full</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
 <div id="tipCard" hidden></div>
+<div id="coach" hidden><small id="coachN"></small><p id="coachT"></p><div class="row"><button id="coachSkip">Skip tutorial</button><button id="coachNext" class="gold" hidden>Next ▸</button></div></div><div id="coachRing" hidden></div>
 <div id="tutCard" hidden><div><h2>How to play</h2>
 <div class="tg"><section><b>1 · Set up the table</b><ul>
 <li>Drag balls from your <em>ball box</em> onto the table – drag them back to return them. Or use <em>Random on table</em> / <em>🎱 Classic break</em>.</li>
@@ -290,7 +297,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <p class="sm">You start with one ball and a feeble arm. Every new thing you smash – the telly, the fish tank, the football fans' good mood – unlocks another ball or more power. Two steps each round: set up the table, then take the shot.</p>
 <div id="charRow" class="row" style="justify-content:center"><span class="sm" style="display:inline;margin:0 4px 0 0">Play as</span><button data-c="gent">🎩 Sir Reginald<small>the gentleman</small></button><button data-c="lady">👒 Lady Ophelia<small>the aristocrat</small></button></div>
 <div class="row" style="justify-content:center"><button id="storyB" class="gold">Story mode – 30 shots</button><button id="go">Sandbox</button></div></div></div>
-<div id="story" hidden><div><h2>Story mode</h2><p class="sm">Thirty trick shots, one after another. Each one pays out more power or another ball – and they stay with you in Sandbox too.</p><div id="storySum"></div><div id="storyList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="storyClose">Close</button></div></div></div>
+<div id="story" hidden><div><h2>Story mode</h2><p class="sm">Thirty trick shots, one after another. Each one pays out more power or another ball – and they stay with you in Sandbox too.</p><div id="storySum"></div><div class="row" id="tutQ" style="justify-content:center;align-items:center;margin:0 0 10px"><span style="font:700 15px Barlow,sans-serif;color:#f3e6cf">Step-by-step tutorial on shots 1 and 2?</span><button data-t="1">Yes</button><button data-t="0">No</button></div><div id="storyList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="storyClose">Close</button></div></div></div>
 <div id="taskBar" hidden></div>
 <div id="rotate" hidden><div><b>Best played in landscape</b><p>Turn your phone sideways for the joysticks.</p><button id="rotOk">Continue anyway</button></div></div>
 
@@ -711,7 +718,7 @@ const fishPlaque=(x,y,z,ry,nm)=>{const t=T({name:nm,value:2400,tough:70,topple:t
 fishPlaque(-4.6,2.5,-RD+.06,0,'Mounted pike “Big Brendan”');fishPlaque(6.94,2.4,-3.5,-Math.PI/2,'Mounted salmon');
 {const t=T({name:'Bodhrán drum',value:1300,tough:50,topple:true});const d=cy(.25,.25,.06,mat({color:0xe8d8b0,roughness:.8}),-6.95,1.75,-2.65+3.3,world);d.rotation.z=Math.PI/2;own(t,d);SB(t,-6.95,1.75,.65,.08,.5,.5);}
 {const t=T({name:'Station clock',value:900,fragile:true,breakV:4,mat:'glass'});const c=cy(.17,.17,.04,mat({color:0xf2ead8,roughness:.6}),1.5,2.95,-RD+.04);c.rotation.x=Math.PI/2;const ring=cy(.19,.19,.03,MT.brass,1.5,2.95,-RD+.025);ring.rotation.x=Math.PI/2;own(t,c,ring);for(const[a,l]of[[.6,.1],[2.2,.13]]){const h=bx(.012,l,.005,MT.black,1.5+Math.sin(a)*l/2,2.95+Math.cos(a)*l/2,-RD+.065);h.rotation.z=-a;own(t,h);}}
-{const BT=T({name:'Irish bunting',value:60,tough:8,mat:'cloth'});BT.vs=.03;const cols=[0x169b62,0xffffff,0xff883e];for(const[x0,z0,x1,z1]of[[-6.8,-4.6,4.6,4.6],[-6.8,4.6,4.6,-4.6]]){const n=26;for(let i=1;i<n;i++){const k=i/n,x=x0+(x1-x0)*k,z=z0+(z1-z0)*k,y=3.02-Math.sin(k*Math.PI)*.35;const f=mesh(new THREE.ConeGeometry(.07,.16,3),mat({color:cols[i%3],roughness:.8,side:THREE.DoubleSide}),x,y,z,world,false);f.rotation.set(Math.PI,Math.atan2(x1-x0,z1-z0),0);f.scale.z=.3;own(BT,f);}}}
+{const BT=T({name:'Irish bunting',value:60,tough:8,mat:'cloth'});BT.vs=.03;const cols=[0x169b62,0xffffff,0xff883e];for(const[x0,z0,x1,z1]of[[-6.8,-3.9,4.6,-3.9],[-6.8,3.9,4.6,3.9]]){/* two strings along the long walls – nothing hangs over the table */const n=26;for(let i=1;i<n;i++){const k=i/n,x=x0+(x1-x0)*k,z=z0+(z1-z0)*k,y=3.02-Math.sin(k*Math.PI)*.35;const f=mesh(new THREE.ConeGeometry(.07,.16,3),mat({color:cols[i%3],roughness:.8,side:THREE.DoubleSide}),x,y,z,world,false);f.rotation.set(Math.PI,Math.atan2(x1-x0,z1-z0),0);f.scale.z=.3;own(BT,f);}}}
 // see-through shelf divider between the left-hand tables – shoot through the gaps, or bring the whole thing down
 // see-through shelf dividers – shoot through the gaps, or bring a whole one down
 const DIVS=[];
@@ -1731,8 +1738,8 @@ const rwTxt=rw=>[rw.ball?`+${rw.ball} ball`:'',rw.pow?`+${rw.pow} km/h`:''].filt
 function openStory(){const done=prog.story||0;$('#storyList').innerHTML=SLV.map((L,i)=>`<button class="lvl ${i<done?'done':i===done?'next':'lock'}" data-i="${i}" ${i>done?'disabled':''}><b>${i+1}</b><span>${L.t}</span><small>${i<=done?rwTxt(L.rw):'locked'}</small></button>`).join('');
  $('#storySum').textContent=`${done} / ${SLV.length} shots done · rewards so far: ${rwTxt({ball:storyRw().b,pow:storyRw().p})||'none yet'}`;
  $$('#storyList .lvl').forEach(b=>b.onclick=()=>{if(b.disabled)return;startLevel(+b.dataset.i);});$('#story').hidden=false;}
-function startLevel(i){STORY.i=i;STORY.cur=SLV[i];$('#story').hidden=true;$('#intro').hidden=true;$('#bill').hidden=true;startMusic();resetWorld();pos=[];applyStats();addMissing();for(let n=1;n<pos.length;n++)pos[n]=OFF(n);if(!pos[0]||!pos[0].off)pos[0]=OFF(0);placeBalls();toSetup();taskBar();tipCard(i);}
-function tipCard(i){const L=SLV[i],el=$('#tipCard');if(!el||!SLTIP[i])return;el.innerHTML=`<div><small>Shot ${i+1}/${SLV.length}</small><b>${L.t}</b><p>${L.d}</p><div class="tip">💡 <span>Tip:</span> ${SLTIP[i]}</div><div class="row" style="justify-content:center"><button id="tipTut">❓ Controls</button><button class="gold" id="tipGo">Let's go</button></div></div>`;el.hidden=false;$('#tipTut').onclick=()=>{el.hidden=true;showTut();};$('#tipGo').onclick=()=>{el.hidden=true;let seen=false;try{seen=localStorage.getItem('bm_tut')==='1';}catch(e){}if(!seen)showTut();};}
+function startLevel(i){STORY.i=i;STORY.cur=SLV[i];$('#story').hidden=true;$('#intro').hidden=true;$('#bill').hidden=true;startMusic();resetWorld();pos=[];applyStats();addMissing();for(let n=1;n<pos.length;n++)pos[n]=OFF(n);if(!pos[0]||!pos[0].off)pos[0]=OFF(0);placeBalls();toSetup();taskBar();coachStop();tipCard(i);}
+function tipCard(i){const L=SLV[i],el=$('#tipCard');if(!el||!SLTIP[i])return;el.innerHTML=`<div><small>Shot ${i+1}/${SLV.length}</small><b>${L.t}</b><p>${L.d}</p><div class="tip">💡 <span>Tip:</span> ${SLTIP[i]}</div><div class="row" style="justify-content:center"><button id="tipTut">❓ Controls</button><button class="gold" id="tipGo">Let's go</button></div></div>`;el.hidden=false;$('#tipTut').onclick=()=>{el.hidden=true;showTut();};$('#tipGo').onclick=()=>{el.hidden=true;if(TUTON&&CSTEPS[i]){coachStart(i);return;}let seen=false;try{seen=localStorage.getItem('bm_tut')==='1';}catch(e){}if(!seen)showTut();};}
 /* the controls screen: shown once automatically, any time from Options or the tip card */
 function showTut(){$('#tutCard').hidden=false;try{localStorage.setItem('bm_tut','1');}catch(e){}}
 $('#tutGo').onclick=()=>{$('#tutCard').hidden=true;};
@@ -1741,6 +1748,38 @@ function storyResult(){const L=STORY.cur;if(!L)return'';let ok=false;try{ok=!!L.
  if(ok&&STORY.i>=(prog.story||0)){prog.story=STORY.i+1;saveProg();}STORY.ok=ok;
  return ok?`<div class="storyRes ok"><b>✔ Shot ${STORY.i+1} done – ${L.t}</b><span>Reward: ${rwTxt(L.rw)}${STORY.i+1<SLV.length?` · next: ${SLV[STORY.i+1].t}`:' · that was the last one!'}</span></div>`
   :`<div class="storyRes no"><b>✘ Not this time – ${L.t}</b><span>${L.d}</span></div>`;}
+
+/* ---------- step-by-step tutorial for story shots 1 and 2 ---------- */
+let TUTON=(()=>{try{return localStorage.getItem('bm_tutor')!=='0';}catch(e){return true;}})();
+const COACH={on:false,lv:-1,k:0,t0:0,a0:0,ok:false};
+const onT=i=>pos[i]&&!pos[i].off;
+const CSTEPS=[[
+ {el:'#boxUI',tx:'Drag the <em>white cue ball</em> from your ball box onto the table.',ok:()=>onT(0)},
+ {el:'#boxUI',tx:'Now drag the <em>yellow ball</em> onto the table. Put it close to a pocket – that makes it easy.',ok:()=>onT(1)},
+ {el:'#toShot',tx:'You can still drag the balls around on the table. When they look good, press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
+ {el:'#stickL',tx:'Turn the cue with the <em>AIM</em> stick (or <em>←</em> <em>→</em>) until the line from the white ball runs through the yellow into the pocket.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
+ {el:'#spinHud',tx:'<em>WHERE TO HIT</em>: keep the red dot in the middle or a bit higher – then the ball stays on the cloth.',next:true},
+ {el:'#stickR',tx:'Press the <em>CUE</em> slider, pull it down <em>just a little</em> and let go. A small pull = a slow, gentle shot. (Keyboard: hold <em>Space</em> briefly.)',ok:()=>phase==='play'},
+ {el:null,tx:'Watch where the balls go. If the yellow didn\'t drop, press <em>↺ Reshot</em> and try again – it\'s your table now!',ok:()=>phase!=='play',next:true},
+],[
+ {el:'#boxUI',tx:'Put the white and the <em>yellow</em> on the table. Keep the yellow <em>away from the cushion</em>, so nothing spoils its path.',ok:()=>onT(0)&&onT(1),next:true},
+ {el:'#toShot',tx:'Press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
+ {el:'#stickL',tx:'Aim through the yellow at a <em>glass on a table</em> – the lines show where the yellow will fly. <em>Top view</em> helps you see the whole pub.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
+ {el:'#spinHud',tx:'Now drag the red dot <em>low</em> on the big white ball. The lower you hit, the higher the balls fly – up and over the cushion.',ok:()=>(aim.hy||0)<-.3,next:true},
+ {el:'#stickR',tx:'This time pull the <em>CUE</em> further down – the yellow needs some speed to reach the glass.',ok:()=>phase==='play'},
+ {el:null,tx:'Missed it? <em>↺ Reshot</em> brings the table back. Change the aim or the power a little and go again.',ok:()=>phase!=='play',next:true},
+]];
+function coachStart(lv){if(!TUTON||!CSTEPS[lv]){coachStop();return;}COACH.on=true;COACH.lv=lv;COACH.k=0;coachShow();}
+function coachStop(){COACH.on=false;document.body.classList.remove('coaching');$('#coach').hidden=true;$('#coachRing').hidden=true;}
+function coachShow(){const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}COACH.t0=performance.now();COACH.a0=aim.ang;COACH.ok=false;
+ $('#coachN').textContent=`Tutorial · step ${COACH.k+1} of ${CSTEPS[COACH.lv].length}`;$('#coachT').innerHTML=st.tx;$('#coachNext').hidden=!st.next;$('#coach').hidden=false;document.body.classList.add('coaching');}
+function coachTick(){if(!COACH.on)return;if(!STORY.cur||STORY.i!==COACH.lv){coachStop();return;}const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}
+ const blocked=!$('#tipCard').hidden||!$('#tutCard').hidden||document.body.classList.contains('hold');$('#coach').hidden=blocked;
+ const ring=$('#coachRing');const el=st.el&&$(st.el);if(!blocked&&el&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.width>0){ring.hidden=false;ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';}else ring.hidden=true;}else ring.hidden=true;
+ if(blocked)return;if(st.ok&&performance.now()-COACH.t0>400&&st.ok()){if(st.next&&!COACH.ok){COACH.ok=true;setTimeout(()=>{if(COACH.on&&CSTEPS[COACH.lv][COACH.k]===st){COACH.k++;coachShow();}},700);}else if(!st.next){COACH.k++;coachShow();}}}
+$('#coachNext').onclick=e=>{e.stopPropagation();COACH.k++;coachShow();};$('#coachSkip').onclick=e=>{e.stopPropagation();coachStop();};
+setInterval(coachTick,150);
+{const paintQ=()=>$$('#tutQ [data-t]').forEach(b=>b.classList.toggle('on',(b.dataset.t==='1')===TUTON));paintQ();$$('#tutQ [data-t]').forEach(b=>b.onclick=()=>{TUTON=b.dataset.t==='1';try{localStorage.setItem('bm_tutor',TUTON?'1':'0');}catch(e){}paintQ();});}
 const thumbs={};let thumbsDone=false;
 function makeThumbs(){thumbsDone=true;let tr;try{tr=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}catch(e){return;}
  tr.setSize(220,160);tr.outputEncoding=THREE.sRGBEncoding;tr.toneMapping=THREE.ACESFilmicToneMapping;tr.toneMappingExposure=1.1;
@@ -1818,10 +1857,10 @@ function cueClear(){const c=balls[0].position,a=aim.ang*Math.PI/180,bx=-Math.cos
  const rise=(TD/10)+.017-R+Math.max(0,-(aim.hy||0))*R;// voxel cushion top + cue butt thickness above the ball centre
  aim.minE=Math.max(0,Math.atan2(rise,d)*180/Math.PI-3);aim.cueE=Math.max(aim.elev,aim.minE);}
 const _meC=new THREE.Vector3();
-function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.ang+L.x*Math.abs(L.x)*(stroke.pull>.02?12:40)*dt+360)%360;aim.vo=clamp(aim.vo+L.y*Math.abs(L.y)*1.1*dt,0,1);
- const fs=keys.Shift?.15:1;{const pf=stroke.pull>.02?.3:1;if(keys.ArrowLeft||keys.a)aim.ang-=dt*18*fs*pf;if(keys.ArrowRight||keys.d)aim.ang+=dt*18*fs*pf;}/* drawn back: turning is 3× finer */if(keys.ArrowUp||keys.w)aim.vo=Math.min(1,aim.vo+dt*.7*fs);if(keys.ArrowDown||keys.s)aim.vo=Math.max(0,aim.vo-dt*.7*fs);aim.elev=aim.vo*35;cueClear();
+function updShot(dt,ts){const L=stickL;standMe(aim.ang,!!aim.top);aim.ang=(aim.ang+L.x*Math.abs(L.x)*(stroke.pull>.02?0:40)*dt+360)%360;aim.vo=clamp(aim.vo+L.y*Math.abs(L.y)*1.1*dt,0,1);
+ const fs=keys.Shift?.15:1;if(stroke.pull<=.02){if(keys.ArrowLeft||keys.a)aim.ang-=dt*18*fs;if(keys.ArrowRight||keys.d)aim.ang+=dt*18*fs;}/* no turning while the cue is drawn back *//* drawn back: turning is 3× finer */if(keys.ArrowUp||keys.w)aim.vo=Math.min(1,aim.vo+dt*.7*fs);if(keys.ArrowDown||keys.s)aim.vo=Math.max(0,aim.vo-dt*.7*fs);aim.elev=aim.vo*35;cueClear();
  if(keys.j)aim.dx-=dt*.8;if(keys.l)aim.dx+=dt*.8;if(keys.i)aim.dy+=dt*.8;if(keys.k)aim.dy-=dt*.8;{const d=Math.hypot(aim.dx,aim.dy);if(d>.85){aim.dx*=.85/d;aim.dy*=.85/d;}}
- if(stickR.on&&Math.abs(stickR.x)>.08)aim.ang+=stickR.x*Math.abs(stickR.x)*4*dt*fs;// drawing back: slide sideways to keep steering the cue
+ // drawn back: the cue stays where you aimed it (no sideways steering from the slider)
  aim.ang=(aim.ang+360)%360;if(stroke.key)stroke.keyPull=Math.min(1,stroke.keyPull+dt*.55);
  stroke.pull=stroke.key?stroke.keyPull:Math.max(0,-stickR.y);if(aim.top&&stroke.pull>.04){aim.top=false;const tb=$('#topBtn');tb.textContent='Top view';tb.classList.remove('on');}$('#pullBar i').style.height=(stroke.pull*100)+'%';{const pk=$('#pullKmh');pk.textContent=stroke.pull>.02?Math.round(powOf(stroke.pull))+' km/h':'';}
  const tq=Math.floor(ts/.07)*.07;const[jx,jy]=dotJit(tq);aim.hx=clamp(aim.dx+jx,-.88,.88);aim.hy=clamp(aim.dy+jy,-.88,.88);aim.ja=angJit(tq);hudDot.style.left=(50+aim.hx*50)+'%';hudDot.style.top=(50-aim.hy*50)+'%';
