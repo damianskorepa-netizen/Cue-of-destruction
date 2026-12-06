@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bangers&family=Barlow:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
+
 /* VOICE: rowdy Friday night in a modern Irish pub in England, cartoon chaos shot like a sports replay
    IDEA: the shot ends as the pub's damage bill; the collection is a pub-wall of "wanted" items
    PICTURE: the full-bleed 3D pub; HUD floats like a broadcast overlay
@@ -21,8 +22,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 .lvl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;text-align:left;min-height:58px;padding:6px 10px;align-items:center}
 .lvl b{grid-row:span 2;font:400 22px 'Alfa Slab One',serif;color:var(--brass)}.lvl span{font:700 13px Barlow;line-height:1.15}.lvl small{font-size:11px;color:#bba78a}
 .lvl.done{background:#1f3a29;border-color:#3fa874}.lvl.next{border-color:var(--brass);box-shadow:0 0 0 2px rgba(224,173,75,.4)}.lvl.lock{opacity:.45}
-#taskBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 4px);z-index:8;width:min(560px,calc(100% - 340px));min-width:260px;background:rgba(27,19,13,.9);border:1px solid var(--brass);border-radius:12px;padding:7px 34px 7px 12px;display:grid;gap:1px}
-#taskBar b{font:400 15px 'Alfa Slab One',serif;color:var(--brass)}#taskBar span{font:600 13px Barlow;color:#f3e6cf}#taskBar small{font-size:11px;color:#bba78a}
+#taskBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 4px);z-index:8;width:min(620px,calc(100% - 300px));min-width:280px;background:rgba(27,19,13,.9);border:1px solid var(--brass);border-radius:12px;padding:7px 34px 7px 12px;display:grid;gap:1px}
+#taskBar b{font:400 17px 'Alfa Slab One',serif;color:var(--brass)}#taskBar span{font:600 15.5px/1.3 Barlow;color:#f3e6cf}#taskBar small{font-size:12.5px;color:#c9b597}
 #taskBar button{position:absolute;right:6px;top:6px;min-height:24px;width:24px;padding:0;font-size:12px}
 body.cine #taskBar,body.viewing #taskBar{display:none}
 .storyRes{border-radius:10px;padding:10px 12px;margin-bottom:10px;display:grid;gap:3px}.storyRes.ok{background:#1f3a29;border:1px solid #3fa874}.storyRes.no{background:#3a1f1a;border:1px solid #b94a3a}
@@ -68,12 +69,19 @@ h1 b{color:var(--brass);font-weight:400}
 .sndbar{display:flex;gap:3px;align-items:flex-end}.sndbar i{display:block;width:12px;background:#3a2c1e;border-radius:2px;cursor:pointer}.sndbar i.lit{background:var(--brass)}.snd.off .sndbar{opacity:.35}
 .vname{flex:1;min-width:110px;font-size:13px;text-align:center;color:#efe3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #confirm2{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:rgba(5,3,2,.85);padding:12px}#confirm2>div{width:min(420px,100%);background:#1b130d;border:2px solid #e0675c;border-radius:14px;padding:20px;text-align:center}#confirm2 b{font:400 24px 'Alfa Slab One',serif;color:#ff6b5b}#confirm2 p{color:#e8dcc4;margin:8px 0 14px}#confirm2 .row{justify-content:center}#confirm2[hidden],#confirm[hidden]{display:none}
+#tutCard{position:fixed;inset:0;z-index:62;display:grid;place-items:center;background:rgba(5,3,2,.82);padding:10px;overflow:auto}#tutCard[hidden]{display:none}
+#tutCard>div{width:min(900px,100%);max-height:calc(100vh - 20px);overflow:auto;background:#1b130d;border:1px solid var(--brass);border-radius:14px;padding:14px 18px;display:grid;gap:8px}
+#tutCard h2{margin:0;text-align:center;font:400 28px 'Alfa Slab One',serif;color:var(--brass)}
+#tutCard .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px 16px}
+#tutCard section b{font:700 18px Barlow,sans-serif;color:#ffd166}#tutCard ul{margin:4px 0 0;padding-left:20px;color:#f3e6cf;font:500 16px/1.42 Barlow,sans-serif}#tutCard li{margin-bottom:3px}
+#tutCard em{font-style:normal;color:#e9cf96;font-weight:700}#tutCard kbd{font:700 13px ui-monospace,monospace;background:#3a2a1c;border:1px solid #6a4a2a;border-radius:4px;padding:0 4px;color:#fff}
+#tutCard #tutGo{justify-self:center}
 #tipCard{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:rgba(5,3,2,.7);padding:12px}#tipCard[hidden]{display:none}
-#tipCard>div{width:min(440px,100%);background:#1b130d;border:1px solid var(--brass);border-radius:14px;padding:18px 20px;text-align:center;display:grid;gap:6px}
-#tipCard small{font:600 12px Barlow;color:#bba78a;letter-spacing:.08em;text-transform:uppercase}#tipCard b{font:400 22px 'Alfa Slab One',serif;color:var(--brass)}#tipCard p{color:#f3e6cf;margin:0}
-#tipCard .tip{background:rgba(224,173,75,.12);border:1px dashed rgba(224,173,75,.55);border-radius:10px;padding:8px 10px;color:#f3e6cf;font:500 14px/1.35 Barlow,sans-serif;text-align:left}#tipCard .tip span{color:var(--brass);font-weight:700}
+#tipCard>div{width:min(540px,100%);background:#1b130d;border:1px solid var(--brass);border-radius:14px;padding:18px 20px;text-align:center;display:grid;gap:6px}
+#tipCard small{font:600 13px Barlow;color:#bba78a;letter-spacing:.08em;text-transform:uppercase}#tipCard b{font:400 27px 'Alfa Slab One',serif;color:var(--brass)}#tipCard p{color:#f3e6cf;margin:0;font:600 18px/1.35 Barlow,sans-serif}
+#tipCard .tip{background:rgba(224,173,75,.12);border:1px dashed rgba(224,173,75,.55);border-radius:10px;padding:10px 12px;color:#f3e6cf;font:500 17px/1.4 Barlow,sans-serif;text-align:left}#tipCard .tip span{color:var(--brass);font-weight:700}
 #tipCard button{justify-self:center;margin-top:6px}
-#taskBar i{font:italic 500 12px Barlow;color:#e9cf96}
+#taskBar i{font:italic 500 14px/1.3 Barlow;color:#e9cf96}
 #confirm{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(5,3,2,.8);padding:12px}
 #confirm>div{width:min(420px,100%);background:#1b130d;border:1px solid #b94a3a;border-radius:14px;padding:20px;text-align:center}
 #confirm b{font:400 22px 'Alfa Slab One',serif;color:#ff8b7b}#confirm p{color:#e8dcc4;margin:8px 0 14px}
@@ -218,6 +226,13 @@ body.viewing #fcUI #stickF,body.viewing #fcUD{bottom:calc(max(18px,env(safe-area
 #fsB.on{animation:none;min-height:34px;padding:0 9px;opacity:.55;background:#2a1f16;color:#f4e6c8;border:1px solid #6a4a2a;box-shadow:none}#fsB.on .tx{display:none}#fsB.on:hover{opacity:1}
 @keyframes fsPulse{0%,100%{box-shadow:0 3px 14px rgba(0,0,0,.55),0 0 0 3px rgba(233,185,86,.25)}50%{box-shadow:0 3px 14px rgba(0,0,0,.55),0 0 0 9px rgba(233,185,86,0)}}
 body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
+/* readability: bigger text in the message windows on PC-sized screens */
+@media (min-width:900px) and (min-height:560px){
+.lvl span{font-size:15px}.lvl small{font-size:12.5px}.lvl{min-height:64px}#storyList{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}#storySum{font-size:15px}
+.hint{font-size:15px!important;line-height:1.35}.boxHint{font-size:12.5px}#shotInfo{font-size:14.5px}
+#confirm p,#confirm2 p{font-size:16.5px;line-height:1.4}
+.receipt{font-size:16px}.receipt .sub{font-size:14px}.receipt h3{font-size:15.5px}
+}
 </style></head><body>
 <div id="load">Cue of Destruction<small>Opening the pub, racking the balls…</small></div>
 <canvas id="c" tabindex="0"></canvas>
@@ -226,8 +241,25 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
 <div id="bars"><i></i><i></i></div>
 <div id="cap"></div>
 <div id="combo"></div>
-<div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" style="justify-content:center;margin-top:8px"><button id="unlockAll" title="Testing only – remove before release">🔓 Unlock all (test)</button><button id="resetOpt" class="danger">Reset player</button></div><div class="row" id="predRow" style="margin-top:8px"><button data-pred="short">Aim lines: 1 m</button><button data-pred="full">Aim lines: full</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
+<div id="sndOpt" hidden><div><h2>Sound</h2><div id="sndRows"></div><h2 style="margin-top:16px">Graphics</h2><div class="row" id="gfxRow"><button data-g="auto">Auto</button><button data-g="low">Low (phones)</button><button data-g="fast">Medium</button><button data-g="pretty">High</button><button id="fpsBtn">Performance</button></div><div class="row" style="justify-content:center;margin-top:8px"><button id="tutOpt">❓ Controls</button><button id="unlockAll" title="Testing only – remove before release">🔓 Unlock all (test)</button><button id="resetOpt" class="danger">Reset player</button></div><div class="row" id="predRow" style="margin-top:8px"><button data-pred="short">Aim lines: 1 m</button><button data-pred="full">Aim lines: full</button></div><div class="row" id="roofRow" style="margin-top:8px"><button data-roof="high">Roof: high, timber</button><button data-roof="low">Roof: low see-through</button></div><div id="gfxNote" style="font:500 13px Barlow,sans-serif;color:#b79c78;text-align:center;margin-top:6px">Fast = smoother on phones. Changing it reloads the game.</div><div class="row" style="justify-content:center;margin-top:12px"><button id="sndClose" class="gold">Done</button></div></div></div>
 <div id="tipCard" hidden></div>
+<div id="tutCard" hidden><div><h2>How to play</h2>
+<div class="tg"><section><b>1 · Set up the table</b><ul>
+<li>Drag balls from your <em>ball box</em> onto the table – drag them back to return them. Or use <em>Random on table</em> / <em>🎱 Classic break</em>.</li>
+<li>Drag balls on the table to move them. Shift-drag or right-drag draws a box round several; <kbd>Q</kbd> / <kbd>E</kbd> turns them.</li>
+<li><em>Look around</em> to check the pub, then <em>To the cue ▸</em>.</li></ul></section>
+<section><b>2 · Aim and shoot</b><ul>
+<li><em>AIM</em> stick (left) or <kbd>←</kbd> <kbd>→</kbd>: turn round the cue ball. Up / down (<kbd>↑</kbd> <kbd>↓</kbd>) raises the cue.</li>
+<li><em>CUE</em> slider (right): press, pull it down like a slingshot and let go – it shoots by itself. Faster pull = more power. On a keyboard: hold <kbd>Space</kbd> and release.</li>
+<li>The coloured lines show where the balls will go. <em>✥ Move ball</em> moves the cue ball, <em>Top view</em> shows the whole table.</li></ul></section>
+<section><b>3 · Where to hit</b><ul>
+<li>The big white ball at the bottom right is the cue ball: drag the red dot to choose where the cue tip hits it.</li>
+<li><em>Low</em> = the ball flies up (up to 50°) · <em>middle</em> = a little hop · <em>top</em> = stays on the cloth. Left / right = side spin.</li></ul></section>
+<section><b>4 · After the shot</b><ul>
+<li>Watch the slow motion. Hold the buttons for <em>free camera</em>, <em>next</em>, <em>skip to bill</em> or <em>shoot again</em>.</li>
+<li><em>Watch replay</em>: fly round freely, play / rewind, step frame by frame (<kbd>,</kbd> <kbd>.</kbd>), show the ball paths.</li></ul></section></div>
+<button class="gold" id="tutGo">Got it</button></div></div>
+
 <div id="confirm" hidden><div><b>Reset player?</b><p>You will lose every unlocked ball, all extra power and your whole collection. You start again with one ball. This can't be undone.</p><div class="row"><button id="cfNo">Cancel</button><button id="cfYes" class="danger">Yes, reset everything</button></div></div></div>
 <div id="confirm2" hidden><div><b>Really?</b><p>Last chance – all story progress, balls, power and the collection will be gone for good.</p><div class="row"><button id="cf2No" class="gold">No, keep my progress</button><button id="cf2Yes" class="danger">Reset now</button></div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:6px;top:38%;z-index:60;font:600 12px/1.35 ui-monospace,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre"></div>
@@ -1688,7 +1720,7 @@ const SLV=[
  {n:15,t:'Last orders',d:"Do £10,000 of damage in one shot. O'Malley will never forget you.",ck:(r,C,B)=>B.total>=10000,rw:{pow:40,ball:1}},
 ];
 /* a tip for each story shot, shown before it starts and in the task bar */
-const SLTIP=["You can put the balls anywhere on the table. Keep the ball speed to a minimum.", "Place the ball further from the edge of the table, so the cushion doesn't spoil its path. Aim carefully.", "The chairs are right round the table. A low strike on the cue ball and medium power will hop it over the cushion.", "The lamp hangs right above the table. The lower you hit the cue ball, the steeper the balls fly.", "Find the jukebox in Top view first, then line the yellow up with it.", "The bottles are behind the bar. Plenty of power and a low strike send the red over the counter.", "People standing close together are the easiest targets. A hard break spreads the balls everywhere.", "The dartboard hangs on the wall at head height – aim straight at it and strike low for some lift.", "Murphy only needs a fright – a ball whizzing past him is enough.", "The big fish tank is thick glass. Give the yellow lots of power.", "Only the cue ball: aim straight at the TV, strike low and go strong.", "Set two balls right in front of two pockets. Gentle speed – too fast and they jump the table.", "Line the orange up with the fruit machine. Medium power is enough.", "The fans are in their corner. A strong, high green ball flies over the tables to them.", "A shelf divider needs a big knock. Several balls hitting it in one shot help.", "The car park is behind the front wall. Full power straight at it – the wall gives way.", "Same route as the car, but aim a bit higher, at the windscreen.", "Sid lives in the oak tree outside. A ball flying close past the tree is enough.", "Knock into punters who stand next to each other – they'll blame each other.", "Biscuit naps on the bar. A ball landing near her does the job.", "Send the black through a crowded table or shelf – full power, low strike.", "The trophy cabinet is glass – one solid hit is all it takes.", "Put three balls in a row pointing at the pinball machine, then break them all at once.", "Gary's birthday cake is on his table. Knock it over and the sparklers do the rest.", "Hit several fans in one shot and their corner kicks off.", "Full power, low strike, and aim at the busiest part of the pub.", "Glasses stand on the bar and on the tables. A strong break towards them collects plenty.", "The taxi waits outside. Smash through the front wall towards the car park.", "Aim high at the oak tree – a direct hit shakes the squirrel too.", "Everything you've got: every ball, full power, and aim at the bar."];
+const SLTIP=["You can put the balls anywhere on the table. Keep the ball speed to a minimum.", "Place the ball further from the edge of the table, so the cushion doesn't spoil its path. Aim carefully. How high the ball flies is set on the big white ball at the bottom right (WHERE TO HIT) – hit it low.", "The chairs are right round the table. A low strike on the cue ball and medium power will hop it over the cushion.", "The lamp hangs right above the table. The lower you hit the cue ball, the steeper the balls fly.", "Find the jukebox in Top view first, then line the yellow up with it.", "The bottles are behind the bar. Plenty of power and a low strike send the red over the counter.", "People standing close together are the easiest targets. A hard break spreads the balls everywhere.", "The dartboard hangs on the wall at head height – aim straight at it and strike low for some lift.", "Murphy only needs a fright – a ball whizzing past him is enough.", "The big fish tank is thick glass. Give the yellow lots of power.", "Only the cue ball: aim straight at the TV, strike low and go strong.", "Set two balls right in front of two pockets. Gentle speed – too fast and they jump the table.", "Line the orange up with the fruit machine. Medium power is enough.", "The fans are in their corner. A strong, high green ball flies over the tables to them.", "A shelf divider needs a big knock. Several balls hitting it in one shot help.", "The car park is behind the front wall. Full power straight at it – the wall gives way.", "Same route as the car, but aim a bit higher, at the windscreen.", "Sid lives in the oak tree outside. A ball flying close past the tree is enough.", "Knock into punters who stand next to each other – they'll blame each other.", "Biscuit naps on the bar. A ball landing near her does the job.", "Send the black through a crowded table or shelf – full power, low strike.", "The trophy cabinet is glass – one solid hit is all it takes.", "Put three balls in a row pointing at the pinball machine, then break them all at once.", "Gary's birthday cake is on his table. Knock it over and the sparklers do the rest.", "Hit several fans in one shot and their corner kicks off.", "Full power, low strike, and aim at the busiest part of the pub.", "Glasses stand on the bar and on the tables. A strong break towards them collects plenty.", "The taxi waits outside. Smash through the front wall towards the car park.", "Aim high at the oak tree – a direct hit shakes the squirrel too.", "Everything you've got: every ball, full power, and aim at the bar."];
 const STORY={cur:null,i:-1};
 // Sandbox opens once story mode has earned the player 5 balls (the test unlock only changes what you get inside Sandbox, not the lock)
 const SB_NEED=5,sbOpen=()=>stats().balls>=SB_NEED;
@@ -1699,7 +1731,10 @@ function openStory(){const done=prog.story||0;$('#storyList').innerHTML=SLV.map(
  $('#storySum').textContent=`${done} / ${SLV.length} shots done · rewards so far: ${rwTxt({ball:storyRw().b,pow:storyRw().p})||'none yet'}`;
  $$('#storyList .lvl').forEach(b=>b.onclick=()=>{if(b.disabled)return;startLevel(+b.dataset.i);});$('#story').hidden=false;}
 function startLevel(i){STORY.i=i;STORY.cur=SLV[i];$('#story').hidden=true;$('#intro').hidden=true;$('#bill').hidden=true;startMusic();resetWorld();pos=[];applyStats();addMissing();for(let n=1;n<pos.length;n++)pos[n]=OFF(n);if(!pos[0]||!pos[0].off)pos[0]=OFF(0);placeBalls();toSetup();taskBar();tipCard(i);}
-function tipCard(i){const L=SLV[i],el=$('#tipCard');if(!el||!SLTIP[i])return;el.innerHTML=`<div><small>Shot ${i+1}/${SLV.length}</small><b>${L.t}</b><p>${L.d}</p><div class="tip">💡 <span>Tip:</span> ${SLTIP[i]}</div><button class="gold" id="tipGo">Let's go</button></div>`;el.hidden=false;$('#tipGo').onclick=()=>{el.hidden=true;};}
+function tipCard(i){const L=SLV[i],el=$('#tipCard');if(!el||!SLTIP[i])return;el.innerHTML=`<div><small>Shot ${i+1}/${SLV.length}</small><b>${L.t}</b><p>${L.d}</p><div class="tip">💡 <span>Tip:</span> ${SLTIP[i]}</div><div class="row" style="justify-content:center"><button id="tipTut">❓ Controls</button><button class="gold" id="tipGo">Let's go</button></div></div>`;el.hidden=false;$('#tipTut').onclick=()=>{el.hidden=true;showTut();};$('#tipGo').onclick=()=>{el.hidden=true;let seen=false;try{seen=localStorage.getItem('bm_tut')==='1';}catch(e){}if(!seen)showTut();};}
+/* the controls screen: shown once automatically, any time from Options or the tip card */
+function showTut(){$('#tutCard').hidden=false;try{localStorage.setItem('bm_tut','1');}catch(e){}}
+$('#tutGo').onclick=()=>{$('#tutCard').hidden=true;};
 function taskBar(){const L=STORY.cur,el=$('#taskBar');if(!L){el.hidden=true;return;}el.innerHTML=`<b>Shot ${STORY.i+1}/${SLV.length} · ${L.t}</b><span>${L.d}</span>${SLTIP[STORY.i]?`<i>💡 ${SLTIP[STORY.i]}</i>`:''}<small>Balls: ${L.n?(L.n===1?'cue + ball 1':`cue + 1–${L.n}`):'cue ball only'} · reward ${rwTxt(L.rw)}</small><button id="taskX" title="Back to Sandbox">✕</button>`;el.hidden=false;$('#taskX').onclick=()=>{if(!sbOpen()){openStory();return;}STORY.cur=null;STORY.i=-1;el.hidden=true;applyStats();addMissing();renderBox();};}
 function storyResult(){const L=STORY.cur;if(!L)return'';let ok=false;try{ok=!!L.ck(RES,CONS,BILL);}catch(e){}
  if(ok&&STORY.i>=(prog.story||0)){prog.story=STORY.i+1;saveProg();}STORY.ok=ok;
@@ -2248,6 +2283,7 @@ const askReset=()=>{$('#confirm').hidden=false;};$('#resetBtn').onclick=askReset
 /* two clicks: the first 'yes' only opens a second, last-chance question */
 $('#cfYes').onclick=()=>{$('#confirm').hidden=true;$('#confirm2').hidden=false;};
 /* TEMPORARY – testing only, remove before release: every story shot solved, every collection item got */
+$('#tutOpt').onclick=()=>{const sp=$('#sndPanel')||$('#sndBox');showTut();};
 $('#unlockAll').onclick=()=>{prog.story=SLV.length;for(const a of ACH)prog.got[a.id]=true;saveProg();location.reload();};
 $('#cf2Yes').onclick=()=>{$('#confirm2').hidden=true;prog={got:{},best:0};saveProg();location.reload();};// a clean restart: story, Sandbox lock and menus all start from zero
 function openSnd(){const row=(id,l)=>`<div class="snd" data-k="${id}"><span class="sndl">${l}</span><button class="sndm"></button><button class="sndb" data-d="-1">−</button><span class="sndbar">${Array.from({length:10},(_,i)=>`<i data-v="${i+1}" style="height:${8+i*2.4}px"></i>`).join('')}</span><button class="sndb" data-d="1">+</button></div>`;
