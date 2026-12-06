@@ -286,7 +286,7 @@ body.cine #fsB:not(.on),body.viewing #fsB:not(.on){opacity:.8;animation:none}
  <div id="pullBar"><i></i></div><div id="pullKmh"></div>
  <div class="stick" id="stickR"><span>CUE</span><i class="knob"></i></div>
 </section>
-<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg" class="hold" style="--ms:450ms"><i></i><span>Hold: next ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button><button id="reshotB" class="gold" hidden>✘ Task missed · ↺ Reshot</button></section>
+<section id="cineUI" hidden><button id="freeCam" class="hold" style="--ms:450ms"><i></i><span>Hold: free camera ⟲</span></button><button id="nextSeg"><span>Next ball ▸</span></button><button id="skip" class="hold" style="--ms:900ms"><i></i><span>Hold: skip to bill ▸▸</span></button><button id="restartB" class="hold" style="--ms:450ms"><i></i><span>Hold: shoot again ↺</span></button><button id="reshotB" class="gold" hidden>✘ Task missed · ↺ Reshot</button></section>
 <div id="bill" hidden><div class="receipt" id="rc"></div></div>
 <section id="viewer" hidden><div class="vtop"><button id="vBill">◂ Bill</button><span id="vHint">Drag to orbit · pinch or wheel to zoom · two fingers or right-drag to move · W A S D walk · ← → step frames</span></div>
 <div class="vbar"><button id="vStart" aria-label="Back to start">⏮</button><button id="vRev" aria-label="Play backwards">◀</button><button id="vPlay" aria-label="Pause">❚❚</button><button id="vFwd" aria-label="Play forwards">▶</button>
@@ -1761,15 +1761,15 @@ let TUTON=(()=>{try{return localStorage.getItem('bm_tutor')!=='0';}catch(e){retu
 const COACH={on:false,lv:-1,k:0,t0:0,a0:0,ok:false};
 const onT=i=>pos[i]&&!pos[i].off;
 const CSTEPS=[[
- {el:['#boxUI','TABLE'],tx:'Drag the <em>white cue ball</em> from your ball box onto the table.',ok:()=>onT(0)},
- {el:['#boxUI','TABLE'],tx:'Now drag the <em>yellow ball</em> onto the table. Put it close to a pocket – that makes it easy.',ok:()=>onT(1)},
+ {el:['#boxUI','TABLE'],tx:'Drag the <em>white cue ball</em> from your ball box onto the table. Move it until you like it, then press <em>Next ▸</em>.',ok:()=>onT(0),manual:true},
+ {el:['#boxUI','TABLE'],tx:'Now drag the <em>yellow ball</em> onto the table. Put it close to a pocket – that makes it easy. Happy with it? Press <em>Next ▸</em>.',ok:()=>onT(1),manual:true},
  {el:['#toShot','TABLE'],tx:'You can still drag the balls around on the table. When they look good, press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
  {el:'#stickL',tx:'Turn the cue with the <em>AIM</em> stick (or <em>←</em> <em>→</em>) until the line from the white ball runs through the yellow into the pocket.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
  {el:'#spinHud',tx:'<em>WHERE TO HIT</em>: keep the red dot in the middle or a bit higher – then the ball stays on the cloth.',next:true},
  {el:'#stickR',tx:'Press the <em>CUE</em> slider, pull it down <em>just a little</em> and let go. A small pull = a slow, gentle shot. (Keyboard: hold <em>Space</em> briefly.)',ok:()=>phase==='play'},
  {el:null,tx:'Watch where the balls go. If the yellow didn\'t drop, press <em>↺ Reshot</em> and try again – it\'s your table now!',ok:()=>phase!=='play',next:true},
 ],[
- {el:['#boxUI','TABLE'],tx:'Put the white and the <em>yellow</em> on the table. Keep the yellow <em>away from the cushion</em>, so nothing spoils its path.',ok:()=>onT(0)&&onT(1),next:true},
+ {el:['#boxUI','TABLE'],tx:'Put the white and the <em>yellow</em> on the table. Keep the yellow <em>away from the cushion</em>, so nothing spoils its path. When they are where you want them, press <em>Next ▸</em>.',ok:()=>onT(0)&&onT(1),manual:true},
  {el:'#toShot',tx:'Press <em>To the cue ▸</em>.',ok:()=>phase==='shot'},
  {el:['#stickL','#topBtn'],tx:'Aim through the yellow at a <em>glass on a table</em> – the lines show where the yellow will fly. <em>Top view</em> helps you see the whole pub.',ok:()=>Math.abs(aim.ang-COACH.a0)>2,next:true},
  {el:'#spinHud',tx:'Now drag the red dot <em>low</em> on the big white ball. The lower you hit, the higher the balls fly – up and over the cushion.',ok:()=>(aim.hy||0)<-.3,next:true},
@@ -1779,10 +1779,11 @@ const CSTEPS=[[
 function coachStart(lv){if(!TUTON||!CSTEPS[lv]){coachStop();return;}COACH.on=true;COACH.lv=lv;COACH.k=0;coachShow();}
 function coachStop(){COACH.on=false;document.body.classList.remove('coaching','coachLow');$('#coach').hidden=true;$('#coachDim').style.display='none';}
 function coachShow(){const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}COACH.t0=performance.now();COACH.a0=aim.ang;COACH.ok=false;
- $('#coachN').textContent=`Tutorial · step ${COACH.k+1} of ${CSTEPS[COACH.lv].length}`;$('#coachT').innerHTML=st.tx;$('#coachNext').hidden=!st.next;$('#coach').hidden=false;document.body.classList.add('coaching');document.body.classList.toggle('coachLow',[].concat(st.el||[]).includes('TABLE'));}// the panel moves down when the table must stay visible
+ $('#coachN').textContent=`Tutorial · step ${COACH.k+1} of ${CSTEPS[COACH.lv].length}`;$('#coachT').innerHTML=st.tx;$('#coachNext').hidden=!st.next&&!(st.manual&&st.ok());$('#coach').hidden=false;document.body.classList.add('coaching');document.body.classList.toggle('coachLow',[].concat(st.el||[]).includes('TABLE'));}// the panel moves down when the table must stay visible
 function coachTick(){if(!COACH.on)return;if(!STORY.cur||STORY.i!==COACH.lv){coachStop();return;}const st=CSTEPS[COACH.lv][COACH.k];if(!st){coachStop();return;}
  const blocked=!$('#tipCard').hidden||!$('#tutCard').hidden||document.body.classList.contains('hold');$('#coach').hidden=blocked;
  coachDim(blocked||!st.el?null:[].concat(st.el));
+ if(st.manual){$('#coachNext').hidden=blocked||!st.ok();return;}// placing balls: the player decides when they're done
  if(blocked)return;if(st.ok&&performance.now()-COACH.t0>400&&st.ok()){if(st.next&&!COACH.ok){COACH.ok=true;setTimeout(()=>{if(COACH.on&&CSTEPS[COACH.lv][COACH.k]===st){COACH.k++;coachShow();}},700);}else if(!st.next){COACH.k++;coachShow();}}}
 // the pool table's outline on screen (for steps where balls are dragged onto it)
 function tableRect(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,z]of[[-TW-.15,-TD-.15],[TW+.15,-TD-.15],[TW+.15,TD+.15],[-TW-.15,TD+.15]]){V1.set(x,TOP,z).project(camera);const sx=(V1.x+1)/2*innerWidth,sy=(1-V1.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}return{left:x0,top:y0,width:x1-x0,height:y1-y0};}
@@ -2012,7 +2013,7 @@ const p=ballAt(i,t,V1),q=ballAt(i,Math.max(0,t-.08),V2);const dx=p.x-q.x,dz=p.z-
  // switching to another viewpoint is a clean cut, never a fly-through the furniture
  if(cut&&camera.position.distanceTo(V3)>.8)snap=true;else if(!clearView(pp,camera.position)&&camera.position.distanceTo(V3)>.4)snap=true;
  camera.position.lerp(V3,snap?1:1-Math.exp(-dt*4));controls.target.lerp(p,snap?1:1-Math.exp(-dt*8));}
-const SLOMO=.3;// one steady slow-motion speed for the whole replay – gentle shots play in real time
+const SLOMO=.25;// one steady slow-motion speed for the whole replay – gentle shots play in real time
 const repRate=()=>RES&&RES.shot&&RES.shot.pow<45?1:SLOMO;
 function segRate(s,t){return repRate();if(s.cue&&t<.35)return .09;let m=9;for(const e of RES.ev)if((e.kind==='hit'||e.kind==='jump')&&e.b===s.b||e.kind==='bb'&&(e.a===s.b||e.b===s.b)){const d=Math.abs(e.t-t);if(d<m)m=d;}if(s.struck&&t<s.struck.t)return Math.max(.1,Math.min(.35,(s.struck.t-t)*.6));return m<.12?.12:m<.4?.24:.6;}
 function startFinal(){trail.visible=trail2.visible=false;P.stage='final';P.ft=0;resetWorld();cue.visible=false;P.pend=[];for(const e of RES.ev){fire(e,true);if(e.kind==='hit'&&!e.cnt)P.pend.push(e);}setBallsAt(RES.dur);P.ei=RES.ev.length;
@@ -2378,8 +2379,8 @@ $('#snd').onclick=openSnd;$('#sndClose').onclick=()=>{$('#sndOpt').hidden=true;}
 function holdBtn(el,ms,fn){let tm=null;const stop=()=>{clearTimeout(tm);tm=null;el.classList.remove('on');};
  el.addEventListener('pointerdown',e=>{e.preventDefault();if(phase!=='play'||!P||P.clock<1.2&&P.stage==='strike')return;el.classList.add('on');tm=setTimeout(()=>{stop();fn();},ms);});
  ['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,stop));el.addEventListener('click',e=>e.preventDefault());}
-holdBtn($('#skip'),900,skipAll);holdBtn($('#restartB'),450,shootAgain);$('#reshotB').onclick=e=>{e.stopPropagation();$('#reshotB').hidden=true;shootAgain();};holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});holdBtn($('#nextSeg'),450,()=>$('#nextSeg').onclick());
-$('#nextSeg').onclick=()=>{if(phase==='play'&&P.stage==='over'){endOver();return;}if(phase!=='play'||P.stage!=='seg')return;if(P.si+1<P.segs.length)startSeg(P.si+1);else startFinal();};
+holdBtn($('#skip'),900,skipAll);holdBtn($('#restartB'),450,shootAgain);$('#reshotB').onclick=e=>{e.stopPropagation();$('#reshotB').hidden=true;shootAgain();};holdBtn($('#freeCam'),450,()=>{skipAll();openViewer();});
+$('#nextSeg').onclick=e=>{if(e)e.stopPropagation();if(phase==='play'&&P.stage==='over'){endOver();return;}if(phase!=='play'||P.stage!=='seg')return;if(P.si+1<P.segs.length)startSeg(P.si+1);else startFinal();};
 const checkRot=()=>{$('#rotate').hidden=!(mobile&&innerHeight>innerWidth&&!checkRot.ok);};
 $('#rotOk').onclick=()=>{checkRot.ok=true;checkRot();};
 $('#storyB').onclick=()=>{$('#intro').hidden=true;startMusic();openStory();};$('#storyClose').onclick=()=>{$('#story').hidden=true;if(phase==='intro'){sbLock();$('#intro').hidden=false;}};sbLock();
