@@ -1679,8 +1679,8 @@ const SLV=[
  {n:15,t:'Last orders',d:"Do £10,000 of damage in one shot. O'Malley will never forget you.",ck:(r,C,B)=>B.total>=10000,rw:{pow:40,ball:1}},
 ];
 const STORY={cur:null,i:-1};
-// Sandbox opens once story mode has earned the player 3 balls
-const SB_NEED=3,sbOpen=()=>(typeof TEST_UNLOCK!=='undefined'&&TEST_UNLOCK)||stats().balls>=SB_NEED;
+// Sandbox opens once story mode has earned the player 5 balls (the test unlock only changes what you get inside Sandbox, not the lock)
+const SB_NEED=5,sbOpen=()=>stats().balls>=SB_NEED;
 function sbLock(){const b=$('#go');if(!b)return;const n=Math.min(SB_NEED,stats().balls),open=sbOpen();b.classList.toggle('locked',!open);b.innerHTML=open?'Sandbox':`🔒 Sandbox <small style="opacity:.8">– win ${SB_NEED} balls in story (${n}/${SB_NEED})</small>`;}
 function storyRw(){let b=0,p=0;for(let i=0;i<Math.min(prog.story||0,SLV.length);i++){b+=SLV[i].rw.ball||0;p+=SLV[i].rw.pow||0;}return{b,p};}
 const rwTxt=rw=>[rw.ball?`+${rw.ball} ball`:'',rw.pow?`+${rw.pow} km/h`:''].filter(Boolean).join(' · ');
