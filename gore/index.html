@@ -836,7 +836,7 @@ yawBuild(()=>{const x=4.7,z0=11.3;const body=T({name:'Your grand limousine',valu
    g.lineWidth=fs*.14;g.strokeStyle='#111';g.strokeText(t,0,0);g.fillStyle=cols[r2()*cols.length|0];g.fillText(t,0,0);g.lineWidth=fs*.03;g.strokeStyle='#fff';g.strokeText(t,0,0);g.restore();
    for(let k=0;k<5;k++){g.fillStyle=cols[r2()*cols.length|0];g.fillRect(W*(.1+.8*r2()),H*(.55+r2()*.2),3,H*(.08+r2()*.25));}});});};
  const decal=(tex,w,h,x,y,z,ry)=>{const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,color:0x8a8a8a,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),x,y,z,world,false);m.rotation.y=ry;m.renderOrder=1;};
- decal(graf(['MAYHEM','CUE CREW'],6,2.2,11),6,2.2,-2.2+3.5,1.5,15.06,Math.PI);decal(graf(['OI!','REDS'],3.5,1.6,23),3.5,1.6,7.2,1.2,15.06,Math.PI);decal(graf(['CUE?','8'],4,2,37),4,2,-7.16,1.4,11.6,Math.PI/2);decal(graf(['SID','RULES'],3.4,1.5,51),3.4,1.5,10.76,1.6,8.6,-Math.PI/2);
+ decal(graf(['EAT THE RICH!'],6,2.2,11),6,2.2,-2.2+3.5,1.5,15.06,Math.PI);decal(graf(['PLEBS!'],3.5,1.6,23),3.5,1.6,7.2,1.2,15.06,Math.PI);decal(graf(['PLEBS!'],4,2,37),4,2,-7.16,1.4,11.6,Math.PI/2);decal(graf(['EAT THE','RICH!'],3.4,1.5,51),3.4,1.5,10.76,1.6,8.6,-Math.PI/2);
  // wheelie bins, a skip of rubbish and bin bags – all knock-over-able
  const binM=[0x2f5a2f,0x2b3b6b,0x4a4a4a,0x6b3b1e];[[-6.5,14.6,0],[-5.6,14.6,1],[-4.7,14.65,2],[-1.8,14.65,3]].forEach(([x,z,k])=>{const t=T({name:'Wheelie bin',value:180,tough:120,topple:true,toppleV:2,mat:'plastic',cat:'ulice'});const m=mat({color:binM[k],roughness:.7});
   solid(t,.6,1,.7,m,x,.5,z);own(t,bx(.64,.06,.76,m,x,1.03,z+.02),cy(.1,.1,.06,MT.rubber,x-.22,.1,z-.3),cy(.1,.1,.06,MT.rubber,x+.22,.1,z-.3));});
